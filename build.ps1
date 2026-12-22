@@ -24,6 +24,12 @@ Write-Host "== Package"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open("$out\base.apk", 'Update')
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$out\dex\classes.dex", "classes.dex") | Out-Null
+# aapt2 on Windows names assets in subfolders with a backslash (assets/fonts\x.ttf), which Android can't find: use /.
+foreach ($e in @($zip.Entries | Where-Object { $_.FullName -match '\\' })) {
+  $name = $e.FullName -replace '\\', '/'; $ms = New-Object System.IO.MemoryStream
+  $in = $e.Open(); $in.CopyTo($ms); $in.Dispose(); $e.Delete()
+  $n = $zip.CreateEntry($name); $o = $n.Open(); $ms.Position = 0; $ms.CopyTo($o); $o.Dispose()
+}
 $zip.Dispose()
 Invoke-Step "Align" { & "$bt\zipalign.exe" -f -p 4 "$out\base.apk" "$out\aligned.apk" }
 

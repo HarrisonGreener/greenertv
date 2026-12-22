@@ -1,7 +1,7 @@
 {
-    "versionCode":  63,
-    "versionName":  "4.9",
+    "versionCode":  64,
+    "versionName":  "5.0",
     "apk":  "aurora.apk",
-    "notes":  "A bolder clock and a neater weather display. Update checks now always see the newest version.",
-    "sha256":  "d34f0c742154e53bf5dda542f598d6a4a409c3c6d18acda761f66f727d1e751a"
+    "notes":  "New look: Archivo type, simpler icons, a stacked clock, date and weather, and a new animated Greener highlight in Appearance. Home now opens at the top.",
+    "sha256":  "2f304566a76c5b28056a7a751a0c419b1fbc543e35301270cefb7b9980a27c26"
 }

@@ -6,9 +6,14 @@
 <title>Greener TV</title>
 <style>
 :root{--bg:#111215;--text:#fff;--muted:#9a9aa0;--accent:#8fe3a0;--ease:cubic-bezier(.2,.8,.2,1)}
+/* Greener TV's typeface: Archivo, as on the Greener portfolio (SIL Open Font License, see fonts/OFL.txt), stored in the app so it works offline. */
+@font-face{font-family:Archivo;src:url(fonts/Archivo.ttf) format("truetype");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+/* Big type the portfolio way: heaviest weight, a touch wider, tightly set. */
+h1,h2,.rhead,.time,#hTitle,.htitle,.st .sn,.face .label,.chan .cprog,.chan .cn{font-stretch:112%}
+.time{font-weight:800!important;letter-spacing:-.035em}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
-  font-family:"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;cursor:none;user-select:none}
+  font-family:Archivo,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;cursor:none;user-select:none}
 .hidden{display:none!important}
 .layer{position:fixed;top:0;left:0;right:0;bottom:0}
 
@@ -18,7 +23,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);c
 .brand img{height:3.4vh;display:block;margin-top:.8vh}
 .status{text-align:right}
 .time{font-size:3.3vw;font-weight:500;line-height:1;letter-spacing:-.025em}
-.meta{margin-top:1.4vh;font-size:1.05vw;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;gap:1vw}
+.meta{margin-top:1.2vh;font-size:1.05vw;color:var(--muted);display:flex;flex-direction:column;align-items:flex-end;gap:.9vh}   /* clock, then date, then weather, stacked */
 .meta .mdate{font-weight:500;color:#d5d7de;letter-spacing:.01em}
 /* Weather: a soft pill, icon in the accent colour, temperature in bold, the place set apart by a thin line. */
 .wxp{display:flex;align-items:center;gap:.5vw;padding:.55vh .95vw;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#e3e5ea}
@@ -173,7 +178,7 @@ body.recs #grid{padding-top:3vh}
 #liveBox{position:relative}
 #liveCap{position:absolute;left:6vw;right:6vw;top:1.4vh;text-align:right;font-size:1.5vw;color:#d9dbe1;pointer-events:none}
 #lView{height:27.2vh;overflow:hidden;padding:1.6vh 6vw;margin:-1.6vh 0}
-#lRow{display:flex;gap:1.5vw;padding:1.4vh 0;transition:transform .4s var(--ease)}
+#lRow{display:flex;gap:2.8vw;padding:1.4vh 0;transition:transform .4s var(--ease)}
 .chan{position:relative;flex:none;height:20vh;aspect-ratio:16/9;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--cbg,#232733);opacity:.85;transition:transform .25s var(--ease),opacity .25s}
 .chan::before{content:"";position:absolute;inset:-7px;border-radius:18px;border:4px solid var(--accent);opacity:0;transition:opacity .2s}
 .chan.focus{transform:scale(1.08);opacity:1;z-index:2}
@@ -214,7 +219,15 @@ body[data-focus="glow"] .tile::before,body[data-focus="glow"] .poster::before,bo
 body[data-focus="lift"] .tile::before,body[data-focus="lift"] .poster::before,body[data-focus="lift"] .chan::before,body[data-focus="lift"] .st .sa::before,body[data-focus="lift"] #gnRow .music::before{display:none}
 body[data-focus="lift"] .tile.focus,body[data-focus="lift"] .poster.focus,body[data-focus="lift"] .chan.focus,body[data-focus="lift"] .st.focus .sa,body[data-focus="lift"] #gnRow .music.focus{transform:scale(1.1) translateY(-1.2vh)}
 /* Gradient ring: accent flowing into pink and blue, drawn as a masked border. */
-body[data-focus="gradient"] .tile::before,body[data-focus="gradient"] .poster::before,body[data-focus="gradient"] .chan::before,body[data-focus="gradient"] .st .sa::before,body[data-focus="gradient"] #gnRow .music::before{border:0;padding:4px;background:linear-gradient(120deg,var(--accent),#ff6fa8 50%,#5aa8ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body[data-focus="gradient"] .tile::before,body[data-focus="gradient"] .poster::before,body[data-focus="gradient"] .chan::before,body[data-focus="gradient"] .st .sa::before,body[data-focus="gradient"] #gnRow .music::before{border:0;padding:4px;background:linear-gradient(120deg,var(--g1),var(--g2) 50%,var(--g3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* The gradient colours used by the ring and the icons' small details; the Greener highlight swaps them for pale greens. */
+body{--g1:var(--accent);--g2:#ff6fa8;--g3:#5aa8ff}
+body[data-focus="greener"]{--g1:#c4f5d2;--g2:#ffffff;--g3:#8fd3a6}
+/* Greener: a slowly turning ring of pale greens, white and soft grey. Only the focused item animates, so it stays light on the Fire TV. */
+@property --gspin{syntax:'<angle>';initial-value:0deg;inherits:false}
+body[data-focus="greener"] .tile::before,body[data-focus="greener"] .poster::before,body[data-focus="greener"] .chan::before,body[data-focus="greener"] .st .sa::before,body[data-focus="greener"] #gnRow .music::before{border:0;padding:4px;background:conic-gradient(from var(--gspin),#bff3cc,#ffffff,#9fdcb2,#c9cfcc,#eafff1,#7fc79b,#dfe4e1,#bff3cc);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poster.focus::before,body[data-focus="greener"] .chan.focus::before,body[data-focus="greener"] .st.focus .sa::before,body[data-focus="greener"] #gnRow .music.focus::before{animation:gspin 3.5s linear infinite}
+@keyframes gspin{to{--gspin:360deg}}
 #bgfx{position:fixed;left:-25vw;top:-25vh;width:150vw;height:150vh;z-index:-1;pointer-events:none;animation:drift 38s ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(8vw,-6vh) rotate(18deg)}100%{transform:translate(-6vw,5vh) rotate(-12deg)}}
 #allGrid .tile,#srGrid .tile{border-radius:calc(var(--r,22px) * .75)}
@@ -229,9 +242,9 @@ body[data-focus="gradient"] .tile::before,body[data-focus="gradient"] .poster::b
 .wordmark{font-weight:800;font-size:2.6vw;letter-spacing:-.02em;text-align:center;line-height:1}
 .glyph svg{width:4.2vw;height:4.2vw}
 .face.sys{background:var(--sbg)}
-.face.sys::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.10),rgba(255,255,255,0) 70%);pointer-events:none}
-.face.sys .glyph{margin-bottom:9%;filter:drop-shadow(0 .6vh 1.4vh rgba(0,0,0,.45))}
-.face.sys .glyph svg{width:6.4vw;height:6.4vw}
+.face.sys::before{content:none}
+.face.sys .glyph{margin-bottom:9%}
+.face.sys .glyph svg{width:6vw;height:6vw}
 .face.sys .label{font-size:1.25vw;letter-spacing:.01em}
 
 /* ---------- all apps ---------- */
@@ -466,33 +479,16 @@ const CORE = [
   { id:'spotify',  name:'Spotify',    pkgs:['com.spotify.tv.android','com.spotify.music'], match:/^spotify/i, logo:'logo-spotify.svg', bg:'linear-gradient(160deg,#1f1f1f,#050505)' },
   { id:'luna',     name:'Luna',        pkgs:['com.amazon.luna.android','com.amazon.luna','com.amazon.luna.firetv'], match:/^(amazon )?luna/i, bg:'radial-gradient(120% 120% at 30% 0%,#7b3cff,#3a0fa8 55%,#16063f)', mark:'<div class="wordmark" style="font-weight:600;letter-spacing:.04em">luna</div>' }
 ];
-/* Aurora's own icons: drawn in the Home colours (the accent flowing into pink and blue), with depth. */
-const GRAD = '<linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset=".55" stop-color="#ff6fa8"/><stop offset="1" stop-color="#5aa8ff"/></linearGradient>';
+/* Greener TV's own icons: one set, drawn as plain white lines of a single weight with square ends,
+   and a single detail in the accent colour. Minimal on purpose: they read from across the room. */
 const ICON = {
-  search:'<svg viewBox="0 0 64 64" fill="none"><defs>' + GRAD + '<radialGradient id="gLens" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></radialGradient></defs>' +
-    '<circle cx="27" cy="30" r="15.5" fill="url(#gLens)" stroke="url(#gA)" stroke-width="5"/><path d="M38.6 41.6l11.2 11.2" stroke="url(#gA)" stroke-width="7" stroke-linecap="round"/>' +
-    '<path d="M20.5 24.5a8.5 8.5 0 0 1 7-4.6" stroke="#fff" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<path d="M50 5l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#fff"/><path d="M57 21l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#fff" opacity=".7"/></svg>',
-  all:'<svg viewBox="0 0 64 64"><defs><linearGradient id="gA1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#e5396b"/></linearGradient>' +
-    '<linearGradient id="gA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#3d63e0"/></linearGradient>' +
-    '<linearGradient id="gA3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6f0b4"/><stop offset="1" stop-color="#2fa36b"/></linearGradient>' +
-    '<linearGradient id="gA4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f08c00"/></linearGradient></defs>' +
-    '<rect x="8" y="8" width="21" height="21" rx="6" fill="url(#gA1)"/><rect x="35" y="8" width="21" height="21" rx="6" fill="url(#gA2)"/>' +
-    '<rect x="8" y="35" width="21" height="21" rx="6" fill="url(#gA3)"/><rect x="35" y="35" width="21" height="21" rx="6" fill="url(#gA4)"/>' +
-    '<path d="M12 12.5h9M39 12.5h9M12 39.5h9M39 39.5h9" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/></svg>',
-  settings:'<svg viewBox="0 0 64 64" fill="none"><defs>' + GRAD + '<linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset="1" stop-color="#9aa0ad"/></linearGradient></defs>' +
-    '<circle cx="32" cy="32" r="21" stroke="url(#gMetal)" stroke-width="9" stroke-dasharray="8.25 8.25"/><circle cx="32" cy="32" r="16.5" stroke="url(#gMetal)" stroke-width="9"/>' +
-    '<circle cx="32" cy="32" r="7.5" fill="#1b1d23" stroke="url(#gA)" stroke-width="3.5"/></svg>',
-  guide:'<svg viewBox="0 0 96 60" fill="none"><defs>' + GRAD + '</defs>' +
-    '<rect x="2" y="8" width="16" height="10" rx="3" fill="#fff" fill-opacity=".85"/><rect x="2" y="25" width="16" height="10" rx="3" fill="#fff" fill-opacity=".6"/><rect x="2" y="42" width="16" height="10" rx="3" fill="#fff" fill-opacity=".4"/>' +
-    '<rect x="22" y="8" width="30" height="10" rx="3" fill="url(#gA)"/><rect x="55" y="8" width="39" height="10" rx="3" fill="#fff" fill-opacity=".28"/>' +
-    '<rect x="22" y="25" width="44" height="10" rx="3" fill="#fff" fill-opacity=".42"/><rect x="69" y="25" width="25" height="10" rx="3" fill="#fff" fill-opacity=".22"/>' +
-    '<rect x="22" y="42" width="20" height="10" rx="3" fill="#fff" fill-opacity=".3"/><rect x="45" y="42" width="49" height="10" rx="3" fill="#fff" fill-opacity=".18"/>' +
-    '<path d="M38 4v54" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="4" r="3.6" fill="#fff"/></svg>'
+  search:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"><defs><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="42" y1="4" x2="60" y2="22"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><circle cx="27" cy="29" r="14"/><path d="M38 40l12 12"/><path d="M51 5l2.6 6.4L60 14l-6.4 2.6L51 23l-2.6-6.4L42 14l6.4-2.6z" fill="url(#gS)" stroke="none"/></svg>',
+  all:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"><defs><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="37" y1="37" x2="54" y2="54"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><rect x="10" y="10" width="17" height="17"/><rect x="37" y="10" width="17" height="17"/><rect x="10" y="37" width="17" height="17"/><rect x="37" y="37" width="17" height="17" fill="url(#gL)" stroke="none"/></svg>',
+  settings:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"><defs><linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="40" y2="40"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><circle cx="32" cy="32" r="13"/><path d="M46.0 32.0L54.0 32.0M41.9 41.9L47.6 47.6M32.0 46.0L32.0 54.0M22.1 41.9L16.4 47.6M18.0 32.0L10.0 32.0M22.1 22.1L16.4 16.4M32.0 18.0L32.0 10.0M41.9 22.1L47.6 16.4" stroke-width="10" stroke-linecap="butt"/><circle cx="32" cy="32" r="6.5" fill="url(#gC)" stroke="none"/></svg>',
+  guide:'<svg viewBox="0 0 96 60" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"><defs><linearGradient id="gG" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="58"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><path d="M4 12h30M46 12h46M4 30h30M46 30h46M4 48h30M46 48h46"/><path d="M40 2v56" stroke="url(#gG)" stroke-width="7"/></svg>'
 };
-/* Each system tile's backdrop. */
-const SYS_BG = { search:'radial-gradient(120% 130% at 15% 0%,#3a2b66 0%,#171631 55%,#0d0e19 100%)', all:'radial-gradient(120% 130% at 85% 0%,#25344f 0%,#141a26 60%,#0d1017 100%)',
-  settings:'radial-gradient(120% 130% at 50% 0%,#3b3f49 0%,#1d1f25 60%,#111215 100%)' };
+/* Each system tile's backdrop: flat, so the icon carries the design. */
+const SYS_BG = { search:'#18191d', all:'#18191d', settings:'#18191d' };
 /* A browser preview has no Fire TV to ask, so it shows a typical one. */
 const DEMO = [
   ['com.netflix.ninja','Netflix'],['com.amazon.firetv.youtube','YouTube'],['com.disney.disneyplus','Disney+'],['com.amazon.avod','Prime Video'],
@@ -570,7 +566,7 @@ if (window.AURORA_KEYS) { let ch = false; [['tmdb', 'tmdbKey'], ['gemini', 'gemi
 const ACCENTS = [['#8fe3a0','Mint'],['#3ddc84','Greener'],['#7cc4ff','Ice'],['#ffb547','Amber'],['#ff7aa8','Rose'],['#b69cff','Lilac'],['#5ee0d6','Teal'],['#f4f5f8','White']];
 const BG_STYLES = [['plain','Plain'],['glow','Aurora Glow'],['vignette','Vignette'],['horizon','Horizon'],['duo','Duotone'],['northern','Northern Lights'],['sunset','Sunset'],['mesh','Colour Mesh'],['flow','Flowing (animated)']];
 const SHAPES = [['round','Rounded', 22],['soft','Soft', 12],['square','Square', 4]];
-const FOCUS = [['ring','Ring'],['glow','Glow'],['lift','Lift'],['gradient','Gradient Ring']];
+const FOCUS = [['ring','Ring'],['glow','Glow'],['lift','Lift'],['gradient','Gradient Ring'],['greener','Greener (animated)']];
 const THEMES = [
   ['Aurora',   { bg:'#111215', accent:'#8fe3a0', bgStyle:'plain',    tileShape:'round',  focus:'gradient' }],
   ['Greener',  { bg:'#0b0f0c', accent:'#3ddc84', bgStyle:'glow',     tileShape:'round',  focus:'glow' }],
@@ -688,8 +684,11 @@ function scrollGrid(view, grid, el, first){
   grid.style.transform = 'translateY(' + (-y) + 'px)';
 }
 let hZone = 'grid';                             // 'banner', 'posters', 'live' or 'grid'
+let startTop = true;                            // until the first key press, Home opens on the banner's Watch button
+addEventListener('keydown', e => { if (/^(Arrow|Enter)/.test(e.key) || [13, 23, 37, 38, 39, 40].indexOf(e.keyCode) >= 0) startTop = false; }, true);
 function focusHome(i, first){
   hIdx = i;
+  if (startTop && recsOn()) hZone = 'banner';            // just opened, nothing pressed yet: start at the top
   if (!recsOn() && hZone !== 'radio') hZone = 'grid';
   const tiles = $('grid').children;
   for (let k = 0; k < tiles.length; k++) tiles[k].classList.toggle('focus', hZone === 'grid' && k === i);
@@ -2130,8 +2129,8 @@ function backAction(){
 }
 window.auroraBack = () => backAction();
 window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (layer === 'home') openSettings(); else if (layer === 'all') allAppOptions(); else if (layer === 'folder' && fItems[fIdx] && !fItems[fIdx].add) folderItemPage(fIdx); };
-window.auroraHome = () => { hideOpening(); if (gOn) stopGallery(true); $('kbd').classList.add('hidden'); $('settings').classList.add('hidden'); closeAll(); closeSearch(); closeFolder(); closeGenie(); $('tvg').classList.add('hidden'); $('info').classList.add('hidden'); layer = 'home'; kb = null; hIdx = 0; hZone = 'grid'; renderHome(); };
-window.auroraBackHome = () => { hideOpening(); if (gOn) stopGallery(true); $('kbd').classList.add('hidden'); $('settings').classList.add('hidden'); closeAll(); closeSearch(); closeFolder(); closeGenie(); $('tvg').classList.add('hidden'); $('info').classList.add('hidden'); layer = 'home'; kb = null; renderHome(); };
+window.auroraHome = () => { hideOpening(); if (gOn) stopGallery(true); $('kbd').classList.add('hidden'); $('settings').classList.add('hidden'); closeAll(); closeSearch(); closeFolder(); closeGenie(); $('tvg').classList.add('hidden'); $('info').classList.add('hidden'); layer = 'home'; kb = null; hIdx = 0; startTop = true; hZone = recsOn() ? 'banner' : 'grid'; renderHome(); };
+window.auroraBackHome = () => { hideOpening(); if (gOn) stopGallery(true); $('kbd').classList.add('hidden'); $('settings').classList.add('hidden'); closeAll(); closeSearch(); closeFolder(); closeGenie(); $('tvg').classList.add('hidden'); $('info').classList.add('hidden'); layer = 'home'; kb = null; startTop = true; hIdx = 0; renderHome(); };   // the Home button: back to the top
 window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); };
 if (!NATIVE) {
   history.replaceState({ d:0 }, '', '#0'); history.pushState({ d:1 }, '', '#1');
