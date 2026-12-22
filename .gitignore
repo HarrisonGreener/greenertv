@@ -1,0 +1,8 @@
+﻿# Your API keys: private builds only, never on GitHub (see keys.example.js)
+assets/keys.js
+# Build output (the published update lives in update/)
+build/
+/aurora.apk
+*.idsig
+*.keystore
+*.jks

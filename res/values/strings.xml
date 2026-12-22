@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watcher_name">Greener TV Home</string>
+    <string name="watcher_desc">Brings Greener TV back whenever Amazon\'s home screen appears, so Greener TV works as your home screen. It only checks which app is in front, never what\'s on screen.</string>
+</resources>
