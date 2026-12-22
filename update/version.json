@@ -1,7 +1,7 @@
 {
-    "versionCode":  61,
-    "versionName":  "4.7",
+    "versionCode":  62,
+    "versionName":  "4.8",
     "apk":  "aurora.apk",
-    "notes":  "The highlight around Picked for you and Live TV no longer gets cut off.",
-    "sha256":  "0ff50810859aa097f8b22c7e1dbe81f9608337880483eae6594e6357c07fbb6a"
+    "notes":  "Settings switches show properly again.",
+    "sha256":  "7b941244bc2c4d35a00ddb7029a0d8b63dacc864511f9283e48b5880a7792726"
 }
