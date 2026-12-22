@@ -17,8 +17,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);c
 .topbar{position:absolute;top:6vh;left:6vw;right:6vw;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
 .brand img{height:3.4vh;display:block;margin-top:.8vh}
 .status{text-align:right}
-.time{font-size:3.3vw;font-weight:300;line-height:1;letter-spacing:-.02em}
-.meta{margin-top:1.1vh;font-size:1.05vw;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;gap:.6vw}
+.time{font-size:3.3vw;font-weight:500;line-height:1;letter-spacing:-.025em}
+.meta{margin-top:1.4vh;font-size:1.05vw;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;gap:1vw}
+.meta .mdate{font-weight:500;color:#d5d7de;letter-spacing:.01em}
+/* Weather: a soft pill, icon in the accent colour, temperature in bold, the place set apart by a thin line. */
+.wxp{display:flex;align-items:center;gap:.5vw;padding:.55vh .95vw;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#e3e5ea}
+.wxp svg{color:var(--accent)}
+.wxp b{font-weight:700;color:#fff}
+.wxp .wcity{color:var(--muted);padding-left:.55vw;margin-left:.1vw;border-left:1px solid rgba(255,255,255,.2)}
 .meta svg{width:1.3vw;height:1.3vw}
 #homeView{position:absolute;top:17vh;left:0;right:0;bottom:0;overflow:hidden}
 #homeInner{transition:transform .45s var(--ease)}
@@ -631,8 +637,8 @@ function tick(){
   const d = new Date();
   $('time').textContent = fmtTime(d);
   $('gClock').textContent = fmtTime(d);
-  let m = '<span>' + DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span>';
-  if (weather) m += '<span>·</span>' + WX[weather.icon] + '<span>' + weather.temp + '° ' + esc(weather.text) + ' · ' + esc(weather.city) + '</span>';
+  let m = '<span class="mdate">' + DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span>';
+  if (weather) m += '<span class="wxp">' + WX[weather.icon] + '<b>' + weather.temp + '°</b><span>' + esc(weather.text) + '</span><span class="wcity">' + esc(weather.city) + '</span></span>';
   $('meta').innerHTML = m;
   paintSleep();
 }
@@ -1802,13 +1808,14 @@ function checkUpdate(manual){
   if (!u) { if (manual) toast('No update address yet: add it below'); return; }
   updManual = manual; P.updChecked = Date.now(); save();
   if (manual) toast('Checking for updates\u2026');
-  if (NATIVE && NATIVE.checkUpdate) NATIVE.checkUpdate(u);
+  const fresh = u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();   // skip GitHub's 5-minute cache
+  if (NATIVE && NATIVE.checkUpdate) NATIVE.checkUpdate(fresh);
   else fetch(u, { cache:'no-store' }).then(r => r.text()).then(x => auroraUpdate(true, x)).catch(() => auroraUpdate(false, 'Couldn\u2019t reach the update address'));
 }
 window.auroraUpdate = (ok, text) => {
   if (!ok) { if (updManual) toast(text); return; }
-  let j; try { j = JSON.parse(text); } catch (e) { if (updManual) toast('The update address isn\u2019t an Greener TV update notice'); return; }
-  const v = { code:+j.versionCode || 0, name:String(j.versionName || j.versionCode), notes:String(j.notes || ''), apk:new URL(j.apk || 'aurora.apk', updUrl()).href };
+  let j; try { j = JSON.parse(text); } catch (e) { if (updManual) toast('The update address isn\u2019t a Greener TV update notice'); return; }
+  const v = { code:+j.versionCode || 0, name:String(j.versionName || j.versionCode), notes:String(j.notes || ''), apk:new URL(j.apk || 'aurora.apk', updUrl()).href + '?v=' + (+j.versionCode || 0) };   // ?v= so a cached older file is never fetched
   if (v.code > myVer().code) { updAvail = v; if (updManual || (P.updSnooze || 0) < Date.now()) offerUpdate(); }
   else { updAvail = null; if (updManual) toast('Greener TV is up to date (version ' + myVer().name + ')'); }
   if (layer === 'settings') renderSettings();

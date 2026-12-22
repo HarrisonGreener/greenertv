@@ -1,7 +1,7 @@
 {
-    "versionCode":  62,
-    "versionName":  "4.8",
+    "versionCode":  63,
+    "versionName":  "4.9",
     "apk":  "aurora.apk",
-    "notes":  "Settings switches show properly again.",
-    "sha256":  "7b941244bc2c4d35a00ddb7029a0d8b63dacc864511f9283e48b5880a7792726"
+    "notes":  "A bolder clock and a neater weather display. Update checks now always see the newest version.",
+    "sha256":  "d34f0c742154e53bf5dda542f598d6a4a409c3c6d18acda761f66f727d1e751a"
 }
