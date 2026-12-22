@@ -47,7 +47,7 @@ body.recs #grid{padding-top:3vh}
 .hdots i{width:.7vw;height:.7vw;border-radius:50%;background:rgba(255,255,255,.3)}
 .hdots i.on{background:#fff}
 .rhead{margin:1.4vh 6vw 1.2vh;font-size:1.75vw;font-weight:600;color:#e6e7ea}
-#pView{height:29vh;overflow:hidden;padding:0 6vw}
+#pView{height:32.2vh;overflow:hidden;padding:1.6vh 6vw;margin:-1.6vh 0}   /* the padding is room for the enlarged poster and its ring; the margin keeps the layout where it was */
 #pRow{display:flex;gap:1.5vw;padding:1.4vh 0;transition:transform .4s var(--ease)}
 .poster{position:relative;flex:none;height:25vh;aspect-ratio:2/3;border-radius:10px;background:#222630 center/cover no-repeat;opacity:.8;transition:transform .25s var(--ease),opacity .25s}
 .poster::before{content:"";position:absolute;inset:-7px;border-radius:16px;border:4px solid var(--accent);opacity:0;transition:opacity .2s}
@@ -166,7 +166,7 @@ body.recs #grid{padding-top:3vh}
 #liveBox.none{display:none}
 #liveBox{position:relative}
 #liveCap{position:absolute;left:6vw;right:6vw;top:1.4vh;text-align:right;font-size:1.5vw;color:#d9dbe1;pointer-events:none}
-#lView{height:24vh;overflow:hidden;padding:0 6vw}
+#lView{height:27.2vh;overflow:hidden;padding:1.6vh 6vw;margin:-1.6vh 0}
 #lRow{display:flex;gap:1.5vw;padding:1.4vh 0;transition:transform .4s var(--ease)}
 .chan{position:relative;flex:none;height:20vh;aspect-ratio:16/9;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--cbg,#232733);opacity:.85;transition:transform .25s var(--ease),opacity .25s}
 .chan::before{content:"";position:absolute;inset:-7px;border-radius:18px;border:4px solid var(--accent);opacity:0;transition:opacity .2s}

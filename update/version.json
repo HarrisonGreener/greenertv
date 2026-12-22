@@ -1,7 +1,7 @@
 {
-    "versionCode":  60,
-    "versionName":  "4.6",
+    "versionCode":  61,
+    "versionName":  "4.7",
     "apk":  "aurora.apk",
-    "notes":  "Now called Greener TV. Sleep timer in the Radio row, updates over the internet, and Picked for you shows everything on your services.",
-    "sha256":  "0cbd7759341fd0da4c8a3d89427a024eec1796fa79800098c5cc9df3de754081"
+    "notes":  "The highlight around Picked for you and Live TV no longer gets cut off.",
+    "sha256":  "0ff50810859aa097f8b22c7e1dbe81f9608337880483eae6594e6357c07fbb6a"
 }
