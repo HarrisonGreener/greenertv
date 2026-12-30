@@ -6,3 +6,7 @@ build/
 *.idsig
 *.keystore
 *.jks
+
+# Key service working files, and temporary mockups
+.wrangler/
+assets/_*.html

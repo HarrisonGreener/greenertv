@@ -1,7 +1,7 @@
 {
-    "versionCode":  64,
-    "versionName":  "5.0",
+    "versionCode":  77,
+    "versionName":  "6.1",
     "apk":  "aurora.apk",
-    "notes":  "New look: Archivo type, simpler icons, a stacked clock, date and weather, and a new animated Greener highlight in Appearance. Home now opens at the top.",
-    "sha256":  "2f304566a76c5b28056a7a751a0c419b1fbc543e35301270cefb7b9980a27c26"
+    "notes":  "New Home with a photo every day. Highlight an app to see its own picks. Continue watching, a simpler Films \u0026 TV and Live TV, football, radio and your own websites.",
+    "sha256":  "7d2760ab43f82e2a7190896ee75a5a4987a503965e98bdf7d335212dfff9f884"
 }

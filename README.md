@@ -5,17 +5,25 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 
 ## What it does
 
-- **Your apps, three to a row:** Netflix, YouTube, Disney+, Prime Video, BBC iPlayer, Channel 4, Channel 5, NOW,
-  Twitch, Luna, Apple TV and Spotify, plus a folder of favourite websites with up/down status lights.
+- **A Home you can rearrange:** a new photo every day, up to three widgets (football, BBC headlines, weather, on this day,
+  word of the day and more) and a row of your apps, in four layouts. Scroll down for Films & TV, Live TV, Radio and Football.
+- **Continue watching:** land on an app to see what you were watching there and its own picks; Films & TV starts with
+  everything you're part-way through. Kept on the TV only. Progress needs notification access, granted once over ADB
+  (`cmd notification allow_listener com.greener.aurora/com.greener.aurora.Watching`); without it, only titles opened
+  from Greener TV are remembered.
+- **A menu on the three-lines button** that jumps to any of them.
+- **Football:** your Premier League team's next match, results and the table (Brighton to begin with).
+- **Greener TV page:** your own websites under headings you name, also shown when you land on it in the app row, opened full screen with an ad blocker.
+- **Easy-read mode:** bigger words, stronger contrast.
 - **Picked for you:** new and popular films and series on the services you actually have (data from TMDB).
   Hold OK on one for its details, cast and trailer.
-- **Live TV and a TV guide:** what's on now across the free UK channels, and a two-day guide (Freeview data).
-- **Radio:** a row of live UK stations at the bottom of Home, with Brighton & Sussex first. Hold OK to add a favourite.
+- **Live TV and a TV guide:** a channel guide right on Home, with what's on now and next, and a full two-day guide (Freeview data).
+- **Radio:** live UK stations on Home, Brighton & Sussex first, with the song or show that's on where the station shares it. Hold OK to add a favourite.
 - **Search and Genie:** search your apps, or ask for something to watch ("a feel-good film") by voice or keyboard.
   Genie uses Google's Gemini.
 - **YouTube without adverts:** YouTube's TV web page opens in a built-in player with an ad blocker.
 - **Sleep timer:** turns the TV off after 15 minutes to 2 hours, pausing whatever is playing.
-- **Gallery screensaver, weather for Brighton, themes and highlight styles.**
+- **Gallery screensaver:** about 600 famous paintings and prints, with the title, artist and date.
 - **Updates over the internet:** the Fire TV checks this repo once a day and offers new versions itself.
 
 ## How it's put together
@@ -23,6 +31,10 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 | Path | What it is |
 | --- | --- |
 | `assets/index.html` | The whole interface (HTML, CSS and JavaScript in a WebView) |
+| `assets/home.js`, `assets/home.css` | Home, its widgets, the menu, Football, Customise and the Greener TV page |
+| `assets/sites.js` | Websites that arrive on every TV with an update |
+| `assets/sharedkeys.js` | The free TMDB key every TV shares |
+| `service/` | An optional key service (a small Cloudflare Worker), not in use |
 | `assets/radio.js` | The radio station list |
 | `assets/sitenav.js`, `assets/yt-tv.js` | Remote control and ad skipping for websites and YouTube |
 | `assets/adblock-*.txt` | Ad blocker lists (`tools/build-adlists.js` rebuilds them) |
@@ -42,9 +54,14 @@ Needs Java 17 and the Android SDK (build-tools 34, platform android-30) in `%USE
 
 ### API keys
 
-Copy `assets/keys.example.js` to `assets/keys.js` and add a TMDB key and a Gemini key. `keys.js` is never committed.
-A build made with it is private: install it on a new Fire TV once over ADB (`adb install -r aurora.apk`). The Fire TV
-keeps the keys, so later public updates (built without them) carry on working.
+Every copy shares the free TMDB key in `assets/sharedkeys.js`. Genie's AI picks need a Gemini key: copy
+`assets/keys.example.js` to `assets/keys.js`: it is never committed, and a Fire TV that has had such a build keeps those keys.
+`service/` is an optional Cloudflare Worker that can hold the keys privately; it is not in use.
+
+### The key service
+
+`service/setup.ps1` puts the keys on your own Cloudflare account and writes the service's address into
+`assets/service.js`. After that, public updates bring films and Genie to every TV without the keys being in the app.
 
 ### Publishing an update
 

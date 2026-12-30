@@ -217,6 +217,7 @@ public class MainActivity extends Activity {
         HomeWatcher.resetOnce(this);
         Watchdog.ensure(this);
         Watchdog.check(this);
+        if (Watching.self == null && Build.VERSION.SDK_INT >= 24) try { android.service.notification.NotificationListenerService.requestRebind(new android.content.ComponentName(this, Watching.class)); } catch (Exception ignored) { }
         // Back on Home: nothing else is on screen, so close the apps left running behind (Netflix alone
         // keeps ~150 MB). A short wait lets the app you just left finish closing its own screen first.
         final android.content.Context app = getApplicationContext();
@@ -254,7 +255,7 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (sleeping && e.getAction() == KeyEvent.ACTION_DOWN) { sleeping = false; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
-        // Menu (three lines) opens Aurora's settings.
+        // Menu (three lines) opens Greener TV's menu.
         if (web != null && e.getKeyCode() == KeyEvent.KEYCODE_MENU && e.getAction() == KeyEvent.ACTION_UP) {
             web.evaluateJavascript("window.auroraMenu && auroraMenu()", null);
             return true;
@@ -290,6 +291,85 @@ public class MainActivity extends Activity {
         while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
         in.close();
         return new JSONObject(b.toString("UTF-8")).getJSONObject("data").getJSONArray("programs");
+    }
+
+    void toPage(final String js) {
+        new Handler(Looper.getMainLooper()).post(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(js, null); } });
+    }
+
+    static String readText(String address, int max) throws Exception {
+        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(address).openConnection();
+        try {
+            h.setConnectTimeout(8000); h.setReadTimeout(12000); h.setRequestProperty("User-Agent", "GreenerTV/6 (Fire TV)");
+            java.io.InputStream in = h.getInputStream();
+            ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[16384]; int n;
+            while ((n = in.read(buf)) > 0 && b.size() < max) b.write(buf, 0, n);
+            return b.toString("UTF-8");
+        } finally { h.disconnect(); }
+    }
+
+    static JSONArray iconsOf(String address) throws Exception {
+        java.net.URL at = new java.net.URL(address); String html = "";
+        for (int hop = 0; hop < 5; hop++) {
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) at.openConnection();
+            try {
+                h.setConnectTimeout(8000); h.setReadTimeout(8000); h.setInstanceFollowRedirects(false);
+                h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 11; AFTKRT) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36");
+                int code = h.getResponseCode(); String to = h.getHeaderField("Location");
+                if (code >= 300 && code < 400 && to != null) { at = new java.net.URL(at, to); continue; }
+                if (code == 200) {
+                    java.io.InputStream in = h.getInputStream(); ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[16384]; int n;
+                    while (b.size() < 600000 && (n = in.read(buf)) > 0) b.write(buf, 0, n);
+                    html = b.toString("UTF-8");
+                }
+                break;
+            } finally { h.disconnect(); }
+        }
+        final java.util.TreeMap<Integer, String> found = new java.util.TreeMap<>(java.util.Collections.<Integer>reverseOrder());
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<link\\b[^>]*>", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(html); int order = 0;
+        while (m.find() && order < 60) {
+            String rel = attr(m.group(), "rel").toLowerCase(java.util.Locale.ROOT), href = attr(m.group(), "href").replace("&amp;", "&");
+            if (href.isEmpty() || href.startsWith("data:") || !(rel.contains("apple-touch-icon") || rel.equals("icon") || rel.equals("shortcut icon"))) continue;
+            java.util.regex.Matcher z = java.util.regex.Pattern.compile("(\\d+)x\\d+").matcher(attr(m.group(), "sizes")); int size = rel.contains("apple") ? 180 : 32;
+            while (z.find()) size = Math.max(rel.contains("apple") ? 0 : size, Integer.parseInt(z.group(1).length() > 4 ? "32" : z.group(1)));
+            // a home-screen icon fills its square, so it wins over a same-sized favicon
+            found.put(size * 200 + (rel.contains("apple") ? 100 : 0) - order++, new java.net.URL(at, href).toString());
+        }
+        JSONArray out = new JSONArray();
+        for (String s : found.values()) if (out.length() < 6) out.put(s);
+        return out.put(new java.net.URL(at, "/apple-touch-icon.png").toString()).put(new java.net.URL(at, "/favicon.ico").toString());
+    }
+
+    static String attr(String tag, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(tag);
+        return !m.find() ? "" : (m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3)).trim();
+    }
+
+    /** Reads a stream just as far as its first title, then hangs up. */
+    static String streamTitle(String address) throws Exception {
+        for (int hop = 0; hop < 4; hop++) {
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(address).openConnection();
+            try {
+                h.setConnectTimeout(8000); h.setReadTimeout(8000); h.setInstanceFollowRedirects(false);
+                h.setRequestProperty("Icy-MetaData", "1"); h.setRequestProperty("User-Agent", "GreenerTV/6 (Fire TV)");
+                int code = h.getResponseCode();
+                if (code >= 300 && code < 400 && h.getHeaderField("Location") != null) { address = new java.net.URL(new java.net.URL(address), h.getHeaderField("Location")).toString(); continue; }
+                int gap = h.getHeaderFieldInt("icy-metaint", 0);
+                if (code != 200 || gap <= 0 || gap > 262144) return "";
+                java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(h.getInputStream(), 16384));
+                in.readFully(new byte[gap]);
+                byte[] m = new byte[in.readUnsignedByte() * 16]; in.readFully(m);
+                java.util.regex.Matcher x = java.util.regex.Pattern.compile("StreamTitle='(.*?)';").matcher(new String(m, "UTF-8"));
+                return x.find() ? x.group(1).trim() : "";
+            } finally { h.disconnect(); }
+        }
+        return "";
+    }
+
+    static String coverFor(String title) throws Exception {
+        String q = title.replaceAll("(?i)\\b(feat|ft)\\.? .*? - ", " - ").replace(" - ", " ").replaceAll("[&,]", " ");
+        JSONArray r = new JSONObject(readText("https://itunes.apple.com/search?country=GB&media=music&entity=song&limit=1&term=" + java.net.URLEncoder.encode(q, "UTF-8"), 1 << 18)).getJSONArray("results");
+        return r.length() == 0 ? "" : r.getJSONObject(0).optString("artworkUrl100").replace("100x100bb", "800x800bb");
     }
 
     /** "PT1H30M" -> 90. */
@@ -354,6 +434,16 @@ public class MainActivity extends Activity {
                     } }).start();
                 }
             } catch (Exception ignored) { }
+        }
+
+        /** The icons a website offers (biggest first), read from the site itself: auroraIcons(url, [addresses]), or null if it didn't answer. */
+        @JavascriptInterface
+        public void siteIcons(final String url) {
+            new Thread(new Runnable() { @Override public void run() {
+                String list = "null";
+                try { list = iconsOf(url.matches("(?i)^https?://.*") ? url : "https://" + url).toString(); } catch (Exception e) { android.util.Log.w("AuroraSites", "icon: " + e); }
+                toPage("window.auroraIcons && auroraIcons(" + JSONObject.quote(url) + "," + list + ")");
+            } }).start();
         }
 
         /** Every app that can be opened, as JSON: [{pkg, label, tv}] (tv = has a TV banner). */
@@ -582,6 +672,26 @@ public class MainActivity extends Activity {
             try { startActivity(i, fade()); return true; } catch (Exception e) { return false; }
         }
 
+        /** Continue watching (see Watching): what has played, and the apps' own rows of titles. */
+        @JavascriptInterface
+        public boolean watchOn() { return Watching.self != null; }
+        @JavascriptInterface
+        public String watchLog() { return Watching.log(MainActivity.this); }
+        @JavascriptInterface
+        public void watchClear() { Watching.clear(MainActivity.this); }
+        @JavascriptInterface
+        public void appRows(final String pkgs) {
+            new Thread(new Runnable() { @Override public void run() {
+                final String js = "window.auroraRows && auroraRows(" + Watching.rows(new java.util.HashSet<String>(java.util.Arrays.asList(pkgs.split(",")))) + ")";
+                main.post(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(js, null); } });
+            } }).start();
+        }
+        @JavascriptInterface
+        public boolean openRow(String key, String pkg) {
+            closeOthers(pkg);
+            return Watching.open(key);
+        }
+
         /** Play a live radio stream (stops any other). */
         @JavascriptInterface
         public void radioPlay(final String url) { main.post(new Runnable() { @Override public void run() { startRadio(url); } }); }
@@ -589,6 +699,39 @@ public class MainActivity extends Activity {
         /** Stop the radio. */
         @JavascriptInterface
         public void radioStop() { main.post(new Runnable() { @Override public void run() { stopRadio(false); } }); }
+
+        /** The song a station says it's playing (the title carried in its own stream), with the cover from Apple's music search:
+            handed back as window.auroraTrack(stream, "Artist - Song", cover address). */
+        @JavascriptInterface
+        public void radioTrack(final String url) {
+            new Thread(new Runnable() { @Override public void run() {
+                String title = "", art = "";
+                try {
+                    title = streamTitle(url);
+                    if (title.contains(" - ")) try { art = coverFor(title); } catch (Exception ignored) { }
+                } catch (Exception e) { android.util.Log.w("AuroraRadio", "track: " + e); }
+                toPage("window.auroraTrack && auroraTrack(" + JSONObject.quote(url) + "," + JSONObject.quote(title) + "," + JSONObject.quote(art) + ")");
+            } }).start();
+        }
+
+        /** What Magic, KISS, Absolute, Planet Rock and Greatest Hits have on, from their own published list. */
+        @JavascriptInterface
+        public void radioShows() {
+            new Thread(new Runnable() { @Override public void run() {
+                try {
+                    JSONArray in = new JSONArray(readText("https://listenapi.planetradio.co.uk/api9.2/stations/gb", 2 << 20)), out = new JSONArray();
+                    for (int i = 0; i < in.length(); i++) {
+                        JSONObject s = in.getJSONObject(i), n = s.optJSONObject("stationNowPlaying"), o = s.optJSONObject("stationOnAir");
+                        JSONObject x = new JSONObject().put("n", s.optString("stationName"));
+                        x.put("track", n == null ? "" : n.optString("nowPlayingTrack")).put("artist", n == null ? "" : n.optString("nowPlayingArtist"));
+                        String art = n == null ? "" : n.optString("nowPlayingImage"), img = o == null ? "" : o.optString("episodeImageUrl");
+                        x.put("img", img).put("art", art.isEmpty() || art.endsWith("/0.jpg") ? img : art).put("show", o == null ? "" : o.optString("episodeTitle"));
+                        out.put(x);
+                    }
+                    toPage("window.auroraShows && auroraShows(" + out + ")");
+                } catch (Exception e) { android.util.Log.w("AuroraRadio", "shows: " + e); }
+            } }).start();
+        }
 
         /** The stream playing now, or "" (Aurora's page asks after it restarts). */
         @JavascriptInterface
@@ -661,6 +804,28 @@ public class MainActivity extends Activity {
                 finally { if (conn != null) conn.disconnect(); }
                 final String js = "window.auroraUpdate && auroraUpdate(" + (text != null) + "," + JSONObject.quote(text != null ? text : (err != null ? err : "No answer")) + ")";
                 main.post(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(js, null); } });
+            } }).start();
+        }
+
+        /** BBC headlines for the news widget ("news" or "sussex"): a web page can't read this feed itself. Answers with auroraFeed(which, xml). */
+        @JavascriptInterface
+        public void newsFeed(final String which) {
+            final String address = "https://feeds.bbci.co.uk/news/" + ("sussex".equals(which) ? "england/sussex/" : "") + "rss.xml";
+            new Thread(new Runnable() { @Override public void run() {
+                java.net.HttpURLConnection conn = null;
+                try {
+                    conn = (java.net.HttpURLConnection) new java.net.URL(address).openConnection();
+                    conn.setConnectTimeout(10000); conn.setReadTimeout(15000);
+                    conn.setRequestProperty("User-Agent", "GreenerTV/5 (Fire TV)");
+                    if (conn.getResponseCode() != 200) return;
+                    java.io.InputStream in = conn.getInputStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+                    while ((n = in.read(b)) > 0 && bo.size() < 512 * 1024) bo.write(b, 0, n);
+                    in.close();
+                    final String js = "window.auroraFeed && auroraFeed(" + JSONObject.quote("sussex".equals(which) ? "sussex" : "news") + "," + JSONObject.quote(bo.toString("UTF-8")) + ")";
+                    main.post(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(js, null); } });
+                } catch (Exception ignored) {
+                } finally { if (conn != null) conn.disconnect(); }
             } }).start();
         }
 

@@ -9,14 +9,13 @@
 /* Greener TV's typeface: Archivo, as on the Greener portfolio (SIL Open Font License, see fonts/OFL.txt), stored in the app so it works offline. */
 @font-face{font-family:Archivo;src:url(fonts/Archivo.ttf) format("truetype");font-weight:100 900;font-stretch:62% 125%;font-display:block}
 /* Big type the portfolio way: heaviest weight, a touch wider, tightly set. */
-h1,h2,.rhead,.time,#hTitle,.htitle,.st .sn,.face .label,.chan .cprog,.chan .cn{font-stretch:112%}
+h1,h2,.rhead,.time,.face .label{font-stretch:112%}
 .time{font-weight:800!important;letter-spacing:-.035em}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   font-family:Archivo,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;cursor:none;user-select:none}
 .hidden{display:none!important}
 .layer{position:fixed;top:0;left:0;right:0;bottom:0}
-
 /* ---------- home ---------- */
 #home{background:var(--bg)}
 .topbar{position:absolute;top:6vh;left:6vw;right:6vw;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
@@ -40,26 +39,7 @@ body.recs #grid{padding-top:3vh}
 .topbar{transition:opacity .3s}
 #home.scrolled .topbar{opacity:0}
 /* Recommendations: a big banner behind the clock, then a row of posters, both only from your services. */
-#hero{position:relative;height:46vh;overflow:hidden}
-#hero .hbg{position:absolute;inset:0;background:#1b1e26 center 25%/cover no-repeat;opacity:0;transition:opacity .9s}
-#hero .hbg.on{opacity:1}
-#hero .hshade{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,0) 70%),linear-gradient(0deg,var(--bg) 0%,rgba(0,0,0,0) 45%),linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 28%)}
-#hero .htext{position:absolute;left:6vw;bottom:2.5vh;max-width:52vw}
-.hkicker{font-size:1.4vw;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.htitle{margin-top:.6vh;font-size:4.2vw;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-shadow:0 2px 18px rgba(0,0,0,.6)}
-.hmeta{margin-top:.8vh;font-size:1.5vw;color:#d9dbe1}
-.hover{margin-top:.8vh;font-size:1.45vw;line-height:1.4;color:#c9cbd2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hrow{margin-top:1.6vh;display:flex;align-items:center;gap:1.6vw}
-.hbtn{padding:1.2vh 2vw;border-radius:999px;background:rgba(255,255,255,.16);font-size:1.5vw;font-weight:600;transition:background .2s,color .2s,transform .2s var(--ease)}
-#hero.focus .hbtn{background:#fff;color:#000;transform:scale(1.06)}
-#hero .htext{transition:opacity .35s}
-#home.zgrid.scrolledA #hero .htext{opacity:0}
-.hdots{display:flex;gap:.5vw}
-.hdots i{width:.7vw;height:.7vw;border-radius:50%;background:rgba(255,255,255,.3)}
-.hdots i.on{background:#fff}
 .rhead{margin:1.4vh 6vw 1.2vh;font-size:1.75vw;font-weight:600;color:#e6e7ea}
-#pView{height:32.2vh;overflow:hidden;padding:1.6vh 6vw;margin:-1.6vh 0}   /* the padding is room for the enlarged poster and its ring; the margin keeps the layout where it was */
-#pRow{display:flex;gap:1.5vw;padding:1.4vh 0;transition:transform .4s var(--ease)}
 .poster{position:relative;flex:none;height:25vh;aspect-ratio:2/3;border-radius:10px;background:#222630 center/cover no-repeat;opacity:.8;transition:transform .25s var(--ease),opacity .25s}
 .poster::before{content:"";position:absolute;inset:-7px;border-radius:16px;border:4px solid var(--accent);opacity:0;transition:opacity .2s}
 .poster.focus{transform:scale(1.08);opacity:1;z-index:2}
@@ -71,7 +51,6 @@ body.recs #grid{padding-top:3vh}
 /* Radio: a row at the bottom of Home */
 #radioBox{position:relative;margin-top:-4vh;padding-bottom:8vh}
 #radioBox.none{display:none}
-#rdCap{position:absolute;left:6vw;right:6vw;top:1.4vh;text-align:right;font-size:1.5vw;color:#d9dbe1;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12vw}
 #rView{overflow:hidden;padding:0 6vw}
 #rRow{display:flex;gap:1.5vw;padding:2.8vh 0 1vh;transition:transform .4s var(--ease)}
 .eq{display:inline-flex;gap:3px;align-items:flex-end;height:1.3vw}
@@ -90,9 +69,7 @@ body.recs #grid{padding-top:3vh}
 .st .sa img{width:80%;height:80%;object-fit:contain}
 .st.find .sa{background:radial-gradient(120% 120% at 20% 0%,#2c2552,#12132a 70%)}
 .st.find .sa svg{width:58%;height:58%}
-.st .sn{margin-top:2.6vh;font-size:1.25vw;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9cbd2}
 .st.focus .sa{transform:scale(1.08);opacity:1}
-.st.focus .sn{color:#fff}
 .st .son{position:absolute;right:.6vw;bottom:.6vw;padding:.5vh .55vw;border-radius:8px;background:rgba(10,12,18,.85);display:none;align-items:center}
 .st.on .son{display:flex}
 .st .sf{position:absolute;top:.4vw;left:.5vw;font-size:1.3vw;color:#f5a400;text-shadow:0 1px 2px rgba(0,0,0,.4)}
@@ -154,9 +131,6 @@ body.recs #grid{padding-top:3vh}
 .tgP.focus i{color:#3a3f4c}
 #tgNow{position:absolute;top:39vh;bottom:0;width:3px;background:var(--accent);border-radius:2px;pointer-events:none;z-index:2}
 #tgNow::before{content:"";position:absolute;top:0;left:-5px;width:13px;height:13px;border-radius:50%;background:var(--accent)}
-.chan.gcard{flex-direction:column;gap:.6vh}
-.chan.gcard svg{width:8.6vw;height:auto}
-.chan.gcard .cn{font-size:1.9vw}
 #genie{background:radial-gradient(60% 70% at 85% 0%,rgba(255,255,255,.06),transparent 70%),var(--bg);z-index:6}
 .gnHead{position:absolute;top:8vh;left:6vw;right:6vw;display:flex;align-items:flex-start;gap:2vw}
 .gnOrb{position:relative;flex:none;width:5.4vw;height:5.4vw;border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
@@ -177,28 +151,7 @@ body.recs #grid{padding-top:3vh}
 #liveBox.none{display:none}
 #liveBox{position:relative}
 #liveCap{position:absolute;left:6vw;right:6vw;top:1.4vh;text-align:right;font-size:1.5vw;color:#d9dbe1;pointer-events:none}
-#lView{height:27.2vh;overflow:hidden;padding:1.6vh 6vw;margin:-1.6vh 0}
 #lRow{display:flex;gap:2.8vw;padding:1.4vh 0;transition:transform .4s var(--ease)}
-.chan{position:relative;flex:none;height:20vh;aspect-ratio:16/9;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--cbg,#232733);opacity:.85;transition:transform .25s var(--ease),opacity .25s}
-.chan::before{content:"";position:absolute;inset:-7px;border-radius:18px;border:4px solid var(--accent);opacity:0;transition:opacity .2s}
-.chan.focus{transform:scale(1.08);opacity:1;z-index:2}
-.chan.focus::before{opacity:1}
-.chan.appc .cn{font-size:1.9vw}
-#home.zlive #hero .htext{opacity:0}
-.chan .cn{white-space:nowrap;font-size:2.6vw;font-weight:800;letter-spacing:-.02em;color:#fff}
-.chan img{max-width:70%;max-height:55%;object-fit:contain}
-.chan .clive{position:absolute;top:.8vh;left:.6vw;padding:.3vh .55vw;border-radius:6px;background:#e0263a;font-size:.95vw;font-weight:800;letter-spacing:.04em}
-.chan .cpic{position:absolute;inset:0;border-radius:12px;background:center/cover no-repeat}
-.chan .cshade{position:absolute;inset:0;border-radius:12px;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 42%,rgba(0,0,0,.05) 75%)}
-.chan .clogo{position:absolute;top:.8vh;right:.6vw;height:4.4vh;max-width:34%;object-fit:contain;padding:.5vh .5vw;border-radius:8px;background:rgba(10,12,18,.72)}
-.chan .clogot{position:absolute;top:.8vh;right:.8vw;font-size:1.2vw;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-.chan .cnow{position:absolute;left:.8vw;right:.8vw;bottom:1.3vh}
-.chan .cprog{font-size:1.4vw;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chan .ctime{font-size:1.05vw;opacity:.85;margin-top:.3vh}
-.chan .cbar{height:3px;border-radius:2px;background:rgba(255,255,255,.25);margin-top:.7vh;overflow:hidden}
-.chan .cbar i{display:block;height:100%;background:var(--accent)}
-.chan.pic .clive{z-index:1}
-.chan .capp{position:absolute;bottom:.8vh;right:.7vw;font-size:1vw;font-weight:600;opacity:.75}
 #gnRow .music{position:relative;flex:none;height:30vh;aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:1.6vh 1vw;box-sizing:border-box;font-size:1.3vw;font-weight:700;line-height:1.2;background:linear-gradient(160deg,#1db954,#0d3d22);opacity:.8;transition:transform .25s var(--ease),opacity .25s}
 #gnRow .sapps{background:linear-gradient(160deg,#3b3e47,#24262d)}
 #gnRow .music::before{content:"";position:absolute;inset:-7px;border-radius:20px;border:4px solid var(--accent);opacity:0;transition:opacity .2s;pointer-events:none}
@@ -206,7 +159,6 @@ body.recs #grid{padding-top:3vh}
 #gnRow .music.focus::before{opacity:1}
 #gnCap{position:absolute;left:6vw;right:6vw;top:87vh;font-size:1.6vw;color:#e6e7ea}
 #gnCap .why{color:#c9cbd2;margin-left:.8vw}
-#recCap{position:absolute;left:6vw;right:6vw;top:calc(46vh + 1.4vh);text-align:right;font-size:1.5vw;color:#d9dbe1;pointer-events:none}
 #grid{position:relative;padding:3vh 6vw 10vh;display:grid;grid-template-columns:repeat(3,1fr);gap:5.5vh 2.4vw;transition:transform .45s var(--ease)}
 /* Only transform and opacity animate: the Fire TV's graphics chip moves those for free, while animated
    shadows are redrawn every frame (the old tiles' moving shadows were a big part of the lag). */
@@ -215,23 +167,22 @@ body.recs #grid{padding-top:3vh}
 .tile.focus{transform:scale(1.06);opacity:1;z-index:2}
 .tile.focus::before{opacity:1}
 /* Highlight styles. Glow is a static shadow that only fades in (never animates its size), so it stays cheap. */
-body[data-focus="glow"] .tile::before,body[data-focus="glow"] .poster::before,body[data-focus="glow"] .chan::before,body[data-focus="glow"] .st .sa::before,body[data-focus="glow"] #gnRow .music::before{border-width:2px;box-shadow:0 0 34px 4px var(--accent)}
-body[data-focus="lift"] .tile::before,body[data-focus="lift"] .poster::before,body[data-focus="lift"] .chan::before,body[data-focus="lift"] .st .sa::before,body[data-focus="lift"] #gnRow .music::before{display:none}
-body[data-focus="lift"] .tile.focus,body[data-focus="lift"] .poster.focus,body[data-focus="lift"] .chan.focus,body[data-focus="lift"] .st.focus .sa,body[data-focus="lift"] #gnRow .music.focus{transform:scale(1.1) translateY(-1.2vh)}
+body[data-focus="glow"] .tile::before,body[data-focus="glow"] .poster::before,body[data-focus="glow"] .st .sa::before,body[data-focus="glow"] #gnRow .music::before{border-width:2px;box-shadow:0 0 34px 4px var(--accent)}
+body[data-focus="lift"] .tile::before,body[data-focus="lift"] .wg::before,body[data-focus="lift"] .poster::before,body[data-focus="lift"] .st .sa::before,body[data-focus="lift"] #gnRow .music::before,body[data-focus="lift"] .cw::before{display:none}
+body[data-focus="lift"] .tile.focus,body[data-focus="lift"] .poster.focus,body[data-focus="lift"] .st.focus .sa,body[data-focus="lift"] #gnRow .music.focus{transform:scale(1.1) translateY(-1.2vh)}
 /* Gradient ring: accent flowing into pink and blue, drawn as a masked border. */
-body[data-focus="gradient"] .tile::before,body[data-focus="gradient"] .poster::before,body[data-focus="gradient"] .chan::before,body[data-focus="gradient"] .st .sa::before,body[data-focus="gradient"] #gnRow .music::before{border:0;padding:4px;background:linear-gradient(120deg,var(--g1),var(--g2) 50%,var(--g3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body[data-focus="gradient"] .tile::before,body[data-focus="gradient"] .wg::before,body[data-focus="gradient"] .poster::before,body[data-focus="gradient"] .st .sa::before,body[data-focus="gradient"] #gnRow .music::before,body[data-focus="gradient"] .cw::before{border:0;padding:4px;background:linear-gradient(120deg,var(--g1),var(--g2) 50%,var(--g3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 /* The gradient colours used by the ring and the icons' small details; the Greener highlight swaps them for pale greens. */
 body{--g1:var(--accent);--g2:#ff6fa8;--g3:#5aa8ff}
 body[data-focus="greener"]{--g1:#c4f5d2;--g2:#ffffff;--g3:#8fd3a6}
 /* Greener: a slowly turning ring of pale greens, white and soft grey. Only the focused item animates, so it stays light on the Fire TV. */
 @property --gspin{syntax:'<angle>';initial-value:0deg;inherits:false}
-body[data-focus="greener"] .tile::before,body[data-focus="greener"] .poster::before,body[data-focus="greener"] .chan::before,body[data-focus="greener"] .st .sa::before,body[data-focus="greener"] #gnRow .music::before{border:0;padding:4px;background:conic-gradient(from var(--gspin),#bff3cc,#ffffff,#9fdcb2,#c9cfcc,#eafff1,#7fc79b,#dfe4e1,#bff3cc);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poster.focus::before,body[data-focus="greener"] .chan.focus::before,body[data-focus="greener"] .st.focus .sa::before,body[data-focus="greener"] #gnRow .music.focus::before{animation:gspin 3.5s linear infinite}
+body[data-focus="greener"] .tile::before,body[data-focus="greener"] .wg::before,body[data-focus="greener"] .poster::before,body[data-focus="greener"] .st .sa::before,body[data-focus="greener"] #gnRow .music::before,body[data-focus="greener"] .cw::before{border:0;padding:4px;background:conic-gradient(from var(--gspin),#bff3cc,#ffffff,#9fdcb2,#c9cfcc,#eafff1,#7fc79b,#dfe4e1,#bff3cc);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.focus::before,body[data-focus="greener"] .poster.focus::before,body[data-focus="greener"] .st.focus .sa::before,body[data-focus="greener"] #gnRow .music.focus::before,body[data-focus="greener"] .cw.focus::before{animation:gspin 3.5s linear 2}
 @keyframes gspin{to{--gspin:360deg}}
 #bgfx{position:fixed;left:-25vw;top:-25vh;width:150vw;height:150vh;z-index:-1;pointer-events:none;animation:drift 38s ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(8vw,-6vh) rotate(18deg)}100%{transform:translate(-6vw,5vh) rotate(-12deg)}}
 #allGrid .tile,#srGrid .tile{border-radius:calc(var(--r,22px) * .75)}
-#grid.intro .tile{animation:tileIn .5s var(--ease) both}
 @keyframes tileIn{from{opacity:0;transform:translateY(3vh)}}
 .face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .face:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
@@ -246,7 +197,6 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 .face.sys .glyph{margin-bottom:9%}
 .face.sys .glyph svg{width:6vw;height:6vw}
 .face.sys .label{font-size:1.25vw;letter-spacing:.01em}
-
 /* ---------- all apps ---------- */
 #allApps{background:var(--bg);z-index:5}
 .pageHead{position:absolute;top:7vh;left:6vw;font-size:2.6vw;font-weight:700;letter-spacing:-.01em}
@@ -257,7 +207,6 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 #allGrid .face .label{font-size:.95vw}
 #allGrid .tile .aname{position:absolute;left:0;right:0;top:100%;margin-top:1.4vh;text-align:center;font-size:1vw;color:#c9cbd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}
 #allGrid .tile.focus .aname{opacity:1}
-
 /* ---------- search results ---------- */
 #search{background:var(--bg);z-index:6}
 #srView{position:absolute;top:24vh;left:0;right:0;bottom:0;overflow:hidden}
@@ -265,19 +214,6 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 #srGrid .tile{border-radius:16px}
 #srGrid .cap{position:absolute;left:0;right:0;top:100%;margin-top:1.6vh;text-align:center;font-size:1.05vw;color:#c9cbd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #srGrid .tile.focus .cap{color:#fff}
-#folder{background:var(--bg);z-index:6}
-#fView{position:absolute;top:24vh;left:0;right:0;bottom:0;overflow:hidden}
-#fGrid{padding:3vh 6vw 12vh;display:grid;grid-template-columns:repeat(4,1fr);gap:9vh 2vw;transition:transform .45s var(--ease)}
-#fGrid .tile{border-radius:16px}
-#fGrid .cap{position:absolute;left:0;right:0;top:100%;margin-top:1.6vh;text-align:center;font-size:1.05vw;color:#c9cbd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fGrid .tile.focus .cap{color:#fff}
-#fGrid .dot{position:absolute;top:1.6vh;right:1.6vh;width:1.05vw;height:1.05vw;border-radius:50%;background:#8a8d96;z-index:2}
-#fGrid .dot.up{background:#3ddc84;box-shadow:0 0 .9vw #3ddc84aa}
-#fGrid .dot.slow{background:#ffb547;box-shadow:0 0 .9vw #ffb54788}
-#fGrid .dot.down{background:#ff5a5a}
-#fGrid .tile.isdown .face{filter:grayscale(.85) brightness(.55)}
-#fHint{position:absolute;left:6vw;bottom:4vh;font-size:1.05vw;color:#9a9da6}
-
 /* ---------- settings ---------- */
 #settings{background:var(--bg);z-index:10}
 .s-left{position:absolute;top:0;bottom:0;left:0;width:38%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 4vw}
@@ -302,7 +238,6 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 .sw:after{content:"";position:absolute;top:.15vw;left:.15vw;width:1.1vw;height:1.1vw;border-radius:50%;background:#fff;transition:transform .2s}
 .sw.on{background:#34c759}.sw.on:after{transform:translateX(1.2vw)}
 .chev{opacity:.6}
-
 /* ---------- keyboard ---------- */
 /* Alphabetical 6x6 grid (letters then digits, no mode switch for numbers), wide Space/Delete on the
    top edge, wrap-around left/right, remote shortcuts. Based on D-pad studies: an alphabetical grid
@@ -326,7 +261,6 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 @keyframes blink{50%{opacity:0}}
 .khint{margin-top:4vh;font-size:1.05vw;color:#9a9ca4;line-height:1.9}
 .khint b{display:inline-block;min-width:2.4vw;padding:.2vh .5vw;margin-right:.5vw;border-radius:6px;background:#24272f;color:#e9eaee;font-weight:600;text-align:center}
-
 /* ---------- gallery: art fills the whole screen ---------- */
 #gallery{z-index:30;background:#000;opacity:0;transition:opacity 1.5s}
 #gallery.on{opacity:1}
@@ -335,12 +269,10 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 .gshade{position:absolute;left:0;right:0;bottom:0;height:30vh;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0))}
 .gplaque{position:absolute;left:5vw;bottom:6vh;color:#f3eee4}
 .gplaque .t{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.7vw}
-.gplaque .m{margin-top:1vh;font-size:.75vw;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+.gplaque .m{margin-top:.6vh;font-size:1.15vw;opacity:.8}
 .gclock{position:absolute;right:5vw;bottom:5.5vh;font-size:3vw;font-weight:200;color:#f3eee4}
-
 #toast{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%) translateY(20px);z-index:40;padding:1.8vh 2vw;border-radius:14px;background:rgba(42,45,54,.96);font-size:1.15vw;opacity:0;transition:opacity .3s,transform .3s;max-width:60vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
-
 /* loading states */
 .loadbar{position:relative;width:14vw;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 .loadbar::after{content:'';position:absolute;top:0;left:0;width:40%;height:100%;border-radius:2px;background:#8fe3a0;animation:slide 1.1s cubic-bezier(.45,0,.25,1) infinite}
@@ -371,6 +303,7 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 #opening .loadbar{background:rgba(255,255,255,.16)}
 #opening .loadbar::after{background:#fff}
 </style>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 
@@ -381,32 +314,28 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
     <div class="status"><div class="time" id="time"></div><div class="meta" id="meta"></div></div>
   </div>
   <div id="homeView"><div id="homeInner">
-    <div id="recs">
-      <div id="hero"><div class="hbg" id="heroA"></div><div class="hbg" id="heroB"></div><div class="hshade"></div>
-        <div class="htext"><div class="hkicker" id="hKick"></div><div class="htitle" id="hTitle"></div><div class="hmeta" id="hMeta"></div><div class="hover" id="hOver"></div>
-          <div class="hrow"><div class="hbtn" id="hBtn"></div><div class="hdots" id="hDots"></div></div></div></div>
-      <div class="rhead">Picked for you &middot; on your services</div>
-      <div id="recCap"></div>
-      <div id="pView"><div id="pRow"></div></div>
-      <div id="liveBox" class="none"><div class="rhead">Live TV</div><div id="liveCap" class="rcap"></div><div id="lView"><div id="lRow"></div></div></div>
-    </div>
-    <div id="grid"></div>
-    <div id="radioBox" class="none"><div class="rhead">Radio</div><div id="rdCap"></div><div id="rView"><div id="rRow"></div></div></div>
+    <div id="front" class="front"><div class="fart"><div class="hbg" id="heroA"></div><div class="hbg" id="heroB"></div><div class="fsh"></div></div>
+      <div class="ftitle" id="fTitle"></div><div class="fwid" id="fWid"></div><div class="fapp" id="fApp"><div id="fAppRow"></div></div><div class="fdock" id="fDock"><div class="fdockrow" id="fDockRow"></div></div></div>
+    <div id="filmsBox" class="sec"><div id="fmArt" class="soft"><div></div><div></div></div><div class="rhead">Films &amp; TV</div>
+      <div id="cwView"><div class="fsub">Continue watching</div><div id="cwRow"></div><div class="fsub">Suggestions</div></div>
+      <div id="fmView"><div id="fmRow"></div></div><div id="fmInfo"></div><div class="fsub">Your streaming apps</div><div id="faView"><div id="fmApps" class="fdockrow"></div></div></div>
+    <div id="liveBox" class="sec none"><div class="rhead">Live TV</div><div id="liveCap" class="rcap"></div><div id="lGuide"><div id="lRow"></div><div id="lCard" class="wg"><div id="lPrev"></div></div></div></div>
+    <div id="duo" class="sec"><div id="radioBox" class="none"><div class="rhead">Radio</div><div id="rBig"></div><div id="rView"><div id="rRow"></div></div></div>
+      <div id="footBox"><div class="rhead">Football</div><div id="ftCard" class="card"></div></div></div>
   </div></div>
 </div>
 
+<div id="menu" class="layer hidden"><img class="mlogo" src="logo-greener.svg" alt="Greener"><div id="mBig"></div><div id="mSmall"></div></div>
+<div id="sport" class="layer hidden"><div class="pgh">Football</div><div id="spBody"></div></div>
+<div id="custom" class="layer hidden"><div class="pgh">Customise Home</div><div id="cRows"></div><div id="cPrev"></div><div class="chint">Left and right change the choice. Up and down move between them. Back when you’re happy.</div></div>
 <div id="search" class="layer hidden">
   <div class="pageSub" style="top:8vh">Search for</div>
   <div class="pageHead" id="sQuery" style="top:11.5vh;font-size:3.4vw"></div>
   <div id="srView"><div id="srGrid"></div></div>
 </div>
-<div id="folder" class="layer hidden">
-  <div class="pageSub" style="top:8vh">Your websites</div>
-  <div class="pageHead" id="fTitle" style="top:11.5vh;font-size:3.4vw">Greener TV</div>
-  <div id="fView"><div id="fGrid"></div></div>
-  <div id="fHint">Green: working &nbsp;·&nbsp; Amber: slow &nbsp;·&nbsp; Red: down &nbsp;·&nbsp; Menu button: rename, move or remove</div>
-</div>
+<div id="gtv" class="layer hidden"><div class="gtop"><img src="logo-greenertv.svg" alt="Greener TV"><div id="gtCap"></div></div><div id="gtView"><div id="gtIn"></div></div></div>
 <div id="tvg" class="layer hidden">
+  <div class="pgh">TV guide</div>
   <div id="tgInfo"><div id="tgPic"></div><div id="tgText"><div id="tgChan"></div><div id="tgTitle"></div><div id="tgWhen"></div><div id="tgNext"></div><div id="tgHint"></div></div></div>
   <div id="tgClock"></div>
   <div id="tgRuler"></div>
@@ -419,13 +348,13 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
   <div id="ifHint">Back to close</div>
 </div>
 <div id="genie" class="layer hidden">
-  <div class="gnHead"><div class="gnOrb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="11.5" r="6.5"/><path d="M15.3 16.3l5 5"/><path d="M19 2.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#fff" stroke-width="1"/></svg></div><div><div class="gnName">Genie</div><div class="gnSay" id="gnSay"></div><div class="gnAsked" id="gnAsked"></div></div></div>
+  <div class="gnHead"><div class="gnOrb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="11.5" r="6.5"/><path d="M15.3 16.3l5 5"/><path d="M19 2.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#fff" stroke-width="1"/></svg></div><div><div class="gnName pgh">Search</div><div class="gnSay" id="gnSay"></div><div class="gnAsked" id="gnAsked"></div></div></div>
   <div id="gnChips"></div>
   <div id="gnView"><div id="gnRow"></div></div>
   <div id="gnCap"></div>
 </div>
 <div id="allApps" class="layer hidden">
-  <div class="pageHead">All Apps</div>
+  <div class="pageHead">Apps</div>
   <div class="pageSub" id="allSub"></div>
   <div id="allView"><div id="allGrid"></div></div>
 </div>
@@ -440,6 +369,7 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 <div id="gallery" class="layer hidden">
   <img class="art" id="artA" alt=""><img class="art" id="artB" alt="">
   <div class="gshade"></div>
+  <img class="glogo" src="logo-greener.svg" alt="">
   <div class="gplaque"><div class="t" id="gTitle"></div><div class="m" id="gMeta"></div></div>
   <div class="gclock" id="gClock"></div>
 </div>
@@ -449,8 +379,9 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .poste
 <div id="opening" class="gone"></div>
 <div id="splash"><img src="logo-greener.svg" alt="Greener"><div class="loadbar"></div></div>
 
-<script src="art.js"></script>
 <script src="keys.js"></script>
+<script src="service.js"></script>
+<script src="sharedkeys.js"></script>
 <script src="radio.js"></script>
 <script>
 'use strict';
@@ -470,7 +401,7 @@ const CORE = [
   { id:'disney',   name:'Disney+',     pkgs:['com.disney.disneyplus'], match:/disney/i, logo:'logo-disneyplus.svg', bg:'radial-gradient(130% 120% at 50% 115%,#1f5be0 0%,#0b2a7a 40%,#040d2d 82%)' },
   { id:'appletv',  name:'Apple TV',    pkgs:['com.apple.atve.amazon.appletv'], match:/^apple tv/i, logo:'logo-appletv.svg', bg:'linear-gradient(160deg,#2a2a2e,#0b0b0c)' },
   { id:'prime',    name:'Prime Video', pkgs:['com.amazon.avod','com.amazon.firebat','com.amazon.avod.thirdpartyclient'], match:/prime video/i, logo:'logo-primevideo.svg', bg:'linear-gradient(160deg,#20405c,#0f171e)' },
-  { id:'iplayer',  name:'BBC iPlayer', pkgs:['bbc.iplayer.android','uk.co.bbc.iplayer','uk.co.bbc.iplayer.firetv'], match:/iplayer/i, bg:'linear-gradient(135deg,#f54997,#c0127d 55%,#7e0a52)', mark:'<div class="wordmark"><span style="font-weight:900;letter-spacing:.02em">BBC</span> iPlayer</div>' },
+  { id:'iplayer',  name:'BBC iPlayer', pkgs:['bbc.iplayer.android','uk.co.bbc.iplayer','uk.co.bbc.iplayer.firetv'], match:/iplayer/i, logo:'logo-iplayer.svg', bg:'linear-gradient(135deg,#f54997,#c0127d 55%,#7e0a52)' },
   { id:'channel4', name:'Channel 4',   pkgs:['com.channel4.ondemand','com.channel4.androidtv','com.channel4.ondemand.firetv'], match:/^(channel 4|4 ?od|all ?4)/i, logo:'logo-channel4.svg', bg:'#aaff89' },
   { id:'channel5', name:'Channel 5',   pkgs:['com.mobileiq.demand5'], match:/^(my ?5|channel 5|5)$/i, logo:'logo-channel5.svg', bg:'radial-gradient(120% 120% at 50% 0%,#2a2a2a,#0b0b0b)' },
   { id:'now',      name:'NOW',         pkgs:['com.bskyb.nowtv.beta','com.bskyb.nowtv'], match:/^now( tv)?$/i, bg:'linear-gradient(150deg,#0d1a24,#05090d)',
@@ -514,11 +445,19 @@ function art(pkg){
 /* Opening an app or website: grow its tile to full screen, then hand over. It clears when you come back. */
 let openT = 0;
 const GROW_MS = 480;
+const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.500-1.800-7.500-5.200-7.500-9.800V5.800z"/><path d="M8.700 12l2.300 2.300 4.300-4.500"/></svg>';
 function showOpening(item, name, sub, done){
   radioOff();
   const o = $('opening'), W = innerWidth, H = innerHeight;
+  o.classList.toggle('site', !!item.site);
+  if (item.site) {                                    // websites get Greener TV's own loading screen, never their address
+    o.innerHTML = '<div class="sload"><img class="slogo" src="logo-greener.svg" alt=""><div class="sname">' + esc(name) + '</div><div class="loadbar"></div><div class="ssub">' + SHIELD + esc(sub) + '</div></div>';
+    o.classList.remove('gone', 'grown'); o.style.transition = 'none'; o.style.opacity = 1; void o.offsetWidth; o.style.transition = '';
+    clearTimeout(openT); if (done) setTimeout(done, GROW_MS + 60);
+    openT = setTimeout(hideOpening, NATIVE ? 15000 : 2200); return;
+  }
   // Start from the focused tile on screen, or the middle of the screen if it isn't visible.
-  const src = document.querySelector('#grid .tile.focus, #allGrid .tile.focus');
+  const src = document.querySelector((layer === 'all' ? '#allGrid' : '#none') + ' .tile.focus');
   let r = src && layer !== 'settings' ? src.getBoundingClientRect() : null;
   if (!r || r.bottom < 0 || r.top > H) r = { left:W * .33, top:H * .35, width:W * .34, height:W * .34 * 9 / 16 };
   const face = tileFace(item);
@@ -553,32 +492,15 @@ function launch(app){
 
 /* ---------- preferences ---------- */
 const STORE = 'aurora.firetv.v1';
-const BGS = [['#111215','Graphite'],['#000000','Black'],['#1c1f26','Slate'],['#0f1a14','Forest'],['#0c1222','Navy']];
-const DEFAULTS = { hidden:[], extra:[], sites:[], order:[], bg:'#111215', h24:false, idle:5, slide:30, city:'Brighton', galleryInfo:true, artStyle:'modern',
-  accent:'#8fe3a0', tileShape:'round', bgStyle:'plain', focus:'gradient' };
+const DEFAULTS = { hidden:[], extra:[], sites:[], order:[], bg:'#0c0e0d', layout:'strip', easy:false, h24:false, idle:5, slide:30, city:'Brighton', galleryInfo:true, artStyle:'modern',
+  accent:'#7ddc9a', tileShape:'round', bgStyle:'plain', focus:'greener' };
 let P = Object.assign({}, DEFAULTS);
 try { Object.assign(P, JSON.parse(localStorage.getItem(STORE)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} };
 /* The TMDB and Gemini keys come in keys.js, which is only in private builds (installed over ADB). Once seen they are
    kept on this Fire TV, so the public updates from GitHub (built without keys.js) carry on working. */
 if (window.AURORA_KEYS) { let ch = false; [['tmdb', 'tmdbKey'], ['gemini', 'geminiKey']].forEach(([a, b]) => { if (AURORA_KEYS[a] && P[b] !== AURORA_KEYS[a]) { P[b] = AURORA_KEYS[a]; ch = true; } }); if (ch) save(); }
-/* Themes: a preset sets everything at once; each part can then be changed on its own. */
-const ACCENTS = [['#8fe3a0','Mint'],['#3ddc84','Greener'],['#7cc4ff','Ice'],['#ffb547','Amber'],['#ff7aa8','Rose'],['#b69cff','Lilac'],['#5ee0d6','Teal'],['#f4f5f8','White']];
-const BG_STYLES = [['plain','Plain'],['glow','Aurora Glow'],['vignette','Vignette'],['horizon','Horizon'],['duo','Duotone'],['northern','Northern Lights'],['sunset','Sunset'],['mesh','Colour Mesh'],['flow','Flowing (animated)']];
 const SHAPES = [['round','Rounded', 22],['soft','Soft', 12],['square','Square', 4]];
-const FOCUS = [['ring','Ring'],['glow','Glow'],['lift','Lift'],['gradient','Gradient Ring'],['greener','Greener (animated)']];
-const THEMES = [
-  ['Aurora',   { bg:'#111215', accent:'#8fe3a0', bgStyle:'plain',    tileShape:'round',  focus:'gradient' }],
-  ['Greener',  { bg:'#0b0f0c', accent:'#3ddc84', bgStyle:'glow',     tileShape:'round',  focus:'glow' }],
-  ['Midnight', { bg:'#0c1222', accent:'#7cc4ff', bgStyle:'horizon',  tileShape:'soft',   focus:'glow' }],
-  ['Ember',    { bg:'#140f0d', accent:'#ffb547', bgStyle:'vignette', tileShape:'round',  focus:'ring' }],
-  ['Rose',     { bg:'#160f13', accent:'#ff7aa8', bgStyle:'glow',     tileShape:'round',  focus:'lift' }],
-  ['Ocean',    { bg:'#08141a', accent:'#5ee0d6', bgStyle:'horizon',  tileShape:'soft',   focus:'ring' }],
-  ['Mono',     { bg:'#000000', accent:'#f4f5f8', bgStyle:'plain',    tileShape:'square', focus:'lift' }],
-  ['Northern Lights', { bg:'#070d12', accent:'#5ef2b5', bgStyle:'northern', tileShape:'round', focus:'gradient' }],
-  ['Sunset',   { bg:'#120a10', accent:'#ff9a6b', bgStyle:'sunset',   tileShape:'round',  focus:'gradient' }],
-  ['Neon Flow',{ bg:'#08070f', accent:'#b69cff', bgStyle:'flow',     tileShape:'soft',   focus:'glow' }]
-];
 function applyTheme(){
   const r = document.documentElement.style, sh = SHAPES.find(s => s[0] === P.tileShape) || SHAPES[0];
   r.setProperty('--bg', P.bg);
@@ -600,7 +522,9 @@ function applyTheme(){
     if (!fx) { fx = document.createElement('div'); fx.id = 'bgfx'; document.body.insertBefore(fx, document.body.firstChild); }
     fx.style.backgroundImage = 'radial-gradient(35% 40% at 30% 35%,' + a + '40,transparent 70%),radial-gradient(30% 35% at 70% 60%,#ff6fa833,transparent 70%),radial-gradient(35% 35% at 55% 25%,#4dc3ff2e,transparent 70%)';
   } else if (fx) fx.remove();
-  document.body.dataset.focus = P.focus || 'gradient';
+  document.body.dataset.focus = P.focus || 'greener';
+  document.body.dataset.layout = P.layout;
+  document.body.classList.toggle('easy', !!P.easy);
 }
 
 /* Home: the core apps that are installed and not hidden, then apps you've added, in your order. */
@@ -634,7 +558,7 @@ function tick(){
   $('time').textContent = fmtTime(d);
   $('gClock').textContent = fmtTime(d);
   let m = '<span class="mdate">' + DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span>';
-  if (weather) m += '<span class="wxp">' + WX[weather.icon] + '<b>' + weather.temp + '°</b><span>' + esc(weather.text) + '</span><span class="wcity">' + esc(weather.city) + '</span></span>';
+  if (weather && wantWidgets().indexOf('weather') < 0) m += '<span class="wxp">' + WX[weather.icon] + '<b>' + weather.temp + '°</b><span>' + esc(weather.text) + '</span><span class="wcity">' + esc(weather.city) + '</span></span>';
   $('meta').innerHTML = m;
   paintSleep();
 }
@@ -642,10 +566,13 @@ async function loadWeather(){
   try {
     const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(P.city))).json();
     const p = g.results && g.results[0]; if (!p) return;
-    const f = await (await fetch('https://api.open-meteo.com/v1/forecast?current_weather=true&latitude=' + p.latitude + '&longitude=' + p.longitude)).json();
+    const f = await (await fetch('https://api.open-meteo.com/v1/forecast?current_weather=true&hourly=temperature_2m&daily=sunrise,sunset&forecast_days=2&timezone=auto&latitude=' + p.latitude + '&longitude=' + p.longitude)).json();
     const c = cond(f.current_weather.weathercode);
     weather = { temp:Math.round(f.current_weather.temperature), text:c[0], icon:c[1], city:p.name };
-    tick();
+    const at = s => fmtTime(new Date(s)), H = f.hourly, D = f.daily, i = H ? Math.max(0, H.time.findIndex(s => new Date(s) > new Date())) : 0;
+    if (D) { weather.up = at(D.sunrise[0]); weather.dn = at(D.sunset[0]); }
+    if (H) weather.hrs = [0, 2, 4, 6].map(k => H.time[i + k] && [P.h24 ? two(new Date(H.time[i + k]).getHours()) + ':00' : ((new Date(H.time[i + k]).getHours() + 11) % 12 + 1) + (new Date(H.time[i + k]).getHours() < 12 ? 'am' : 'pm'), Math.round(H.temperature_2m[i + k])]).filter(Boolean);
+    tick(); paintInfoWidgets();
   } catch (e) { /* offline: just the clock */ }
 }
 
@@ -655,8 +582,9 @@ function tileFace(item, small){
   if (item.site) {
     const L = SITE_LOGOS[item.site.logo];
     if (L) return '<div class="face" style="background:' + L.bg + '"><img class="logo" style="max-width:66%" src="' + L.src + '" alt=""></div>';
+    const ic = favOf(item.site); if (ic) return '<div class="face" style="background:#181c19"><img class="icon favi" src="' + esc(ic) + '" alt=""><div class="label">' + esc(item.site.name) + '</div></div>';
     return '<div class="face" style="background:linear-gradient(160deg,#2b3550,#141a2b)"><div class="wordmark">' + esc(item.site.name) + '</div>' +
-      '<div class="label">' + esc(siteHost(item.site.url)) + ' \u00b7 ad blocker on</div></div>';
+      '<div class="label">Ad blocker on</div></div>';
   }
   const c = item.core, a = item.app;
   if (c && c.logo) return '<div class="face" style="background:' + c.bg + '"><img class="logo" src="' + c.logo + '" alt=""></div>';
@@ -669,12 +597,11 @@ function tileFace(item, small){
 }
 
 let layer = 'home';
-let hItems = [], hIdx = 0;
+let hItems = [];
 function renderHome(){
   hItems = homeItems();
-  $('grid').innerHTML = hItems.map((it, i) => '<div class="tile" data-i="' + i + '">' + tileFace(it) + '</div>').join('');
-  hIdx = clamp(hIdx, 0, hItems.length - 1);
-  focusHome(hIdx, true);
+  renderFront(); renderFilmApps();
+  focusHome();
 }
 function scrollGrid(view, grid, el, first){
   const vh = view.clientHeight, top = el.offsetTop, h = el.offsetHeight;
@@ -683,144 +610,55 @@ function scrollGrid(view, grid, el, first){
   if (top < vh * .5) y = 0;
   grid.style.transform = 'translateY(' + (-y) + 'px)';
 }
-let hZone = 'grid';                             // 'banner', 'posters', 'live' or 'grid'
+let hZone = 'dock';                             // which part of Home the remote is on: see zones() in home.js
 let startTop = true;                            // until the first key press, Home opens on the banner's Watch button
 addEventListener('keydown', e => { if (/^(Arrow|Enter)/.test(e.key) || [13, 23, 37, 38, 39, 40].indexOf(e.keyCode) >= 0) startTop = false; }, true);
-function focusHome(i, first){
-  hIdx = i;
-  if (startTop && recsOn()) hZone = 'banner';            // just opened, nothing pressed yet: start at the top
-  if (!recsOn() && hZone !== 'radio') hZone = 'grid';
-  const tiles = $('grid').children;
-  for (let k = 0; k < tiles.length; k++) tiles[k].classList.toggle('focus', hZone === 'grid' && k === i);
-  paintRecs(); paintRadioRow();
-  if (!recsOn()) {
-    $('grid').style.transform = ''; $('home').classList.remove('scrolled');
-    const vh = $('homeView').clientHeight; let y = 0;
-    if (hZone === 'radio') { const R = $('radioBox'); y = Math.max(0, R.offsetTop + R.offsetHeight - vh); }
-    else if (tiles[i]) { const top = tiles[i].offsetTop + $('grid').offsetTop, h = tiles[i].offsetHeight; if (!first || top + h > vh * .85) y = Math.max(0, top + h / 2 - vh * .45); if (top < vh * .5) y = 0; }
-    $('homeInner').style.transform = 'translateY(' + (-y) + 'px)'; return;
-  }
-  $('grid').style.transform = '';
-  const vh = window.innerHeight; let y = 0;
-  if (hZone === 'grid' && tiles[i]) {
-    const T = tiles[i].offsetTop + $('grid').offsetTop, H = tiles[i].offsetHeight;
-    y = tiles[i].offsetTop === tiles[0].offsetTop ? Math.max(0, T + H - vh * .95) : Math.max(0, T + H / 2 - vh * .52);
-  }
-  if (hZone === 'live') { const L = $('liveBox'); y = Math.max(0, L.offsetTop + L.offsetHeight - vh * .9); }
-  if (hZone === 'radio') { const R = $('radioBox'); y = Math.max(0, R.offsetTop + R.offsetHeight - vh); }
-  $('homeInner').style.transform = 'translateY(' + (-y) + 'px)';
-  $('home').classList.toggle('scrolled', y > vh * .3 || hZone === 'live' || hZone === 'radio');
-  $('home').classList.toggle('scrolledA', y > 2);
-}
-function openHome(i){
-  const it = hItems[i]; if (!it) return;
-  if (it.special === 'search') return startSearch();
-  if (it.special === 'all') return openAll();
-  if (it.special === 'settings') return openSettings();
-  if (it.core && it.core.id === 'youtube' && P.ytWeb !== false) return openSite(YT_SITE);
-  if (it.site) return isFolder(it.site) ? openFolder(it.site) : openSite(it.site);
-  launch(it.app);
-}
-
 /* ---------- recommendations ----------
    Films and series that are popular or new on the services on your Home screen, in the UK, from TMDB.
    Fetched at most every 6 hours (and kept for when the internet is slow), so they cost nothing at start-up. */
 // TMDB's UK codes; some services appear under more than one (with ads, Plus, Cinema).
 const TMDB_PROV = { netflix:[8, 1796], prime:[9, 2100, 613], disney:[337], appletv:[350], iplayer:[38], channel4:[103, 2311], channel5:[333], now:[39, 591] };
-const tmdbKey = () => P.tmdbKey || (window.AURORA_KEYS && AURORA_KEYS.tmdb) || '';
-const recsOn = () => P.recs !== false && recs.hero.length > 0;
-let recs = { hero:[], posters:[] }, heroI = 0, pIdx = 0, heroT = 0, heroFlip = false;
+const tmdbKey = () => P.tmdbKey || (window.AURORA_KEYS && AURORA_KEYS.tmdb) || (window.SHARED_KEYS && SHARED_KEYS.tmdb) || '';
+/* The key service holds the keys, so every TV works without any of its own. A TV that does have keys (a private
+   build) falls back to them if the service can't be reached. */
+const SERVICE = window.GREENER_SERVICE || '';
+const filmsReady = () => !!(SERVICE || tmdbKey()), genieReady = () => !!(SERVICE || geminiKey());
+async function filmGet(path){
+  const q = path + (path.indexOf('?') < 0 ? '?' : '&') + 'language=en-GB';
+  if (SERVICE) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(SERVICE + '/film/' + q, { signal:ctl.signal }); if (r.ok) return await r.json(); } catch (e) {} finally { clearTimeout(to); }
+    if (!tmdbKey()) throw new Error('film service');
+  }
+  return (await fetch('https://api.themoviedb.org/3/' + q + '&api_key=' + encodeURIComponent(tmdbKey()))).json();
+}
+let recs = { posters:[], all:[] }, pIdx = 0;
 function myServices(){ return CORE.filter(c => TMDB_PROV[c.id] && findCore(c) && P.hidden.indexOf(c.id) < 0); }
 function showRecs(items){
-  const withArt = items.filter(r => r.backdrop);
-  recs.hero = withArt.slice(0, 6);
-  const used = new Set(recs.hero.map(r => r.k));
-  recs.posters = items.filter(r => !used.has(r.k) && r.poster).slice(0, 18);
-  if (recs.posters.length < 6) recs.posters = items.filter(r => r.poster).slice(0, 18);
-  document.body.classList.toggle('recs', recsOn());
-  heroI = 0; pIdx = 0;
-  $('pRow').innerHTML = recs.posters.map((r, i) => '<div class="poster" data-i="' + i + '" style="background-image:url(' + (r.poster ? "'https://image.tmdb.org/t/p/w185" + r.poster + "'" : 'none') + ')"><div class="pp">' + esc(r.provName) + '</div>' + (r.poster ? '' : '<div class="pt">' + esc(r.title) + '</div>') + '</div>').join('');
-  $('hDots').innerHTML = recs.hero.map(() => '<i></i>').join('');
-  showHero(0, true);
-  focusHome(hIdx, true);
+  recs.all = items; recs.posters = items.filter(r => r.poster).slice(0, 21); pIdx = 0;
+  $('fmRow').innerHTML = recs.posters.map(r => '<div class="poster" style="background-image:url(\'https://image.tmdb.org/t/p/w342' + r.poster + '\')"><div class="pp">' + esc(r.provName) + '</div></div>').join('');
+  arKey = ''; warmRows();
+  paintPhoto(); focusHome();
 }
-function showHero(i, instant){
-  if (!recs.hero.length) return;
-  heroI = (i + recs.hero.length) % recs.hero.length;
-  const r = recs.hero[heroI], a = $(heroFlip ? 'heroA' : 'heroB'), b = $(heroFlip ? 'heroB' : 'heroA');
-  heroFlip = !heroFlip;
-  const img = new Image();
-  img.onload = img.onerror = () => { a.style.backgroundImage = "url('" + img.src + "')"; a.classList.add('on'); b.classList.remove('on'); };
-  img.src = 'https://image.tmdb.org/t/p/w1280' + r.backdrop;
-  const fresh = r.date && Date.now() - new Date(r.date).getTime() < 60 * 864e5;
-  $('hKick').textContent = (fresh ? 'New on ' : 'Popular on ') + r.provName;
-  $('hTitle').textContent = r.title;
-  $('hMeta').textContent = [r.t === 'tv' ? 'Series' : 'Film', r.year, r.rating ? '\u2605 ' + r.rating : ''].filter(Boolean).join('  \u00b7  ');
-  $('hOver').textContent = r.overview || '';
-  $('hBtn').textContent = 'Watch on ' + r.provName;
-  const d = $('hDots').children; for (let k = 0; k < d.length; k++) d[k].classList.toggle('on', k === heroI);
-  clearTimeout(heroT);
-  heroT = setTimeout(function next(){ if (layer === 'home' && !document.hidden && hZone !== 'banner') showHero(heroI + 1); else heroT = setTimeout(next, 9000); }, 9000);
+const soft = {};
+function softArt(id, r){                               // a small picture on purpose: stretched wide it goes soft, and it costs very little
+  const s = soft[id] = soft[id] || { k:'', flip:0, t:0 };
+  if (!r || !r.backdrop || s.k === r.k) return;
+  clearTimeout(s.t);
+  s.t = setTimeout(() => {                             // once you've settled on one, so flicking along stays quick
+    const img = new Image(); s.k = r.k;
+    img.onload = () => { if (s.k !== r.k) return; const l = $(id).children; s.flip = 1 - s.flip; l[s.flip].style.backgroundImage = "url('" + img.src + "')"; l[s.flip].classList.add('on'); l[1 - s.flip].classList.remove('on'); };
+    img.src = 'https://image.tmdb.org/t/p/w300' + r.backdrop;
+  }, s.k ? 180 : 0);
 }
 function paintRecs(){
-  $('hero').classList.toggle('focus', hZone === 'banner');
-  $('home').classList.toggle('zgrid', hZone === 'grid');
-  $('home').classList.toggle('zlive', hZone === 'live');
-  const ps = $('pRow').children;
-  for (let k = 0; k < ps.length; k++) ps[k].classList.toggle('focus', hZone === 'posters' && k === pIdx);
+  paintFilms();
   const cs = $('lRow').children;
-  for (let k = 0; k < cs.length; k++) cs[k].classList.toggle('focus', hZone === 'live' && k === lIdx);
-  const ch = hZone === 'live' ? live[lIdx] : null;
-  $('liveCap').textContent = liveCaption(ch);
-  if (cs[lIdx]) {
-    const view = $('lView').clientWidth - window.innerWidth * .12, w = cs[0].offsetWidth, step = cs[1] ? cs[1].offsetLeft - cs[0].offsetLeft : w;
-    const shift = Math.max(0, Math.min(lIdx * step + w - view * .7, cs.length * step - (step - w) - view));
-    $('lRow').style.transform = 'translateX(' + (-shift) + 'px)';
-  }
-  const r = hZone === 'posters' ? recs.posters[pIdx] : null;
-  $('recCap').textContent = r ? r.title + '  \u00b7  ' + (r.t === 'tv' ? 'Series' : 'Film') + (r.year ? ' ' + r.year : '') + '  \u00b7  ' + r.provName : '';
-  if (ps[pIdx]) {                                  // keep the focused poster in view
-    const view = $('pView').clientWidth - window.innerWidth * .12, w = ps[0].offsetWidth, step = ps[1] ? ps[1].offsetLeft - ps[0].offsetLeft : w;
-    const x = pIdx * step, total = ps.length * step - (step - w);
-    const shift = Math.max(0, Math.min(x + w - view * .7, total - view));
-    $('pRow').style.transform = 'translateX(' + (-Math.max(0, shift)) + 'px)';
-  }
+  for (let k = 0; k < cs.length; k++) cs[k].classList.toggle('focus', hZone === 'live' && lvList && k === lIdx);
+  $('lCard').classList.toggle('focus', hZone === 'live' && !lvList);
+  $('liveCap').textContent = hZone !== 'live' ? '' : liveCaption(live[lIdx]) + (lvList ? '' : '  \u00b7  Left for all channels  \u00b7  Right for the full guide');
+  paintPreview();
 }
-function homeKey(dir, ok){
-  if (hZone === 'banner') {
-    if (dir === 'left' || dir === 'right') showHero(heroI + (dir === 'left' ? -1 : 1));
-    else if (dir === 'down') hZone = 'posters';
-    else if (ok) return openRec(recs.hero[heroI]);
-    return focusHome(hIdx);
-  }
-  if (hZone === 'posters') {
-    if (dir === 'left' || dir === 'right') pIdx = clamp(pIdx + (dir === 'left' ? -1 : 1), 0, recs.posters.length - 1);
-    else if (dir === 'up') hZone = 'banner';
-    else if (dir === 'down' && live.length) hZone = 'live';
-    else if (dir === 'down') {                     // land on the app tile under the poster
-      hZone = 'grid';
-      const ps = $('pRow').children[pIdx], cx = ps ? ps.getBoundingClientRect().left + ps.offsetWidth / 2 : 0, tiles = Array.from($('grid').children).slice(0, 3);
-      let best = 0, bd = 1e9; tiles.forEach((el, k) => { const r = el.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = k; } });
-      hIdx = best;
-    }
-    else if (ok) return openRec(recs.posters[pIdx]);
-    return focusHome(hIdx);
-  }
-  if (hZone === 'live') {
-    if (dir === 'left' || dir === 'right') lIdx = clamp(lIdx + (dir === 'left' ? -1 : 1), 0, live.length - 1);
-    else if (dir === 'up') hZone = 'posters';
-    else if (dir === 'down') {                     // land on the app tile under the channel
-      hZone = 'grid';
-      const c = $('lRow').children[lIdx], cx = c ? c.getBoundingClientRect().left + c.offsetWidth / 2 : 0, tiles = Array.from($('grid').children).slice(0, 3);
-      let best = 0, bd = 1e9; tiles.forEach((el, k) => { const r = el.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = k; } });
-      hIdx = best;
-    }
-    else if (ok) return openLive(live[lIdx]);
-    return focusHome(hIdx);
-  }
-  return false;
-}
-
 /* ---------- live TV ----------
    The free UK channels that ITVX, My5, BBC iPlayer, Channel 4 and NOW add to Fire TV's own guide,
    played by Fire TV's live player. A broadcaster whose app hasn't listed its channels yet gets one card that opens the app. */
@@ -831,7 +669,8 @@ const LIVE_APPS = {
   'com.mobileiq.demand5':  { id:'channel5', name:'Channel 5',   order:5, bg:'linear-gradient(135deg,#2a1450,#8a2d8f)' },
   'com.bskyb.nowtv.beta':  { id:'now',      name:'NOW',         order:9, bg:'linear-gradient(135deg,#06323a,#0b6f6a)' }
 };
-let live = [], lIdx = 0, liveRaw = [];
+let lvList = false;                              // Live TV: false on the big picture (one press goes past it), true in the channel list
+let live = [], liveBase = [], lIdx = 0, liveRaw = [];   // live: the rows on Home; liveBase: what the apps on this Fire TV offer
 const LOGOS = {};
 function loadLive(){
   let chans = [];
@@ -845,11 +684,31 @@ function loadLive(){
     if (app && !out.some(c => c.pkg === pkg) && A.id !== 'now') out.push({ app:A.name, core, appObj:app, name:A.name, bg:A.bg, n:A.order, guideAs:A.guideAs, guideName:A.guideName });
   });
   out.sort((a, b) => a.n - b.n);
-  if (out.length) out.unshift({ guideCard:true, name:'TV Guide', bg:'radial-gradient(120% 140% at 15% 0%,#2d3a63 0%,#171c2e 60%,#0e111b 100%)', n:0 });
-  live = P.live === false ? [] : out;
+  liveBase = out; buildLive();
   lIdx = clamp(lIdx, 0, Math.max(0, live.length - 1));
   renderLive();
   getGuide();
+}
+
+/* The rows on Home: the main channels in their usual order, each showing what's on now, then anything else that plays live. */
+const LIVE_TOP = ['bbcone', 'bbctwo', 'itv1', 'channel4', '5', 'itv2', 'bbcthree', 'bbcfour', 'itv3', 'itv4', 'e4', 'film4', 'more4', '5star', '5usa', '5action', 'bbcnews'];
+function buildLive(){
+  live = [];
+  if (P.live === false) return;
+  // Channels an app plays live that aren't on Freeview (ITVX's own, say) join the end of the full guide.
+  if (guideList.length) liveBase.filter(b => !b.app).forEach(b => {
+    const key = gKey(b.name); if (!key || guideList.some(g => g.key === key || GUIDE_ALIAS[key] === g.key)) return;
+    const ev = [['Live on ' + b.appName, half(Date.now()), Date.now() + 30 * 36e5, '']]; guide[key] = ev; guideList.push({ name:b.name, key, ev });
+  });
+  LIVE_TOP.forEach((n, k) => {
+    if (live.length >= 8) return;
+    const g = guideList.find(x => gKey(x.name) === n); if (!g) return;
+    const pc = tgPlayable(g), ap = pc ? null : tgApp(g);
+    if (pc) live.push(Object.assign({}, pc, { name:g.name, guideAs:g.key }));
+    else if (ap || k < 5) live.push({ g, name:g.name, guideAs:g.key, guideName:g.name, app:ap ? ap.name : '', appObj:ap && ap.app });
+  });
+  liveBase.forEach(b => { if (live.length < 8 && (b.app || !guideList.length)) if (b.app ? !live.some(x => x.app === b.app) : !live.some(x => x.id === b.id)) live.push(b); });
+  if (live.length) live.push({ guideCard:true, name:'Full TV guide' });
 }
 
 /* What's on now, from the Freeview guide (the UK broadcasters' own). Fetched at most every 3 hours. */
@@ -873,7 +732,7 @@ window.auroraGuide = g => {
   guide = {}; list.forEach(x => { guide[gKey(x[0])] = x[1]; });
   guideList = list.filter(x => !GUIDE_SKIP.test(x[0])).map(x => ({ name:prettyCh(x[0]), key:gKey(x[0]), ev:x[1] }));
   guideAt = Date.now(); guideDay = new Date().toDateString();
-  renderLive();
+  buildLive(); renderLive();
   if (layer === 'tvg') paintTvg();
 };
 function onNow(c){
@@ -885,26 +744,28 @@ function onNow(c){
   const e = list[i], nx = list[i + 1];
   return { title:e[0], start:e[1], end:e[2], img:e[3] ? e[3] + '?w=400' : '', next:nx ? nx[0] : '', nextAt:nx ? nx[1] : 0 };
 }
-const hhmm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour:'numeric', minute:'2-digit' }).replace(/^0/, '');
+const hhmm = ms => fmtTime(new Date(ms));                                   // follows the 24-Hour Clock setting, like the clock on Home
+const hhTo = (a, b) => hhmm(a).replace(/ [ap]m$/, '') + '\u2013' + hhmm(b);   // 9:00\u201310:00 pm
+let lHtml = '', lpKey = '';
+/* The big picture beside the channels: what's on the one you're on, then what's coming up. */
+function paintPreview(){
+  const at = live[lIdx]; if (!at) return;
+  const c = at.guideCard ? live[0] : at, o = c.on, key = c.name + (o ? o.title + o.start : ''); if (key === lpKey) return; lpKey = key;
+  const k = gKey(c.guideAs || c.name), up = ((guide && (guide[k] || guide[GUIDE_ALIAS[k]])) || []).filter(e => e[1] > Date.now()).slice(0, 3);
+  $('lPrev').innerHTML = '<div class="lpic"' + (o && o.img ? ' style="background-image:url(\'' + o.img.replace('w=400', 'w=800') + '\')"' : '') + '><div class="bsh"></div><div class="pp">' + esc(c.guideName || c.name) + '</div><div class="btx"><b>' + esc(o ? o.title : 'Live now') + '</b>'
+    + (o ? '<span>' + hhTo(o.start, o.end) + ', ' + minsLeft(o.end - Date.now()) + ' left</span>' : '') + '</div></div><div class="lup">' + (up.length ? up.map(e => '<em>' + hhmm(e[1]) + '</em><span>' + esc(e[0]) + '</span>').join('') : '<span class="wide">No listings for this channel yet</span>') + '</div>';
+}
 function renderLive(){
   $('liveBox').classList.toggle('none', !live.length);
-  if (hZone === 'live' && !live.length) hZone = 'posters';
   const now = Date.now();
-  $('lRow').innerHTML = live.map(c => {
-    if (c.guideCard) return '<div class="chan gcard" style="--cbg:' + c.bg + '">' + ICON.guide + '<div class="cn">TV Guide</div><div class="capp">All channels</div></div>';
-    const o = onNow(c); c.on = o;
-    const logo = LOGOS[c.id] ? '<img class="clogo" src="' + LOGOS[c.id] + '" alt="">' : '<div class="clogot">' + esc(c.app ? c.name : c.name) + '</div>';
-    if (o) {
-      const pct = Math.max(0, Math.min(100, (now - o.start) / (o.end - o.start) * 100));
-      return '<div class="chan pic" style="--cbg:' + c.bg + '">' + (o.img ? '<div class="cpic" style="background-image:url(\'' + o.img + '\')"></div><div class="cshade"></div>' : '')
-        + (c.app ? '' : '<div class="clive">LIVE</div>') + logo
-        + '<div class="cnow"><div class="cprog">' + esc(o.title) + '</div><div class="ctime">' + (c.app ? esc(c.guideName || '') + ' \u00b7 ' : '') + 'until ' + hhmm(o.end) + '</div><div class="cbar"><i style="width:' + pct.toFixed(1) + '%"></i></div></div></div>';
-    }
-    return '<div class="chan' + (c.app ? ' appc' : '') + '" style="--cbg:' + c.bg + '">' + (c.app ? '' : '<div class="clive">LIVE</div>')
-      + (LOGOS[c.id] ? '<img src="' + LOGOS[c.id] + '" alt="">' : '<div class="cn">' + esc(c.name) + '</div>')
-      + '<div class="capp">' + esc(c.app ? 'Open app' : (o ? o.title : c.appName)) + '</div></div>';
+  const html = live.map(c => {
+    if (c.guideCard) return '<div class="gr all"><b>Full TV guide</b><span>Every channel, today and tomorrow</span></div>';
+    const o = c.on = onNow(c), name = c.guideName || c.name, pct = o ? Math.round(clamp((now - o.start) / (o.end - o.start) * 100, 2, 100)) : 0;
+    return '<div class="gr"><b>' + esc(name) + '</b><div class="gn"><span>' + esc(o ? o.title : c.app ? 'Open ' + c.app : 'Live now') + '</span>' + (o ? '<i><u style="width:' + pct + '%"></u></i>' : '') + '</div>'
+      + '<div class="gx">' + (o && o.next ? '<em>' + hhmm(o.nextAt) + '</em><span>' + esc(o.next) + '</span>' : '') + '</div></div>';
   }).join('');
-  if (layer === 'home') focusHome(hIdx);
+  if (html !== lHtml) { $('lRow').innerHTML = lHtml = html; lpKey = ''; }
+  if (layer === 'home') focusHome();
   // Channel logos from Fire TV's guide, fetched once each.
   if (NATIVE && NATIVE.channelLogo && live.some(c => !c.app && !c.guideCard && !(c.id in LOGOS))) setTimeout(() => {
     let got = false;
@@ -913,12 +774,8 @@ function renderLive(){
   }, 50);
 }
 function liveCaption(c){
-  if (!c) return '';
-  if (c.guideCard) return 'See what\u2019s on every channel, now and later';
-  const o = c.on;
-  if (c.app) return o ? (c.guideName || c.name) + ' now: ' + o.title + '  \u00b7  opens ' + c.app : 'Opens ' + c.app + ' \u2014 pick a channel there';
-  if (!o) return c.name + '  \u00b7  Live now  \u00b7  in ' + c.appName;
-  return c.name + '  \u00b7  ' + hhmm(o.start) + '\u2013' + hhmm(o.end) + (o.next ? '  \u00b7  Next: ' + o.next : '');
+  if (!c || c.guideCard) return 'OK to open';
+  return (c.app ? 'OK opens ' + c.app : c.id ? 'OK to watch' : 'Not on your apps');
 }
 // keep "what's on" current: redraw each minute while Home is showing, refetch every 3 hours
 setInterval(() => {
@@ -930,20 +787,21 @@ setInterval(() => {
 /* ---------- TV guide ----------
    Rows of channels, programmes laid out on a timeline (2.5 hours across). Up/Down: channels, Left/Right: programmes,
    OK: watch (channels Fire TV can play) or open the broadcaster's app. Shopping and radio channels are left out. */
-const GUIDE_SKIP = /^(QVC|TJC|Ideal World|Gemporia|Jewellery|Hochanda|Create|Craft|Shop|Gems|TV Shop)|radio|teleshopping/i;
-const TG_SPAN = 150 * 60e3, TG_ROWS = 7;
+const GUIDE_SKIP = /^(QVC|TJC|Ideal World|Gemporia|Jewellery|Hochanda|HobbyMaker|High Street TV|Must Have Ideas|Create|Craft|Shop|Gems|TV Shop|BBC (R1X|R5L|5SX|6 Music|Asian|World Sv|RB |Berkshire|Three Counties|Surrey|Essex)|Smooth|talkSPORT|Capital$|Premier|Heart$|RNIB|Classic FM|LBC)| HD$|radio|teleshopping/i;
+const TG_SPAN = 150 * 60e3, TG_ROWS = 6;
 const prettyCh = n => n.replace(/^BBC ONE( Lon)?$/i, 'BBC One').replace(/^BBC TWO$/i, 'BBC Two').replace(/^BBC THREE$/i, 'BBC Three').replace(/^BBC FOUR$/i, 'BBC Four')
-  .replace(/^BBC NEWS$/i, 'BBC News').replace(/^5DRAMA$/, '5Drama').replace(/^5ACTION$/, '5Action').replace(/^5STAR$/, '5Star').replace(/^U&/, 'U&');
+  .replace(/^BBC NEWS$/i, 'BBC News').replace(/^QUEST$/, 'Quest').replace(/^More 4$/i, 'More4').replace(/^5DRAMA$/, '5Drama').replace(/^5ACTION$/, '5Action').replace(/^5STAR$/, '5Star').replace(/^U&/, 'U&');
 let tgRow = 0, tgT = 0, tgStart = 0, tgTop = 0, tgEv = null;
 const half = ms => Math.floor(ms / 18e5) * 18e5;
 const minsLeft = ms => { const m = Math.max(1, Math.round(ms / 60e3)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
 function openTvg(){
   if (!guideList.length) { getGuide(true); return toast('Getting the TV guide\u2026 try again in a moment'); }
+  if (layer !== 'tvg') pushNav();
   layer = 'tvg'; $('tvg').classList.remove('hidden');
   tgT = Date.now(); tgStart = half(tgT); tgRow = 0; tgTop = 0;
   paintTvg();
 }
-function closeTvg(){ $('tvg').classList.add('hidden'); if (layer === 'tvg') layer = 'home'; focusHome(hIdx); }
+function closeTvg(){ $('tvg').classList.add('hidden'); if (layer === 'tvg') layer = 'home'; focusHome(); }
 function tgFind(row, at){
   const ev = (guideList[row] || {}).ev || [];
   let i = ev.findIndex(e => e[1] <= at && e[2] > at);
@@ -951,7 +809,7 @@ function tgFind(row, at){
   return i < 0 ? ev.length - 1 : i;
 }
 function tgPlayable(g){
-  return live.find(c => !c.app && !c.guideCard && (gKey(c.name) === g.key || GUIDE_ALIAS[gKey(c.name)] === g.key)) || null;
+  return liveBase.find(c => !c.app && (gKey(c.name) === g.key || GUIDE_ALIAS[gKey(c.name)] === g.key)) || null;
 }
 function tgApp(g){
   const n = g.name;
@@ -960,7 +818,7 @@ function tgApp(g){
   return a ? { app:a, name:core ? core.name : 'ITVX' } : null;
 }
 function paintTvg(){
-  const now = Date.now(), vw = window.innerWidth / 100, left = 20 * vw, width = window.innerWidth - left - 2 * vw;
+  const now = Date.now(), vw = window.innerWidth / 100, left = 19.6 * vw, right = window.innerWidth - 4.4 * vw, width = right - left;
   if (tgStart < half(now)) tgStart = half(now);
   tgRow = clamp(tgRow, 0, guideList.length - 1);
   if (tgRow < tgTop) tgTop = tgRow; if (tgRow >= tgTop + TG_ROWS) tgTop = tgRow - TG_ROWS + 1;
@@ -976,19 +834,20 @@ function paintTvg(){
   $('tgRuler').innerHTML = r;
   $('tgNow').style.display = now >= tgStart && now < tgStart + TG_SPAN ? '' : 'none';
   $('tgNow').style.left = x(now) + 'px';
-  $('tgClock').textContent = hhmm(now) + (new Date(tgStart).toDateString() !== new Date().toDateString() ? '  \u00b7  showing tomorrow' : '');
+  $('tgClock').textContent = (new Date(tgStart).toDateString() !== new Date().toDateString() ? 'Tomorrow' : 'Now ' + hhmm(now));
   // rows
-  const rowH = window.innerHeight * .082;
+  const rowH = 4.9 * vw;
   let h = '';
   for (let k = tgTop; k < Math.min(guideList.length, tgTop + TG_ROWS); k++) {
     const c = guideList[k], top = (k - tgTop) * rowH;
     h += '<div class="tgRow" style="top:' + top + 'px"><div class="tgCh' + (tgPlayable(c) ? ' play' : '') + (k === tgRow ? ' cur' : '') + '">' + esc(c.name) + '</div>';
     c.ev.forEach((p, j) => {
       if (p[2] <= tgStart || p[1] >= tgStart + TG_SPAN) return;
-      const a = Math.max(x(p[1]), left), b = Math.min(x(p[2]), window.innerWidth - 2 * vw);
+      const a = Math.max(x(p[1]), left), b = Math.min(x(p[2]), right);
       if (b - a < 1.6 * vw) return;
       const on = p[1] <= now && p[2] > now, foc = k === tgRow && j === i;
-      h += '<div class="tgP' + (on ? ' now' : '') + (foc ? ' focus' : '') + '" style="left:' + (a + 3) + 'px;width:' + (b - a - 6) + 'px"><b>' + esc(p[0]) + '</b>' + (b - a > 9 * vw ? '<i>' + hhmm(p[1]) + ' \u2013 ' + hhmm(p[2]) + '</i>' : '') + '</div>';
+      const past = on ? clamp((x(now) - a) / (b - a) * 100, 0, 100).toFixed(1) : 0;
+      h += '<div class="tgP' + (on ? ' live' : '') + (foc ? ' focus' : '') + '" style="left:' + a + 'px;width:' + (b - a - (b >= right ? 0 : .4 * vw)) + 'px;--past:' + past + '%">' + (b - a > 4.6 * vw ? '<b>' + esc(p[0]) + '</b>' : '') + (b - a > 11 * vw ? '<i>' + hhTo(p[1], p[2]) + '</i>' : '') + '</div>';
     });
     h += '</div>';
   }
@@ -1000,8 +859,8 @@ function paintTvg(){
   $('tgChan').textContent = g.name;
   $('tgTitle').textContent = e[0];
   const mins = Math.round((e[1] - now) / 60e3);
-  $('tgWhen').textContent = hhmm(e[1]) + ' \u2013 ' + hhmm(e[2]) + '  \u00b7  ' + (on ? 'On now, ' + minsLeft(e[2] - now) + ' left' : mins < 60 ? 'Starts in ' + mins + ' min' : new Date(e[1]).toDateString() === new Date().toDateString() ? 'Later today' : 'Tomorrow');
-  $('tgNext').textContent = nx ? 'Then: ' + nx[0] + ' at ' + hhmm(nx[1]) : '';
+  $('tgWhen').textContent = hhTo(e[1], e[2]) + '  \u00b7  ' + (on ? 'On now, ' + minsLeft(e[2] - now) + ' left' : mins < 60 ? 'Starts in ' + mins + ' min' : new Date(e[1]).toDateString() === new Date().toDateString() ? 'Later today' : 'Tomorrow');
+  $('tgNext').textContent = nx ? 'Then ' + nx[0] + ' at ' + hhmm(nx[1]) : '';
   $('tgHint').textContent = !on ? '' : pc ? 'Press OK to watch' : ap ? 'Press OK to open ' + ap.name : 'Not on your apps';
 }
 function tvgKey(dir, ok){
@@ -1016,7 +875,7 @@ function tvgKey(dir, ok){
     const on = tgEv[1] <= now && tgEv[2] > now, pc = tgPlayable(g), ap = tgApp(g);
     if (!on) return toast(tgEv[0] + ' starts at ' + hhmm(tgEv[1]));
     if (pc) return openLive(pc);
-    if (ap) { toast('Opening ' + ap.name + ' \u2014 choose ' + g.name); return launch(ap.app); }
+    if (ap) { toast('Opening ' + ap.name + '. Choose ' + g.name + ' there'); return launch(ap.app); }
     return toast(g.name + ' isn\u2019t on your apps');
   }
   paintTvg();
@@ -1024,7 +883,8 @@ function tvgKey(dir, ok){
 function openLive(c){
   if (!c) return;
   if (c.guideCard) return openTvg();
-  if (c.app) return launch(c.appObj);
+  if (c.app) { if (c.g) toast('Opening ' + c.app + '. Choose ' + c.name + ' there'); return launch(c.appObj); }
+  if (!c.id) return liveInfo(c);
   radioOff();
   toast('Tuning to ' + c.name + (c.on ? ' \u2014 ' + c.on.title : ''));
   if (NATIVE && !NATIVE.tuneChannel(c.id, c.pkg)) toast(c.name + " couldn't be played");
@@ -1042,10 +902,11 @@ function showInfo(o, keepFocus){
   ifBtns = o.btns || []; if (!keepFocus) ifIdx = 0; ifIdx = clamp(ifIdx, 0, ifBtns.length - 1);
   $('ifBtns').innerHTML = ifBtns.map(b => '<div class="ifb">' + esc(b.label) + '</div>').join('');
   paintInfo();
+  $('info').classList.toggle('photo', !!o.photo);
   if (layer !== 'info') { ifPrev = layer; layer = 'info'; pushNav(); $('info').classList.remove('hidden'); }
 }
 function paintInfo(){ const b = $('ifBtns').children; for (let k = 0; k < b.length; k++) b[k].classList.toggle('focus', k === ifIdx); }
-function closeInfo(viaBack){ $('info').classList.add('hidden'); if (layer === 'info') { layer = ifPrev; if (!viaBack) popNavSilently(); } ifFor = null; if (layer === 'home') focusHome(hIdx); }
+function closeInfo(viaBack){ $('info').classList.add('hidden'); if (layer === 'info') { layer = ifPrev; if (!viaBack) popNavSilently(); } ifFor = null; if (layer === 'home') focusHome(); }
 function infoKey(dir, ok){
   if (dir === 'left' || dir === 'right') { ifIdx = clamp(ifIdx + (dir === 'left' ? -1 : 1), 0, ifBtns.length - 1); paintInfo(); }
   else if (ok && ifBtns[ifIdx]) ifBtns[ifIdx].run();
@@ -1066,9 +927,9 @@ async function openInfo(r){
     kick:(r.t === 'tv' ? 'Series' : 'Film') + ' on ' + r.provName, title:r.title, over:r.overview || '',
     meta:[r.year, r.rating ? '\u2605 ' + r.rating : ''].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(''), btns:[watch, back] };
   showInfo(base);
-  const key = tmdbKey(); if (!key) return;
+  if (!filmsReady()) return;
   try {
-    const d = await (await fetch('https://api.themoviedb.org/3/' + r.t + '/' + r.id + '?api_key=' + encodeURIComponent(key) + '&language=en-GB&include_video_language=en,null&append_to_response=credits,videos,' + (r.t === 'tv' ? 'content_ratings' : 'release_dates'))).json();
+    const d = await filmGet(r.t + '/' + r.id + '?include_video_language=en,null&append_to_response=credits,videos,' + (r.t === 'tv' ? 'content_ratings' : 'release_dates'));
     if (layer !== 'info' || ifFor !== r) return;
     let cert = '';
     if (r.t === 'tv') cert = ((((d.content_ratings || {}).results || []).find(x => x.iso_3166_1 === 'GB') || {}).rating) || '';
@@ -1091,10 +952,10 @@ function liveInfo(c){
   const k = gKey(c.guideAs || c.name), list = (guide && (guide[k] || guide[GUIDE_ALIAS[k]])) || [], now = Date.now();
   const up = list.filter(e => e[2] > now).slice(0, 6), e = up[0], name = c.guideName || c.name;
   const watch = { label:c.app ? 'Open ' + c.app : 'Watch Live', run:() => { closeInfo(); openLive(c); } };
-  const btns = [watch, { label:'TV Guide', run:() => { closeInfo(); openTvg(); } }, { label:'Close', run:() => closeInfo() }];
+  const btns = (c.app || c.id ? [watch] : []).concat([{ label:'TV Guide', run:() => { closeInfo(); openTvg(); } }, { label:'Close', run:() => closeInfo() }]);
   if (!e) return showInfo({ kick:name, title:'Live now', over:'No listings for this channel yet.', btns });
   showInfo({ bg:e[3] ? e[3] + '?w=1280' : '', poster:e[3] ? e[3] + '?w=800' : '', wide:true, kick:name, title:e[0],
-    meta:'<span>' + hhmm(e[1]) + '\u2013' + hhmm(e[2]) + '</span><span>' + (e[1] <= now ? 'On now, ' + minsLeft(e[2] - now) + ' left' : 'Starts at ' + hhmm(e[1])) + '</span>',
+    meta:'<span>' + hhTo(e[1], e[2]) + '</span><span>' + (e[1] <= now ? 'On now, ' + minsLeft(e[2] - now) + ' left' : 'Starts at ' + hhmm(e[1])) + '</span>',
     overHtml:up.length > 1 ? '<b>Coming up</b><br>' + up.slice(1).map(x => hhmm(x[1]) + '&nbsp;&nbsp;' + esc(x[0])).join('<br>') : '', btns });
 }
 
@@ -1141,14 +1002,57 @@ function sleepPage(){ return { title:'Sleep Timer', icon:'moon', desc:'Turns the
    A row at the bottom of Home: your Favourites, then Brighton & Sussex, BBC, Music, Christmas (in December) and
    News & Talk, then Find a Station. OK plays (it carries on over Home and the screensaver), OK again stops,
    hold OK adds a station to Favourites. Fire TV plays the stream itself. */
-const RD_NAMES = { found:'Found', fav:'Favourite', sussex:'Brighton & Sussex', bbc:'BBC', music:'Music', xmas:'Christmas', talk:'News & Talk', find:'' };
+const RD_NAMES = { found:'Found', fav:'Favourites', sussex:'Brighton & Sussex', bbc:'BBC', music:'Music', xmas:'Christmas', talk:'News & Talk', find:'' };
 let rdList = [], rdI = 0, rdNow = null, rdState = 'stopped', rdFound = [], rdAudio = null;
+/* What's on each station. The song comes from the station's own stream (or, for Magic, KISS, Absolute, Planet Rock and
+   Greatest Hits, from their published list), the show from the TV guide's radio listings, the cover from Apple's music search. */
+const RD_SHOW = { 'BBC Sussex':'bbcsurrey', 'BBC Radio 1':'bbcradio1', 'BBC Radio 2':'bbcradio2', 'BBC Radio 3':'bbcradio3', 'BBC Radio 4':'bbcradio4', 'BBC Radio 5 Live':'bbcr5l', 'BBC 6 Music':'bbc6music', 'Radio 4 Extra':'bbcradio4ex', 'World Service':'bbcworldsv', Heart:'heart', Capital:'capital', 'Classic FM':'classicfm', LBC:'lbc', talkSPORT:'talksport' };
+const RD_BAUER = { 'Greatest Hits':'Greatest Hits Radio', 'Greatest Hits Radio':'Greatest Hits Radio', Magic:'Magic Radio', KISS:'KISS', 'Absolute Radio':'Absolute Radio', 'Planet Rock':'Planet Rock' };
+const RD_COL = [[/heart/i, '#a5122a'], [/capital/i, '#1c55c4'], [/smooth/i, '#5f0f9a'], [/more radio/i, '#045f64'], [/greatest/i, '#0b7f8c'], [/hits radio/i, '#2320b0'], [/radio 1$/i, '#2b2b2b'], [/radio 2/i, '#b85c00'], [/radio 3/i, '#a8182a'], [/radio 4/i, '#0d3f9c'], [/5 live/i, '#0a7f97'], [/6 music/i, '#0d6b4c'], [/world/i, '#8c1717'], [/magic/i, '#003c82'], [/kiss/i, '#7a1080'], [/absolute/i, '#7a2380'], [/classic/i, '#7d1f33'], [/gold/i, '#80601a'], [/lbc/i, '#12326b'], [/talk/i, '#173a63'], [/times/i, '#1d4a46'], [/sussex/i, '#8a3c05']];
+const rdCol = n => (RD_COL.find(x => x[0].test(n)) || [0, '#26302a'])[1];
+const RD_COLS = 5;                                // stations across
+let rdTrack = {}, rdShows = {}, rdShowsAt = 0, rdAsk = 0, rBigHtml = '';
+window.auroraTrack = (u, title, art) => { rdTrack[u] = { t:title, art, at:Date.now() }; paintBig(); };
+window.auroraShows = list => { rdShows = {}; list.forEach(x => rdShows[x.n] = x); rdShowsAt = Date.now(); paintBig(); };
+function rdLook(){                                 // ask about the station on show, once you've settled on it
+  clearTimeout(rdAsk);
+  rdAsk = setTimeout(() => {
+    const s = rdShown(); if (!s || document.hidden || layer !== 'home' || hZone !== 'radio' || !NATIVE || !NATIVE.radioTrack) return;
+    if (RD_BAUER[s.n]) { if (Date.now() - rdShowsAt > 60e3) { rdShowsAt = Date.now(); NATIVE.radioShows(); } }
+    else if (/musicradio|thisisdax|xrad/.test(s.u) && Date.now() - ((rdTrack[s.u] || {}).at || 0) > 25e3) { rdTrack[s.u] = Object.assign({ t:'' }, rdTrack[s.u], { at:Date.now() }); NATIVE.radioTrack(s.u); }
+  }, 600);
+}
+setInterval(() => { if (layer === 'home' && hZone === 'radio') { rdLook(); paintBig(); } }, 30000);
+const rdShown = () => { const f = rdList[rdI]; return f && (f.sleep || f.find) ? f : hZone === 'radio' ? f : rdNow || f; };
+function rdInfo(s){
+  const b = rdShows[RD_BAUER[s.n]], k = RD_SHOW[s.n], o = k && guide && guide[k] ? onNow({ guideAs:k, name:s.n }) : null, tr = rdTrack[s.u];
+  const show = b ? b.show : o && k !== 'bbcsurrey' ? o.title : '', until = o && k !== 'bbcsurrey' ? 'until ' + hhmm(o.end) : '';
+  let song = b && b.track ? b.artist + ' - ' + b.track : tr && tr.t || '';
+  const cut = song.indexOf(' - '), talk = /^LBC/.test(s.n);
+  if (cut < 1) song = '';
+  if (talk && song) return { title:song.slice(cut + 3), sub:s.n === 'LBC' && until ? until[0].toUpperCase() + until.slice(1) : '' };
+  return { title:song ? song.slice(cut + 3) : show || s.n, sub:song ? song.slice(0, cut) : until ? until[0].toUpperCase() + until.slice(1) : show ? '' : RD_NAMES[s.g] || RD_NAMES[s.grp] || 'Live', show:song ? show : '', art:song ? (b ? b.art : tr.art) : b ? b.img : '', song:!!song };
+}
+function paintBig(){
+  const s = rdShown(); if (!s) return;
+  let html;
+  if (s.sleep || s.find) html = '<div class="rbIn plain"><div class="rbIcon">' + (s.sleep ? MOON : ICON.search) + '</div><div class="rbT"><b>' + s.n + '</b><span>' + (s.find ? 'Thousands of stations from around the world. Press OK and type or say a name.' : sleepLeft() ? 'The TV turns off in ' + minsText(sleepLeft()) + '. OK for longer, hold OK to cancel.' : 'Turns the TV off after a while. Each press of OK adds more time.') + '</span></div></div>';
+  else {
+    const f = rdInfo(s), on = !!rdNow && rdNow.u === s.u;
+    html = '<div class="rbIn' + (f.art ? ' cover' : '') + '" style="background-color:' + rdCol(s.n) + '">' + (f.art ? '<div class="rbArt" style="background-image:url(\'' + esc(f.art) + '\')"></div><div class="bsh"></div>' : '<div class="rbLogo sa">' + stArt(s) + '</div>')
+      + '<div class="pp">' + esc(s.n) + '</div>' + (isFav(s) ? '<div class="rbFav">\u2605</div>' : '')
+      + '<div class="rbT"><em>' + (f.song ? 'Playing now' : f.title === s.n ? 'Live' : 'On air') + '</em><b>' + esc(f.title) + '</b>' + (f.sub ? '<span>' + esc(f.sub) + '</span>' : '')
+      + '<div class="rbB' + (on ? ' on' : '') + '">' + (on ? '<span class="eq"><i></i><i></i><i></i><i></i></span>' + (rdState === 'playing' ? 'Listening' : rdState === 'error' ? 'Not answering' : 'Tuning in') : 'OK to listen') + '</div></div></div>';
+  }
+  if (html !== rBigHtml) $('rBig').innerHTML = rBigHtml = html;
+}
 const radioOn = () => P.radioTile !== false;
 const rdFavs = () => P.radioFav || (P.radioFav = []);
 const isFav = s => !!s && !s.find && rdFavs().some(x => x.u === s.u);
 const rdShort = n => String(n).replace(/^BBC Radio /, 'BBC ').split(' ').slice(0, 3).join(' ');
 window.rdNoArt = img => { const d = document.createElement('div'); d.className = 'rdIni'; d.textContent = img.dataset.n || ''; img.replaceWith(d); };
-const stArt = s => s.sleep ? MOON : s.find ? ICON.search : s.l ? '<img src="' + esc(s.l) + '" data-n="' + esc(rdShort(s.n)) + '" onerror="rdNoArt(this)">' : '<div class="rdIni">' + esc(rdShort(s.n)) + '</div>';
+window.rdFit = img => { const r = img.naturalWidth / (img.naturalHeight || 1); const fit = r > 1.15 || r < .87; img.className = fit ? 'fit' : ''; img.parentNode.classList.toggle('pale', fit || img.src.indexOf('//herald.') > 0); };   // square logos fill the tile, wide ones sit inside it
+const stArt = s => s.sleep ? MOON : s.find ? ICON.search : s.l ? '<img src="' + esc(s.l) + '" data-n="' + esc(rdShort(s.n)) + '" onload="rdFit(this)" onerror="rdNoArt(this)">' : '<div class="rdIni">' + esc(rdShort(s.n)) + '</div>';
 function rdBuild(){
   const all = window.RADIO || [], d = new Date(), xmas = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
   const favs = rdFavs().map(s => Object.assign({}, s, { grp:'fav' })), fu = new Set(favs.map(s => s.u));
@@ -1157,13 +1061,13 @@ function rdBuild(){
 }
 function renderRadio(focusUrl){
   $('radioBox').classList.toggle('none', !radioOn());
-  if (!radioOn()) { if (hZone === 'radio') hZone = 'grid'; return; }
+  if (!radioOn()) { return; }
   const was = focusUrl || (rdList[rdI] || {}).u;
   rdBuild();
   const at = was ? rdList.findIndex(s => s.u === was) : -1; if (at >= 0) rdI = at;
   rdI = clamp(rdI, 0, rdList.length - 1);
   $('rRow').innerHTML = rdList.map(s => '<div class="st' + (s.find ? ' find' : '') + (s.sleep ? ' sleepc' : '') + '"><div class="sa">' + stArt(s) + (isFav(s) ? '<div class="sf">\u2605</div>' : '') +
-    '<div class="son playing"><span class="eq"><i></i><i></i><i></i><i></i></span></div></div><div class="sn">' + esc(s.n) + '</div><div class="sg">' + esc(s.find ? 'Search by name' : s.sleep ? 'Off' : RD_NAMES[s.grp] || '') + '</div></div>').join('');
+    '<div class="son playing"><span class="eq"><i></i><i></i><i></i><i></i></span></div></div>' + (s.sleep ? '<div class="sg">Off</div>' : '') + '</div>').join('');
   paintRadioRow(); paintSleep();
 }
 function paintRadioRow(){
@@ -1174,19 +1078,15 @@ function paintRadioRow(){
     cards[k].classList.toggle('on', !!rdNow && !s.find && !s.sleep && s.u === rdNow.u);
   }
   $('radioBox').classList.toggle('playing', rdState === 'playing');
-  const w = cards[0].offsetWidth, step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : w, view = $('rView').clientWidth - innerWidth * .12;
-  $('rRow').style.transform = 'translateX(' + (-Math.max(0, Math.min(rdI * step + w - view * .7, cards.length * step - (step - w) - view))) + 'px)';
-  const f = rdList[rdI];
-  let cap = '';
-  if (rdNow) cap = (rdState === 'playing' ? 'Now playing: ' : rdState === 'error' ? 'Not answering: ' : 'Tuning in to ') + rdNow.n;
-  if (hZone === 'radio' && f) cap = f.sleep ? (sleepLeft() ? 'The TV turns off in ' + minsText(sleepLeft()) + '  \u00b7  OK for longer  \u00b7  Hold OK to cancel' : 'Sleep Timer  \u00b7  OK to turn the TV off in 15 minutes')
-    : f.find ? 'Search thousands of stations by name'
-    : rdNow && rdNow.u === f.u ? cap + '  \u00b7  OK to stop' : f.n + '  \u00b7  OK to listen  \u00b7  Hold OK: ' + (isFav(f) ? 'remove from' : 'add to') + ' Favourites';
-  $('rdCap').textContent = cap;
+  // two whole rows at a time, so no station is ever cut in half
+  const rows = Math.ceil(cards.length / RD_COLS), top = clamp(Math.floor(rdI / RD_COLS) - 1, 0, Math.max(0, rows - 2));
+  $('rRow').style.transform = 'translateY(' + (cards[0].offsetTop - cards[top * RD_COLS].offsetTop) + 'px)';
+  paintBig(); if (hZone === 'radio') rdLook();
 }
 function paintPill(){
   const p = $('rdPill'); p.classList.toggle('on', !!rdNow); p.classList.toggle('playing', rdState === 'playing');
   p.innerHTML = rdNow ? '<span class="eq"><i></i><i></i><i></i><i></i></span>' + esc(rdNow.n) : '';
+  if (layer === 'home') paintInfoWidgets();
 }
 function radioPlay(s){
   rdNow = { n:s.n, u:s.u, l:s.l || '' }; rdState = 'loading'; P.radioLast = rdNow; save();
@@ -1217,7 +1117,7 @@ function radioFav(){
   if (!f || f.find) return radioOk();
   if (isFav(f)) { P.radioFav = rdFavs().filter(x => x.u !== f.u); toast(f.n + ' removed from Favourites'); }
   else { rdFavs().push({ n:f.n, u:f.u, l:f.l || '' }); toast(f.n + ' added to Favourites'); }
-  save(); renderRadio(f.u); focusHome(hIdx);
+  save(); renderRadio(f.u); focusHome();
 }
 async function rdFind(q){
   toast('Searching for \u201c' + q + '\u201d\u2026');
@@ -1229,32 +1129,20 @@ async function rdFind(q){
         .filter(s => s.n && !seen.has(s.n.toLowerCase()) && seen.add(s.n.toLowerCase())).slice(0, 16);
       if (!rdFound.length) toast('No stations called \u201c' + q + '\u201d');
       rdI = 0; renderRadio(rdFound.length ? rdFound[0].u : null);
-      hZone = 'radio'; focusHome(hIdx);
+      hZone = 'radio'; focusHome();
       return;
     } catch (e) {}
   }
   toast('Couldn\u2019t search for stations just now');
 }
-function radioRowKey(dir, ok){
-  if (dir === 'left' || dir === 'right') rdI = clamp(rdI + (dir === 'left' ? -1 : 1), 0, rdList.length - 1);
-  else if (dir === 'up') {                       // back to the app tile above the station
-    hZone = 'grid';
-    const c = $('rRow').children[rdI], cx = c ? c.getBoundingClientRect().left + c.offsetWidth / 2 : 0, tiles = Array.from($('grid').children);
-    const lastTop = tiles.length ? tiles[tiles.length - 1].offsetTop : 0;
-    let best = tiles.length - 1, bd = 1e9; tiles.forEach((el, k) => { if (el.offsetTop !== lastTop) return; const r = el.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = k; } });
-    hIdx = Math.max(0, best);
-  }
-  else if (ok) return radioOk();
-  focusHome(hIdx);
-}
-
 /* Hold OK: on a recommendation or channel it opens the details page, on a radio station it toggles Favourites.
    A quick press does the usual thing when OK is let go. */
 let holdT = 0, holdOn = null, holdFired = false;
 function holdable(){
   if (layer === 'home' && hZone === 'radio') return { tap:radioOk, hold:radioFav };
-  if (layer !== 'home' || hZone === 'grid' || !recsOn()) return null;
-  if (hZone === 'banner') { const r = recs.hero[heroI]; return { tap:() => openRec(r), hold:() => openInfo(r) }; }
+  if (layer !== 'home') return null;
+  if (hZone === 'cont') { const e = cont[cwI]; return { tap:() => openWatch(e), hold:() => watchInfo(e) }; }
+  if (hZone === 'aprow') { const e = arItems[arI]; return e && { tap:() => openWatch(e), hold:() => watchInfo(e) }; }
   if (hZone === 'posters') { const r = recs.posters[pIdx]; return { tap:() => openRec(r), hold:() => openInfo(r) }; }
   if (hZone === 'live') { const c = live[lIdx]; return { tap:() => openLive(c), hold:() => liveInfo(c) }; }
   return null;
@@ -1292,7 +1180,7 @@ function openRec(r){
   if (!r) return;
   const c = CORE.find(x => x.id === r.prov), a = c && findCore(c);
   if (!a) return toast(r.provName + ' isn\u2019t installed');
-  const search = SEARCH_LINKS[c.id];
+  const search = SEARCH_LINKS[c.id]; noteOpen(r, a.pkg);
   showOpening({ core:c, app:a }, c.name, 'Opening \u201c' + r.title + '\u201d', async () => {
     if (!NATIVE) return;
     const link = await titleLink(r, c);                 // straight to the title's page when we know it
@@ -1302,21 +1190,21 @@ function openRec(r){
   });
 }
 async function loadRecs(force){
-  const key = tmdbKey(), mine = myServices();
-  if (P.recs === false || !key || !mine.length) { recs = { hero:[], posters:[] }; document.body.classList.remove('recs'); hZone = 'grid'; return; }
+  const mine = myServices();
+  if (P.recs === false || !filmsReady() || !mine.length) { recs = { posters:[], all:[] }; return; }
   const sig = 'all1:' + mine.map(c => c.id).join(',');
   let cache = null; try { cache = JSON.parse(localStorage.getItem('aurora.recs')); } catch (e) {}
   if (cache && cache.sig === sig && cache.items && cache.items.length) {
-    if (!recs.hero.length) showRecs(cache.items);
+    if (!recs.posters.length) showRecs(cache.items);
     if (!force && Date.now() - cache.t < 6 * 3600e3) return;
   }
   const since = new Date(Date.now() - 540 * 864e5).toISOString().slice(0, 10), lists = [];
   try {
     await Promise.all(mine.map(c => Promise.all(['movie', 'tv'].map(async t => {
-      const u = 'https://api.themoviedb.org/3/discover/' + t + '?api_key=' + encodeURIComponent(key) + '&watch_region=GB&region=GB&language=en-GB&include_adult=false' +
+      const u = 'discover/' + t + '?watch_region=GB&region=GB&include_adult=false' +
         '&with_watch_providers=' + TMDB_PROV[c.id].join('|') + '&with_watch_monetization_types=flatrate|free|ads&sort_by=popularity.desc&vote_count.gte=25&' +
         (t === 'movie' ? 'primary_release_date.gte=' : 'first_air_date.gte=') + since;
-      const j = await (await fetch(u)).json();
+      const j = await filmGet(u);
       lists.push((j.results || []).slice(0, 6).map(x => ({
         k:t + x.id, t, id:x.id, prov:c.id, provName:c.name, title:x.title || x.name, date:x.release_date || x.first_air_date || '',
         year:(x.release_date || x.first_air_date || '').slice(0, 4), rating:x.vote_average ? x.vote_average.toFixed(1) : '',
@@ -1337,16 +1225,16 @@ async function loadRecs(force){
    checks which of them are streaming in the UK on services you have, and only those are shown. Without a
    Gemini key, Genie still matches simple requests ("horror film", "funny series") against your services. */
 let voiceFor = null, gnRowI = 0, gnIdx = [0, 0], gnResults = [], gnBusy = 0;
-const geminiKey = () => P.geminiKey || (window.AURORA_KEYS && AURORA_KEYS.gemini) || '';
+const geminiKey = () => P.geminiKey || (window.AURORA_KEYS && AURORA_KEYS.gemini) || (window.SHARED_KEYS && SHARED_KEYS.gemini) || '';
 const GENIE_CHIPS = ['Something scary tonight', 'A feel-good film', 'A funny series to binge', 'Like Stranger Things', 'Gripping British crime drama', 'Music to chill to', 'Surprise me'];
 function openGenie(){
   if (layer !== 'genie') pushNav();
   layer = 'genie'; $('genie').classList.remove('hidden');
   if (!gnResults.length && !$('genie').classList.contains('busy')) {
     $('gnSay').textContent = 'Search for anything, or ask what to watch.';
-    $('gnAsked').textContent = 'Press OK, then hold the mic button and say it \u2014 or pick an idea below.';
+    $('gnAsked').textContent = 'Press OK, then hold the mic button and say it, or pick an idea below.';
   }
-  if (!$('gnChips').children.length) $('gnChips').innerHTML = '<div class="chip ask">\ud83c\udfa4  Search or ask</div>' + GENIE_CHIPS.map(c => '<div class="chip">' + esc(c) + '</div>').join('');
+  if (!$('gnChips').children.length) $('gnChips').innerHTML = '<div class="chip ask">Search or ask</div>' + GENIE_CHIPS.map(c => '<div class="chip">' + esc(c) + '</div>').join('');
   paintGenie();
 }
 function closeGenie(){ $('genie').classList.add('hidden'); if (layer === 'genie') layer = 'home'; }
@@ -1360,7 +1248,7 @@ function paintGenie(){
   $('gnCap').innerHTML = r && r.apps ? 'Look for \u201c' + esc(r.q) + '\u201d inside Netflix, YouTube and your other apps' : r ? esc(r.title) + (r.year ? ' (' + esc(r.year) + ')' : '') + '  \u00b7  ' + (r.music ? 'Spotify' : 'On ' + esc(r.provName)) + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '')
     : (gnResults.length ? 'Press Down to see what Genie found' : '');
   if (cards.length) {
-    const view = $('gnView').clientWidth - window.innerWidth * .12, w = cards[0].offsetWidth, step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : w;
+    const view = $('gnView').clientWidth - window.innerWidth * .088, w = cards[0].offsetWidth, step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : w;
     const x = gnIdx[1] * step, total = cards.length * step - (step - w);
     $('gnRow').style.transform = 'translateX(' + (-Math.max(0, Math.min(x + w - view * .7, total - view))) + 'px)';
   }
@@ -1409,14 +1297,14 @@ async function genieAsk(q){
   gnIdx[1] = 0; gnRowI = out.items.length ? 1 : 0;
   paintGenie();
 }
-const tmdbGet = path => fetch('https://api.themoviedb.org/3/' + path + (path.indexOf('?') < 0 ? '?' : '&') + 'api_key=' + encodeURIComponent(tmdbKey()) + '&language=en-GB').then(r => r.json());
+const tmdbGet = filmGet;
 async function genieThink(q){
   const mine = myServices();
   let plan = null;
-  if (geminiKey()) { try { plan = await askGemini(q, mine); } catch (e) { plan = null; } }
+  if (genieReady()) { try { plan = await askGemini(q, mine); } catch (e) { plan = null; } }
   if (!plan) plan = roughPlan(q);
   if (plan.kind === 'listen') return { say:plan.say, items:(plan.music || []).slice(0, 10).map(m => ({ music:true, title:m.label || m.q, q:m.q || m.label, provName:'Spotify', why:m.why || '' })) };
-  if (!tmdbKey()) return { say:'I need a TMDB key before I can look films up. It goes in with the next update.', items:[] };
+  if (!filmsReady()) return { say:'I can\u2019t look films up on this TV yet. Check for a Greener TV update in Settings.', items:[] };
   if (plan.titleSearch) {
     const m = await tmdbGet('search/multi?query=' + encodeURIComponent(plan.titleSearch));
     plan.picks = (m.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 10)
@@ -1459,6 +1347,11 @@ async function genieThink(q){
   return { say:items.length ? plan.say : plan.titleSearch ? 'That isn\u2019t streaming on your services. You can still search your apps for it.' : 'I couldn\u2019t find anything like that on your services right now. Try asking another way.', items };
 }
 async function askGemini(q, mine){
+  if (SERVICE) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 32000);
+    try { const r = await fetch(SERVICE + '/genie', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ q, services:mine.map(c => c.name) }), signal:ctl.signal }); if (r.ok) return await r.json(); } catch (e) {} finally { clearTimeout(to); }
+    if (!geminiKey()) return null;
+  }
   const prompt = 'You are Genie, a warm, witty film, TV and music guide on a TV in the UK. The viewer has these streaming services: ' +
     (mine.map(c => c.name).join(', ') || 'none') + ', and Spotify for music. They said: "' + q.replace(/"/g, "'") + '".\n' +
     'Reply with JSON only, in this shape: {"say": "one friendly sentence, under 22 words, about your picks", "kind": "watch" or "listen", ' +
@@ -1575,89 +1468,6 @@ const YT_SITE = { name:'YouTube', url:'https://www.youtube.com/tv' };
 function openSite(s){
   showOpening({ site:s }, s.name, 'Ad blocker on', () => { if (NATIVE) NATIVE.openSite(s.url, s.name); });
 }
-/* ---------- the Greener TV folder ----------
-   The Greener TV tile holds a list of your websites. Each shows a light: green when it answers, amber
-   when it's slow, red when it's down, so when one site is down you can pick another straight away. */
-const isFolder = s => s && s.logo === 'greenertv';
-const nameGuess = u => { const g = siteHost(u).split('.')[0]; return g.charAt(0).toUpperCase() + g.slice(1); };
-const siteState = {};                       // url -> { s:'up'|'slow'|'down'|'checking', t:time }
-let fSite = null, fItems = [], fIdx = 0;
-function folderKids(s){
-  if (!s.kids) { s.kids = [{ id:Date.now().toString(36), name:nameGuess(s.url), url:s.url }]; save(); }
-  return s.kids;
-}
-function openFolder(s){
-  fSite = s; folderKids(s);
-  $('fTitle').textContent = s.name;
-  if (layer !== 'folder') pushNav();
-  layer = 'folder'; $('folder').classList.remove('hidden');
-  fIdx = 0; renderFolder(); checkFolder(false);
-}
-function renderFolder(){
-  const kids = folderKids(fSite);
-  fItems = kids.concat([{ add:true }]);
-  $('fGrid').innerHTML = fItems.map((k, i) => {
-    if (k.add) return '<div class="tile" data-i="' + i + '"><div class="face" style="background:linear-gradient(160deg,#3b3e47,#24262d)"><div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="label">Add a Website</div></div><div class="cap">Add a Website</div></div>';
-    const st = (siteState[k.url] || {}).s || 'checking';
-    const word = { up:'Working', slow:'Slow', down:'Down right now', checking:'Checking\u2026' }[st];
-    return '<div class="tile' + (st === 'down' ? ' isdown' : '') + '" data-i="' + i + '"><div class="dot ' + st + '"></div><div class="face" style="background:linear-gradient(160deg,#2b3550,#141a2b)"><div class="wordmark">' + esc(k.name) + '</div>' +
-      '<div class="label">' + esc(siteHost(k.url)) + '</div></div><div class="cap">' + esc(k.name) + ' \u00b7 ' + word + '</div></div>';
-  }).join('');
-  focusFolder(clamp(fIdx, 0, fItems.length - 1));
-}
-function focusFolder(i){
-  fIdx = i;
-  const tiles = $('fGrid').children;
-  for (let k = 0; k < tiles.length; k++) tiles[k].classList.toggle('focus', k === i);
-  if (tiles[i]) scrollGrid($('fView'), $('fGrid'), tiles[i]);
-}
-function closeFolder(){ $('folder').classList.add('hidden'); if (layer === 'folder') layer = 'home'; }
-function checkFolder(force){
-  if (!fSite) return;
-  const now = Date.now(), urls = fSite.kids.map(k => k.url).filter(u => force || !siteState[u] || now - siteState[u].t > 60000);
-  if (!urls.length) return;
-  urls.forEach(u => { siteState[u] = { s:'checking', t:now }; });
-  renderFolder();
-  if (NATIVE && NATIVE.checkSites) return NATIVE.checkSites(JSON.stringify(urls));
-  urls.forEach(u => {                         // browser preview: any answer at all counts as up
-    const t0 = Date.now(), ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
-    fetch(/^https?:/.test(u) ? u : 'https://' + u, { mode:'no-cors', signal:ctl.signal })
-      .then(() => auroraSiteStatus(u, Date.now() - t0 > 4000 ? 'slow' : 'up'), () => auroraSiteStatus(u, 'down'))
-      .finally(() => clearTimeout(to));
-  });
-}
-window.auroraSiteStatus = (url, s) => { siteState[url] = { s, t:Date.now() }; if (layer === 'folder') renderFolder(); };
-function openFolderItem(i){
-  const k = fItems[i]; if (!k) return;
-  if (k.add) return addToFolder();
-  const st = (siteState[k.url] || {}).s;
-  if (st === 'down') toast(k.name + ' looks down right now \u2014 trying anyway');
-  openSite({ name:k.name, url:k.url });
-}
-function addToFolder(){
-  openKeyboard('Web address of the site', 'https://', url => {
-    if (!url || url === 'https://') return;
-    openKeyboard('Name for it', nameGuess(url), name => {
-      fSite.kids.push({ id:Date.now().toString(36), name:name || siteHost(url), url });
-      save(); fIdx = fSite.kids.length - 1; if (layer !== 'folder') layer = 'folder'; renderFolder(); checkFolder(false);
-      toast((name || siteHost(url)) + ' added to ' + fSite.name);
-    });
-  }, true);
-}
-function folderItemPage(i){
-  const k = fSite.kids[i]; if (!k) return;
-  openSettings();
-  const move = d => { const j = clamp(i + d, 0, fSite.kids.length - 1); fSite.kids.splice(i, 1); fSite.kids.splice(j, 0, k); i = j; fIdx = j; save(); renderFolder(); renderSettings(); };
-  stack = [{ title:k.name, icon:'web', desc:'A website in ' + fSite.name + '.', items:() => [
-    { kind:'action', label:'Open', run:() => openSite({ name:k.name, url:k.url }) },
-    { kind:'action', label:'Rename', value:k.name, run:() => openKeyboard('Name for it', k.name, v => { if (v) { k.name = v; save(); renderFolder(); renderSettings(); } }) },
-    { kind:'action', label:'Web Address', value:siteHost(k.url), run:() => openKeyboard('Web address of the site', k.url, v => { if (v) { k.url = v; save(); renderFolder(); renderSettings(); checkFolder(true); } }, true) },
-    { kind:'action', label:'Move Earlier', value:i > 0 ? 'Position ' + (i + 1) : 'First', run:() => move(-1) },
-    { kind:'action', label:'Move Later', value:i < fSite.kids.length - 1 ? '' : 'Last', run:() => move(1) },
-    { kind:'action', label:'Remove from ' + fSite.name, danger:true, run:() => { fSite.kids.splice(fSite.kids.indexOf(k), 1); fIdx = 0; save(); renderFolder(); popPage(); toast(k.name + ' removed'); } }
-  ] }]; sIdx = 0; renderSettings();
-}
-
 /* Logos a website tile can wear. A tile named "Greener TV" picks its logo automatically. */
 const SITE_LOGOS = {
   greenertv: { name:'Greener TV', src:'logo-greenertv.svg', bg:'radial-gradient(130% 120% at 50% 110%,#1f3a2a 0%,#111a15 55%,#0a0c0b 100%)' }
@@ -1675,11 +1485,14 @@ function addSite(){
 }
 
 /* ---------- all apps ---------- */
-let aIdx = 0;
+let aIdx = 0, aItems = [];
 function openAll(){
   layer = 'all'; $('allApps').classList.remove('hidden');
-  $('allSub').textContent = installed.length + ' apps on this Fire TV · press Menu on an app for its options';
-  $('allGrid').innerHTML = installed.map((a, i) => '<div class="tile" data-i="' + i + '">' + tileFace({ app:a }) + '<div class="aname">' + esc(a.label) + '</div></div>').join('');
+  // The ones on Home first, in your order, then everything else on the stick.
+  const top = hItems.filter(x => !x.special), pk = new Set(top.filter(x => x.app).map(x => x.app.pkg));
+  aItems = top.concat(installed.filter(a => !pk.has(a.pkg)).map(a => ({ key:a.pkg, app:a })));
+  $('allSub').textContent = installed.length + ' on this Fire TV. Three-lines button: options for an app';
+  $('allGrid').innerHTML = aItems.map(it => '<div class="tile">' + tileFace(it) + '<div class="aname">' + esc(itemName(it)) + '</div></div>').join('');
   aIdx = 0; focusAll(0);
   pushNav();
 }
@@ -1726,11 +1539,14 @@ const itemName = it => it.site ? it.site.name : it.core ? it.core.name : it.app.
 const appName = key => { const it = hItems.find(x => x.key === key); return it ? itemName(it) : key; };
 
 function rootPage(){ return { title:'Settings', icon:'settings', desc:'Arrows to move, OK to choose, Back to return.', items:() => [
-  { kind:'nav', icon:'apps', label:'Apps', value:(hItems.length - 2) + ' on Home', open:appsPage },
-  { kind:'action', icon:'web', label:'Add a Website', value:'Full screen, ad blocker on', run:addSite },
+  { kind:'action', icon:'look', label:'Customise Home', value:'Layout, widgets, colours', run:() => { closeSettings(); popNavSilently(); NATIVE ? openCustom() : setTimeout(openCustom, 60); } },
+  { kind:'choice', icon:'home', label:'Football Team', options:teamList(), get:() => team().id, set:setTeam },
+  { kind:'toggle', icon:'info', label:'Easy-read Mode', get:() => !!P.easy, set:v => { P.easy = v; save(); applyTheme(); renderHome(); } },
+  { kind:'toggle', icon:'info', label:'24-Hour Clock', get:() => P.h24, set:v => { P.h24 = v; save(); tick(); loadWeather(); paintInfoWidgets(); } },
+  { kind:'nav', icon:'apps', label:'Apps', value:(hItems.length - 3) + ' on Home', open:appsPage },
+  { kind:'nav', icon:'web', label:'Your Websites', value:mySites().length ? mySites().length + ' in Greener TV' : 'Add one', open:sitesPage },
   { kind:'nav', icon:'download', label:'Install an App', value:'From a web address', open:installPage },
   { kind:'nav', icon:'home', label:'Home Screen', value:takeoverLabel(), open:homeScreenPage },
-  { kind:'nav', icon:'look', label:'Appearance', value:(BGS.find(b => b[0] === P.bg) || BGS[0])[1], open:lookPage },
   { kind:'nav', icon:'gallery', label:'Gallery Screensaver', value:P.idle ? 'After ' + P.idle + ' min' : 'Off', open:galleryPage },
   { kind:'nav', icon:'weather', label:'Weather', value:P.city, open:weatherPage },
   { kind:'nav', icon:'gallery', label:'Recommendations', value:P.recs === false ? 'Off' : 'On', open:recsPage },
@@ -1765,9 +1581,9 @@ function homeAppPage(key){
       ...(site ? [
         { kind:'action', label:'Rename', value:site.name, run:() => editSite('name', 'Name for its tile') },
         { kind:'action', label:'Web Address', value:siteHost(site.url), run:() => editSite('url', 'Web address of the site') },
-        ...((!isFolder(site) && P.sites.some(isFolder)) ? [{ kind:'action', label:'Move into ' + P.sites.find(isFolder).name, value:'Off Home, into the folder', run:() => {
-            const f = P.sites.find(isFolder); folderKids(f).push({ id:site.id, name:site.name, url:site.url });
-            P.sites = P.sites.filter(s => s.id !== site.id); save(); renderHome(); popPage(); toast(site.name + ' moved into ' + f.name); } }] : []),
+        ...((!isFolder(site) && P.sites.some(isFolder)) ? [{ kind:'action', label:'Move into Greener TV', value:'Into Greener TV', run:() => {
+            const f = P.sites.find(isFolder); mySites().push({ id:site.id, name:site.name, url:site.url });
+            P.sites = P.sites.filter(s => s.id !== site.id); save(); renderHome(); popPage(); toast(site.name + ' moved into Greener TV'); } }] : []),
         { kind:'action', label:'Tile Logo', value:SITE_LOGOS[site.logo] ? SITE_LOGOS[site.logo].name : 'Its name', run:() => {
             const keys = [''].concat(Object.keys(SITE_LOGOS)), next = keys[(keys.indexOf(site.logo || '') + 1) % keys.length];
             site.logo = next; save(); renderHome(); renderSettings(); } }
@@ -1855,20 +1671,8 @@ window.auroraInstall = (state, detail) => {
   else if (state === 'done') { installing = false; loadInstalled(); renderHome(); const a = installed.find(x => x.pkg === detail); toast((a ? a.label : 'The app') + ' installed. Find it in All Apps.'); }
   else if (state === 'error') { installing = false; toast(detail); }
 };
-function lookPage(){ return { title:'Appearance', icon:'look', desc:'Pick a theme, then fine-tune any part of it. Changes show straight away.', items:() => [
-  { kind:'header', label:'Themes' },
-  ...THEMES.map(t => ({ kind:'option', label:t[0], checked:Object.keys(t[1]).every(k => P[k] === t[1][k]), run:() => { Object.assign(P, t[1]); save(); applyTheme(); renderSettings(); } })),
-  { kind:'header', label:'Customise' },
-  { kind:'choice', label:'Accent Colour', options:ACCENTS, get:() => P.accent, set:v => { P.accent = v; save(); applyTheme(); } },
-  { kind:'choice', label:'Background', options:BGS.concat([['#0b0f0c','Deep Green'],['#140f0d','Espresso'],['#160f13','Plum'],['#08141a','Deep Sea']]), get:() => P.bg, set:v => { P.bg = v; save(); applyTheme(); } },
-  { kind:'choice', label:'Background Style', options:BG_STYLES, get:() => P.bgStyle, set:v => { P.bgStyle = v; save(); applyTheme(); } },
-  { kind:'choice', label:'Tile Shape', options:SHAPES.map(s => [s[0], s[1]]), get:() => P.tileShape, set:v => { P.tileShape = v; save(); applyTheme(); } },
-  { kind:'choice', label:'Highlight', options:FOCUS, get:() => P.focus, set:v => { P.focus = v; save(); applyTheme(); } },
-  { kind:'header', label:'Clock' },
-  { kind:'toggle', label:'24-Hour Clock', get:() => P.h24, set:v => { P.h24 = v; save(); tick(); } }
-] }; }
-function galleryPage(){ return { title:'Gallery Screensaver', icon:'gallery', desc:'When Greener TV sits untouched, the screen becomes a full-screen gallery of famous public-domain paintings and prints (artists who died over 70 years ago), streamed from Wikimedia Commons. Any button wakes it.', items:() => [
-  { kind:'choice', label:'Art', options:Object.keys(ART_STYLES).map(k => [k, ART_STYLES[k]]), get:() => P.artStyle, set:v => { P.artStyle = v; artNext = null; artRecent = []; save(); if (v !== 'gen') prepareArt(); } },
+function galleryPage(){ return { title:'Gallery Screensaver', icon:'gallery', desc:'When Greener TV sits untouched, the screen becomes a gallery of famous paintings and prints. Any button wakes it.', items:() => [
+  { kind:'choice', label:'Art', options:Object.keys(ART_STYLES).map(k => [k, ART_STYLES[k]]), get:() => P.artStyle, set:v => { P.artStyle = v; artNext = null; artRecent = []; save(); prepareArt(); } },
   { kind:'choice', label:'Start After', options:[[0,'Never'],[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes']], get:() => P.idle, set:v => { P.idle = +v; save(); } },
   { kind:'choice', label:'New Piece Every', options:[[15,'15 seconds'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes']], get:() => P.slide, set:v => { P.slide = +v; save(); } },
   { kind:'toggle', label:'Show Title and Clock', get:() => P.galleryInfo, set:v => { P.galleryInfo = v; save(); } },
@@ -1880,13 +1684,14 @@ function extrasPage(){ return { title:'Radio & YouTube', icon:'apps', desc:'The 
   { kind:'toggle', label:'YouTube Without Adverts (web version)', get:() => P.ytWeb !== false, set:v => { P.ytWeb = v; save(); } },
   { kind:'note', label:'With this off, the YouTube tile opens the YouTube app instead (it has adverts). Sign in to YouTube on the web version with the code it shows, at youtube.com/activate on your phone.' }
 ] }; }
-function recsPage(){ return { title:'Recommendations', icon:'gallery', desc:'Films and series that are popular or new on your own services, shown along the top of Home. Film data from TMDB.', items:() => [
-  { kind:'toggle', label:'Show on Home', get:() => P.recs !== false, set:v => { P.recs = v; save(); if (v) loadRecs(true); else { document.body.classList.remove('recs'); hZone = 'grid'; } renderHome(); } },
+function recsPage(){ return { title:'Recommendations', icon:'gallery', desc:'Films and series that are popular or new on your own services, shown in Films & TV and above each app on Home. Film data from TMDB.', items:() => [
+  { kind:'toggle', label:'Show on Home', get:() => P.recs !== false, set:v => { P.recs = v; save(); loadRecs(true); renderHome(); } },
   { kind:'action', label:'Refresh Now', value:'Fetch the latest', run:() => { loadRecs(true); toast('Refreshing recommendations'); } },
-  { kind:'note', label:geminiKey() ? 'Genie uses Google\u2019s Gemini AI (free tier): what you ask Genie is sent to Google to answer it.' : 'Genie has no Gemini key yet, so it matches simple requests only.' },
-  { kind:'note', label:tmdbKey() ? 'From: ' + (myServices().map(c => c.name).join(', ') || 'none of your apps yet') + '. Apps you hide from Home are left out too.' : 'Waiting for a TMDB key.' }
+  { kind:'action', label:'Clear Continue Watching', value:cont.length ? cont.length + (cont.length > 1 ? ' titles' : ' title') : 'Empty', run:() => { clearWatch(); toast('Continue watching cleared'); renderSettings(); } },
+  { kind:'note', label:genieReady() ? 'Genie uses Google\u2019s Gemini AI (free tier): what you ask Genie is sent to Google to answer it.' : 'Genie can only match simple requests on this TV for now.' },
+  { kind:'note', label:filmsReady() ? 'From: ' + (myServices().map(c => c.name).join(', ') || 'none of your apps yet') + '. Apps you hide from Home are left out too.' : 'Not set up on this TV yet. Check for a Greener TV update.' }
 ] }; }
-function weatherPage(){ return { title:'Weather', icon:'weather', desc:'Shown in the top corner of Home.', items:() => [
+function weatherPage(){ return { title:'Weather', icon:'weather', desc:'Shown in its widget, or under the clock when that widget is off.', items:() => [
   { kind:'action', label:'City', value:P.city, run:() => openKeyboard('City', P.city, v => { if (v) { P.city = v; save(); weather = null; tick(); loadWeather(); renderSettings(); } }) }
 ] }; }
 /* Aurora in place of Amazon's home screen. */
@@ -1896,10 +1701,10 @@ function homeScreenPage(){ return { title:'Home Screen', icon:'firetv', desc:'Wh
   const t = takeover();
   const items = [
     { kind:'action', label:'Use Greener TV as Home Screen', value:t === 'on' ? 'On' : 'Off', run:() => {
-        if (t === 'needs-access') { toast('Turn on \u201cAurora Home\u201d in the screen that opens, then press Back'); NATIVE && NATIVE.openAccessibilitySettings(); return; }
+        if (t === 'needs-access') { toast('Turn on \u201cGreener TV Home\u201d in the screen that opens, then press Back'); NATIVE && NATIVE.openAccessibilitySettings(); return; }
         NATIVE && NATIVE.setTakeover(t !== 'on'); toast(t === 'on' ? 'Home will go to Amazon\u2019s screen' : 'Home will come back to Greener TV'); renderSettings(); } }
   ];
-  if (t === 'needs-access') items.push({ kind:'note', label:'Fire TV needs you to allow \u201cAurora Home\u201d once, in Settings \u203a Accessibility. It only checks which app is in front, never what\u2019s on screen.' });
+  if (t === 'needs-access') items.push({ kind:'note', label:'Fire TV needs you to allow \u201cGreener TV Home\u201d once, in Settings \u203a Accessibility. It only checks which app is in front, never what\u2019s on screen.' });
   else items.push({ kind:'note', label:'Amazon\u2019s home screen still runs behind Greener TV: Fire TV won\u2019t let another app replace it. You may see it for a moment before Greener TV comes back.' });
   return items;
 } }; }
@@ -1914,7 +1719,7 @@ function aboutPage(){ return { title:'About Greener TV', icon:'info', desc:'Your
   { kind:'info', label:'Version', value:myVer().name },
   { kind:'info', label:'Device', value:NATIVE ? NATIVE.platform() : 'Browser preview' },
   { kind:'info', label:'Apps Installed', value:String(installed.length) },
-  { kind:'action', label:'Reset Greener TV', danger:true, value:'Back to the original Home screen', run:() => { P = Object.assign({}, DEFAULTS, { tmdbKey:P.tmdbKey, geminiKey:P.geminiKey, updateUrl:P.updateUrl }); save(); applyTheme(); renderHome(); toast('Greener TV reset'); renderSettings(); } }
+  { kind:'action', label:'Reset Greener TV', danger:true, value:'Back to the original Home screen', run:() => { P = Object.assign({}, DEFAULTS, { tmdbKey:P.tmdbKey, geminiKey:P.geminiKey, updateUrl:P.updateUrl, design:5 }); save(); applyTheme(); renderHome(); toast('Greener TV reset'); renderSettings(); } }
 ] }; }
 
 const focusable = i => !!sItems[i] && sItems[i].kind !== 'header' && sItems[i].kind !== 'note';
@@ -1965,7 +1770,7 @@ function adjust(i, d){
   return false;
 }
 function openSettings(){ layer = 'settings'; stack = [rootPage()]; sIdx = 0; $('settings').classList.remove('hidden'); renderSettings(); pushNav(); }
-function closeSettings(){ $('settings').classList.add('hidden'); layer = !$('genie').classList.contains('hidden') ? 'genie' : !$('folder').classList.contains('hidden') ? 'folder' : $('allApps').classList.contains('hidden') ? 'home' : 'all'; renderHome(); if (layer === 'folder') renderFolder(); }
+function closeSettings(){ $('settings').classList.add('hidden'); layer = !$('genie').classList.contains('hidden') ? 'genie' : !$('gtv').classList.contains('hidden') ? (setTimeout(paintGtv, 0), 'gtv') : $('allApps').classList.contains('hidden') ? 'home' : 'all'; renderHome() }
 
 /* ---------- keyboard ---------- */
 const GRID = 'abcdefghijklmnopqrstuvwxyz1234567890'.split('');
@@ -2017,88 +1822,52 @@ function press(k){
   drawField();
 }
 
-/* ---------- gallery: original generated cubist art, filling the screen ---------- */
-const PAL = [
-  { a:'Ochre', b:'Slate', bg:'#e9dfc8', ink:'#1d1a17', c:['#c8963e','#8a5a2b','#5b6770','#2f3a40','#d9c7a3','#a24b2a','#efe6d2'] },
-  { a:'Cobalt', b:'Bone', bg:'#e8e2d0', ink:'#121418', c:['#1f3a5f','#3e6a8a','#9fb7c7','#e8e2d0','#c9b98f','#2b2b33','#6d8fb0'] },
-  { a:'Rose', b:'Umber', bg:'#efdcca', ink:'#24160f', c:['#d88c7a','#a8574a','#6b3b2e','#e9cdb5','#8c8f7a','#3a2a26','#c9a27e'] },
-  { a:'Viridian', b:'Lemon', bg:'#f1ead6', ink:'#14201c', c:['#2f6b5e','#7fa88f','#e5c94b','#f1ead6','#2a3b3a','#c06a3d','#a9c3a0'] },
-  { a:'Moss', b:'Gold', bg:'#e8efdc', ink:'#0f1a14', c:['#1f4d3a','#3f8f63','#9cc98a','#e8efdc','#c9a24a','#1b2a24','#6f9e76'] },
-  { a:'Vermilion', b:'Ink', bg:'#f0e6d6', ink:'#111', c:['#d2452b','#1d1d22','#e8b04a','#f0e6d6','#5a6b78','#8e2c1c','#c9c0ad'] }
-];
-const FORMS = ['Composition in {a} and {b}','Still Life in {a}','Interior, {a} and {b}','Study of Planes in {a}','Table with Bottle, {b}','Guitar on a Table, {a}','Harlequin in {a}','Café Window, {b}'];
-function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
-const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const pts = p => p.map(q => Math.round(q[0]) + ',' + Math.round(q[1])).join(' ');
-function makeArt(seed, W, H){
-  const r = rng(seed), pal = PAL[Math.floor(r() * PAL.length)], pick = a => a[Math.floor(r() * a.length)], body = [];
-  let polys = [[[0,0],[W,0],[W,H],[0,H]]];
-  const target = 40 + Math.floor(r() * 30), minA = W * H * .003;
-  for (let guard = 0; polys.length < target && guard < 500; guard++) {
-    let idx = 0, best = -1; polys.forEach((p, k) => { const s = area(p) * (.45 + r()); if (s > best) { best = s; idx = k; } });
-    const p = polys[idx], n = p.length; let i = Math.floor(r() * n), j = (i + 1 + Math.floor(r() * (n - 1))) % n;
-    if (i > j) [i, j] = [j, i];
-    const a = lerp(p[i], p[(i + 1) % n], .22 + r() * .56), b = lerp(p[j], p[(j + 1) % n], .22 + r() * .56), A = [a], B = [b];
-    for (let m = i + 1; m <= j; m++) A.push(p[m]); A.push(b);
-    for (let m = j + 1; m < n; m++) B.push(p[m]); for (let m = 0; m <= i; m++) B.push(p[m]); B.push(a);
-    if (area(A) > minA && area(B) > minA) polys.splice(idx, 1, A, B);
-  }
-  const defs = [];
-  polys.forEach((p, k) => {
-    const c = pick(pal.c);
-    if (r() < .18) { defs.push('<pattern id="h' + k + '" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(' + Math.round(r() * 180) + ')"><rect width="9" height="9" fill="' + c + '"/><path d="M0 0v9" stroke="' + pal.ink + '" stroke-opacity=".35" stroke-width="2"/></pattern>'); body.push('<polygon points="' + pts(p) + '" fill="url(#h' + k + ')" stroke="' + pal.ink + '" stroke-opacity=".5" stroke-width="2.5"/>'); }
-    else body.push('<polygon points="' + pts(p) + '" fill="' + c + '" stroke="' + pal.ink + '" stroke-opacity=".5" stroke-width="2.5"/>');
-  });
-  const S = Math.min(W, H), cx = W * (.32 + r() * .36), cy = H * (.45 + r() * .1), s = S * (.55 + r() * .25), rot = Math.round(r() * 50 - 25);
-  if (r() < .55) body.push('<g transform="translate(' + Math.round(cx) + ' ' + Math.round(cy) + ') rotate(' + rot + ')" stroke="' + pal.ink + '" stroke-width="5">' +
-    '<ellipse cx="0" cy="' + Math.round(s * .26) + '" rx="' + Math.round(s * .23) + '" ry="' + Math.round(s * .2) + '" fill="' + pick(pal.c) + '"/>' +
-    '<ellipse cx="0" cy="' + Math.round(-s * .04) + '" rx="' + Math.round(s * .17) + '" ry="' + Math.round(s * .15) + '" fill="' + pick(pal.c) + '"/>' +
-    '<rect x="' + Math.round(-s * .035) + '" y="' + Math.round(-s * .72) + '" width="' + Math.round(s * .07) + '" height="' + Math.round(s * .62) + '" fill="' + pick(pal.c) + '"/>' +
-    '<circle cx="0" cy="' + Math.round(s * .1) + '" r="' + Math.round(s * .06) + '" fill="' + pal.ink + '"/></g>');
-  else body.push('<g transform="translate(' + Math.round(cx) + ' ' + Math.round(cy) + ') rotate(' + rot + ')" stroke="' + pal.ink + '" stroke-width="5">' +
-    '<rect x="' + Math.round(-s * .09) + '" y="' + Math.round(-s * .2) + '" width="' + Math.round(s * .18) + '" height="' + Math.round(s * .5) + '" rx="' + Math.round(s * .03) + '" fill="' + pick(pal.c) + '"/>' +
-    '<rect x="' + Math.round(-s * .035) + '" y="' + Math.round(-s * .4) + '" width="' + Math.round(s * .07) + '" height="' + Math.round(s * .22) + '" fill="' + pick(pal.c) + '"/>' +
-    '<ellipse cx="' + Math.round(s * .3) + '" cy="' + Math.round(s * .24) + '" rx="' + Math.round(s * .2) + '" ry="' + Math.round(s * .07) + '" fill="' + pick(pal.c) + '"/></g>');
-  for (let q = 0; q < 4; q++) { const x1 = r() * W, y1 = r() * H, an = r() * 6.28, len = Math.max(W, H); body.push('<line x1="' + Math.round(x1) + '" y1="' + Math.round(y1) + '" x2="' + Math.round(x1 + Math.cos(an) * len) + '" y2="' + Math.round(y1 + Math.sin(an) * len) + '" stroke="' + pal.ink + '" stroke-width="3" stroke-opacity=".7"/>'); }
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice"><defs>' + defs.join('') + '</defs><rect width="' + W + '" height="' + H + '" fill="' + pal.bg + '"/>' + body.join('') + '</svg>';
-  return { src:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), title:pick(FORMS).replace('{a}', pal.a).replace('{b}', pal.b), no:1000 + (seed >>> 0) % 9000 };
-}
+/* ---------- the idle screen: real paintings, filling the screen ---------- */
 let gOn = false, gTimer = 0, gFront = 'artA', gPrev = 'home', lastInput = Date.now();
 /* Real paintings, all public domain (their artists died over 70 years ago, so free for any use,
    commercial or private), served at TV size by Wikimedia Commons. Aurora carries
    only the list (art.js: titles, artists and links, a few KB). Each picture streams when it's due
    (about 100-250 KB), the next one loads in the background so the fade is smooth, and nothing is
-   kept beyond the WebView's normal small cache. Offline, Aurora's own generated cubist art stands in. */
-const ART_STYLES = { modern:'Modern & Cubist', impress:'Impressionist & Landscapes', japan:'Hokusai Prints', mixed:'Mixed Masters', gen:'Generated (offline)' };
+   kept beyond the WebView's normal small cache. Only real paintings are ever shown: with none ready, the idle screen waits for one. */
+const ART_STYLES = { modern:'Modern & Cubist', impress:'Impressionist & Landscapes', masters:'Old Masters', japan:'Japanese Prints', mixed:'Everything' };
 function artPoolFor(k){
   const L = window.ART_LIST || {};
-  return k === 'mixed' ? [].concat(L.modern || [], L.impress || [], L.japan || []) : (L[k] || []);
+  return k === 'mixed' ? [].concat(L.modern || [], L.impress || [], L.masters || [], L.japan || []) : (L[k] || []);
 }
-let artNext = null, artRecent = [];   // the next piece, already downloaded; recently shown, not repeated
+let artNext = null, artLoading = false, artBusy = 0, artWanted = 0, artRecent = [];   // the next piece, already downloaded; recently shown, not repeated
 function prepareArt(){
-  const pool = artPoolFor(P.artStyle).filter(x => artRecent.indexOf(x.s) < 0);
-  if (!pool.length) { artRecent = []; return; }
-  const a = pool[Math.floor(Math.random() * pool.length)], img = new Image();
-  img.onload = () => { artNext = { src:img.src, title:a.t, meta:[a.a, a.d].filter(Boolean).join(', ') + '  \u00b7  Public domain, via Wikimedia Commons' }; };
-  img.src = a.s;
-  artRecent.push(a.s); if (artRecent.length > Math.min(30, pool.length)) artRecent.shift();
-}function nextPiece(){
-  let a = artNext; artNext = null;
-  if (!a || P.artStyle === 'gen') {
-    const g = makeArt(Math.floor(Math.random() * 4294967295), window.innerWidth, window.innerHeight);
-    a = { src:g.src, title:g.title, meta:'No. ' + g.no + '  \u00b7  Greener Collection' };
+  if (!window.ART_LIST) {                              // the list of paintings is only read when it's first needed
+    if (!artLoading) { artLoading = true; const s = document.createElement('script'); s.src = 'art.js'; s.onload = prepareArt; document.head.append(s); }
+    return;
   }
+  if (artNext || Date.now() - artBusy < 20000) return;
+  if (!ART_STYLES[P.artStyle]) P.artStyle = 'modern';
+  const all = artPoolFor(P.artStyle); let pool = all.filter(x => artRecent.indexOf(x.s) < 0);
+  if (!pool.length) { artRecent = []; pool = all; }
+  const a = pool[Math.floor(Math.random() * pool.length)], img = new Image(), style = P.artStyle;
+  artBusy = Date.now();
+  img.onload = () => {
+    artBusy = 0; if (style !== P.artStyle) return prepareArt();
+    artNext = { src:img.src, title:a.t, meta:[a.a, a.d].filter(Boolean).join(', ') };
+    if (artWanted && lastInput <= artWanted && !document.hidden) startGallery();       // the idle screen was waiting for this one
+  };
+  img.src = a.s;                                       // if it can't be fetched, another is tried 20 seconds later
+  artRecent.push(a.s); if (artRecent.length > 300) artRecent.shift();
+}
+function nextPiece(){
+  const a = artNext; if (!a) return prepareArt();       // nothing ready yet: the painting on show stays up
+  artNext = null;
   const back = gFront === 'artA' ? 'artB' : 'artA';
   $(back).src = a.src; $(back).classList.add('show'); $(gFront).classList.remove('show'); gFront = back;
   $('gTitle').textContent = a.title; $('gMeta').textContent = a.meta;
-  if (P.artStyle !== 'gen') prepareArt();
+  prepareArt();
 }
 function startGallery(){
-  if (gOn) return; gOn = true; gPrev = layer; layer = 'gallery';
+  if (gOn) return;
+  if (!artNext) { artWanted = Date.now(); return prepareArt(); }
+  artWanted = 0; gOn = true; gPrev = layer; layer = 'gallery';
   document.querySelectorAll('.gplaque,.gclock,.gshade').forEach(e => e.classList.toggle('hidden', !P.galleryInfo));
   const g = $('gallery'); g.classList.remove('hidden'); nextPiece(); requestAnimationFrame(() => g.classList.add('on'));
-  if (P.artStyle !== 'gen' && !artNext) setTimeout(() => { if (gOn && artNext) nextPiece(); }, 2500);   // swap the first stand-in for real art once it arrives
   gTimer = setInterval(nextPiece, P.slide * 1000); pushNav();
 }
 function stopGallery(viaHist){
@@ -2106,7 +1875,7 @@ function stopGallery(viaHist){
   const g = $('gallery'); g.classList.remove('on'); setTimeout(() => { if (!gOn) g.classList.add('hidden'); }, 1500);
   if (!viaHist) popNavSilently();
 }
-setTimeout(() => { if (P.artStyle !== 'gen') prepareArt(); }, 15000);   // have the first painting ready before the gallery starts
+setTimeout(prepareArt, 15000);   // have the first painting ready before the gallery starts
 setInterval(() => { if (!gOn && !document.hidden && P.idle > 0 && Date.now() - lastInput > P.idle * 60000) startGallery(); }, 5000);
 
 /* ---------- Back ----------
@@ -2121,17 +1890,25 @@ function backAction(){
   if (layer === 'settings') { popPage(true); return true; }
   if (layer === 'all') { closeAll(); return true; }
   if (layer === 'search') { closeSearch(); return true; }
-  if (layer === 'folder') { closeFolder(); return true; }
+  if (layer === 'gtv') { closeGtv(); return true; }
   if (layer === 'genie') { closeGenie(); return true; }
   if (layer === 'tvg') { closeTvg(); return true; }
   if (layer === 'info') { closeInfo(true); return true; }
+  if (layer === 'menu') { closeMenu(true); return true; }
+  if (layer === 'sport') { closeSport(); return true; }
+  if (layer === 'custom') { closeCustom(); return true; }
+  if (layer === 'home' && !startTop && hZone !== zones()[0]) { goTop(); return NATIVE ? true : false; }   // Back on Home: up to the top
   return false;
 }
 window.auroraBack = () => backAction();
-window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (layer === 'home') openSettings(); else if (layer === 'all') allAppOptions(); else if (layer === 'folder' && fItems[fIdx] && !fItems[fIdx].add) folderItemPage(fIdx); };
-window.auroraHome = () => { hideOpening(); if (gOn) stopGallery(true); $('kbd').classList.add('hidden'); $('settings').classList.add('hidden'); closeAll(); closeSearch(); closeFolder(); closeGenie(); $('tvg').classList.add('hidden'); $('info').classList.add('hidden'); layer = 'home'; kb = null; hIdx = 0; startTop = true; hZone = recsOn() ? 'banner' : 'grid'; renderHome(); };
-window.auroraBackHome = () => { hideOpening(); if (gOn) stopGallery(true); $('kbd').classList.add('hidden'); $('settings').classList.add('hidden'); closeAll(); closeSearch(); closeFolder(); closeGenie(); $('tvg').classList.add('hidden'); $('info').classList.add('hidden'); layer = 'home'; kb = null; startTop = true; hIdx = 0; renderHome(); };   // the Home button: back to the top
-window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); };
+window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (layer === 'home' || layer === 'sport') openMenu(); else if (layer === 'menu') closeMenu(); else if (layer === 'all') allAppOptions(); else if (layer === 'gtv') gtvOptions();; };
+window.auroraHome = () => {                       // the Home button: close everything, back to the top
+  hideOpening(); if (gOn) stopGallery(true);
+  ['kbd', 'settings', 'tvg', 'info', 'menu', 'sport', 'custom'].forEach(x => $(x).classList.add('hidden'));
+  closeAll(); closeSearch(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
+};
+window.auroraBackHome = window.auroraHome;
+window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
 if (!NATIVE) {
   history.replaceState({ d:0 }, '', '#0'); history.pushState({ d:1 }, '', '#1');
   window.addEventListener('popstate', e => {
@@ -2142,7 +1919,7 @@ if (!NATIVE) {
   });
 }
 function allAppOptions(){
-  const a = installed[aIdx]; if (!a) return;
+  const a = (aItems[aIdx] || {}).app; if (!a) return;
   const onHome = hItems.some(x => x.app && x.app.pkg === a.pkg);
   openSettings();
   pushPage({ title:a.label, icon:'apps', desc:'Options for this app.', items:() => [
@@ -2194,43 +1971,38 @@ document.addEventListener('keydown', e => {
   if (layer === 'genie') { if (dir || ok) { genieKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'tvg') { if (dir || ok) { tvgKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'info') { if (dir || ok) { infoKey(dir, ok); e.preventDefault(); } return; }
-  if (layer === 'folder') {
-    const tiles = Array.from($('fGrid').children);
-    if (dir) { const m = spatial(tiles, fIdx, dir); if (m >= 0) focusFolder(m); }
-    else if (ok) openFolderItem(fIdx);
-    else if (k === 85 || k === 179) checkFolder(true);    // Play/Pause: check again
-    else return;
-    e.preventDefault(); return;
-  }
+  if (layer === 'menu') { if (dir || ok) { menuKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'sport') { if (dir || ok) { sportKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'custom') { if (dir || ok) { customKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'gtv') { if (dir || ok) { gtvKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'all') {
     const tiles = Array.from($('allGrid').children);
     if (dir) { const m = spatial(tiles, aIdx, dir); if (m >= 0) focusAll(m); }
-    else if (ok) launch(installed[aIdx]);
+    else if (ok) openItem(aItems[aIdx]);
     else return;
     e.preventDefault(); return;
   }
-  if (hZone === 'radio') { if (dir || ok) { radioRowKey(dir, ok); e.preventDefault(); } return; }
-  if (hZone !== 'grid' && recsOn()) { if (dir || ok) { homeKey(dir, ok); e.preventDefault(); } return; }
-  const tiles = Array.from($('grid').children);
-  if (dir) { const m = spatial(tiles, hIdx, dir); if (m >= 0) focusHome(m); else if (dir === 'up' && recsOn()) { hZone = live.length ? 'live' : 'posters'; focusHome(hIdx); } else if (dir === 'down' && radioOn()) { hZone = 'radio'; focusHome(hIdx); } e.preventDefault(); }
-  else if (ok) { openHome(hIdx); e.preventDefault(); }
+  if (dir || ok) { homeKey(dir, ok, e.repeat); e.preventDefault(); }
 });
 
+</script>
+<script src="sites.js"></script>
+<script src="home.js"></script>
+<script>
+'use strict';
 /* ---------- start ---------- */
 /* The clock shows minutes, so redraw once a minute, on the minute, and not at all while Aurora is hidden. */
 let tickT = 0;
 function schedTick(){ clearTimeout(tickT); if (document.hidden) return; tick(); tickT = setTimeout(schedTick, 60500 - Date.now() % 60000); }
 document.addEventListener('visibilitychange', schedTick);
-applyTheme(); loadInstalled(); renderHome(); renderRadio(); schedTick(); setTimeout(autoUpdate, 30000);
+migrateLook(); applyTheme(); loadInstalled(); seedFolder(); addUpdateSites(); renderHome(); renderRadio(); schedTick(); refreshInfo(); setTimeout(autoUpdate, 30000);
 if (NATIVE && NATIVE.radioUrl) { const u = NATIVE.radioUrl(); if (u && P.radioLast && P.radioLast.u === u) { rdNow = P.radioLast; rdState = 'playing'; paintPill(); } }
 loadWeather(); setInterval(loadWeather, 30 * 60000);
-setTimeout(() => loadRecs(false), 1500); setTimeout(loadLive, 1800); setInterval(() => { if (!document.hidden) loadRecs(false); }, 30 * 60000);
+setTimeout(() => loadRecs(false), 1500); setTimeout(mergeWatch, 1200); setTimeout(loadLive, 1800); setInterval(() => { if (!document.hidden) loadRecs(false); }, 30 * 60000);
 // Start-up screen: the logo stays until the tiles' artwork has had a moment to load, then fades.
-// Then the tiles rise in one after another.
 setTimeout(() => {
-  const g = $('grid'); [...g.children].forEach((t, i) => t.style.animationDelay = (i * 45) + 'ms'); g.classList.add('intro');
   $('splash').classList.add('gone');
-  setTimeout(() => { $('splash').remove(); g.classList.remove('intro'); [...g.children].forEach(t => t.style.animationDelay = ''); }, 1300);
+  setTimeout(() => { $('splash').remove(); }, 1300);
 }, 900);
 </script>
 </body>

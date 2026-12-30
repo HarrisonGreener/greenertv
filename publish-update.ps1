@@ -1,4 +1,4 @@
-# Makes a Greener TV update: builds the app WITHOUT your API keys and writes the "update" folder
+# Makes a Greener TV update: builds the app without keys.js (it uses the shared keys in sharedkeys.js) and writes the "update" folder
 # (aurora.apk + version.json). Commit and push that folder to GitHub; every Fire TV running Greener TV
 # offers the new version within a day, or straight away from Settings > Greener TV Updates.
 #
@@ -24,4 +24,4 @@ Copy-Item "$here\aurora.apk" "$out\aurora.apk" -Force
 $sha = (Get-FileHash "$out\aurora.apk" -Algorithm SHA256).Hash.ToLower()
 $json = [ordered]@{ versionCode = $VersionCode; versionName = $VersionName; apk = "aurora.apk"; notes = $Notes; sha256 = $sha } | ConvertTo-Json
 [IO.File]::WriteAllText("$out\version.json", $json, (New-Object Text.UTF8Encoding $false))
-Write-Host "Update $VersionName ($VersionCode) is in $out (no API keys inside). Commit and push it to GitHub."
+Write-Host "Update $VersionName ($VersionCode) is in $out (without keys.js). Commit and push it to GitHub."
