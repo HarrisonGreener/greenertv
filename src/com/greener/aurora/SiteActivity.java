@@ -66,6 +66,65 @@ public class SiteActivity extends Activity {
     private boolean controlsMode = false;
     private final android.graphics.RectF playerBox = new android.graphics.RectF();
 
+    /* ---------- the phone remote (PhoneLink, in the app's main process) ---------- */
+    private android.os.Messenger phoneDesk;
+    private boolean phoneBound = false, phonePointer = false, phonePress = false, inFront = false;
+    private String phoneKb = "";
+    private final android.os.Messenger phoneMe = new android.os.Messenger(new android.os.Handler(android.os.Looper.getMainLooper()) {
+        @Override public void handleMessage(android.os.Message m) {
+            if (m.what == PhoneLink.DO && inFront && web != null) try { phone(new org.json.JSONObject(m.getData().getString("m"))); } catch (org.json.JSONException ignored) { }
+        }
+    });
+    private final android.content.ServiceConnection phoneLine = new android.content.ServiceConnection() {
+        @Override public void onServiceConnected(android.content.ComponentName n, android.os.IBinder b) { phoneDesk = new android.os.Messenger(b); tellPhone(); }
+        @Override public void onServiceDisconnected(android.content.ComponentName n) { phoneDesk = null; }
+    };
+    private final Runnable phoneRest = new Runnable() { @Override public void run() { hidePhonePointer(); } };
+
+    private void tellPhone() {
+        if (phoneDesk == null || web == null) return;
+        try {
+            String host = Uri.parse(String.valueOf(web.getUrl())).getHost();
+            org.json.JSONObject s = new org.json.JSONObject().put("at", "site").put("host", host == null ? "" : host.replaceFirst("^www\\.", "")).put("tv", tvMode);
+            if (!phoneKb.isEmpty()) s.put("kb", new org.json.JSONObject(phoneKb));
+            android.os.Message m = android.os.Message.obtain(null, PhoneLink.STATE); android.os.Bundle b = new android.os.Bundle(); b.putString("s", s.toString()); m.setData(b); phoneDesk.send(m);
+            m = android.os.Message.obtain(null, PhoneLink.FRONT, inFront ? 1 : 0, 0); m.replyTo = phoneMe; phoneDesk.send(m);
+        } catch (Exception ignored) { }
+    }
+
+    private void hidePhonePointer() {
+        ui.removeCallbacks(phoneRest);
+        if (!phonePointer) return;
+        phonePointer = false; pointerMode = false; cursor.setVisibility(View.GONE);
+    }
+
+    private void phone(org.json.JSONObject m) {
+        String t = m.optString("t"), k = m.optString("k");
+        if (t.equals("move") || t.equals("click")) {
+            if (tvMode || kbOpen) return;
+            if (controlsMode) leaveControls();
+            if (!pointerMode) { pointerMode = phonePointer = true; cursor.setVisibility(View.VISIBLE); }
+            if (phonePointer) { ui.removeCallbacks(phoneRest); ui.postDelayed(phoneRest, 6000); }       // then the remote's arrows work as usual
+            if (t.equals("move")) { float s = getResources().getDisplayMetrics().widthPixels / 960f; cursor.move((float) clampPhone(m.optDouble("x")) * s, (float) clampPhone(m.optDouble("y")) * s, web); return; }
+            final float x = cursor.x, y = cursor.y;
+            click(x, y, MotionEvent.ACTION_DOWN);
+            ui.postDelayed(new Runnable() { @Override public void run() { if (web != null) click(x, y, MotionEvent.ACTION_UP); } }, 50);
+        } else if (t.equals("scroll")) {
+            float d = getResources().getDisplayMetrics().density;
+            web.evaluateJavascript("window.__auroraPhone&&__auroraPhone.scroll(" + (int) (clampPhone(m.optDouble("y"))) + "," + (int) (cursor.x / d) + "," + (int) (cursor.y / d) + ")", null);
+        } else if (t.equals("text") || t.equals("enter") || t.equals("kb")) {
+            web.evaluateJavascript("window.__auroraPhone&&__auroraPhone." + t + "(" + org.json.JSONObject.quote(m.optString("v")) + ")", null);
+        } else if (t.equals("open")) {
+            startActivity(new android.content.Intent(this, SiteActivity.class).putExtra("url", m.optString("v")).putExtra("name", "")); finish();
+        } else if (t.equals("key")) {
+            if (k.equals("home")) finish();
+            else if (k.equals("reload")) web.reload();
+            else if (k.equals("in") || k.equals("out")) web.evaluateJavascript("window.__auroraPhone&&__auroraPhone.zoom(" + (k.equals("in") ? 1 : -1) + ")", null);
+            else { phonePress = true; try { if (!k.equals("menu")) PhoneLink.press(this, k); } finally { phonePress = false; } }
+        }
+    }
+    private static double clampPhone(double v) { return Double.isNaN(v) ? 0 : Math.max(-900, Math.min(900, v)); }
+
     static void freeMemory(Context c) { freeMemory(c, null); }
     /** One app at a time: close every app running in the background except the one about to open. */
     static void freeMemory(Context c, String keep) {
@@ -199,17 +258,23 @@ public class SiteActivity extends Activity {
             public void keyboard(final boolean open) {
                 runOnUiThread(new Runnable() { @Override public void run() {
                     kbOpen = open;
+                    if (!open) { phoneKb = ""; tellPhone(); }
+                    else web.evaluateJavascript("window.__auroraKb&&__auroraKb.info?__auroraKb.info():''", new android.webkit.ValueCallback<String>() { @Override public void onReceiveValue(String v) {
+                        try { phoneKb = kbOpen ? String.valueOf(new org.json.JSONTokener(v).nextValue()) : ""; } catch (Exception x) { phoneKb = ""; }
+                        if (!phoneKb.startsWith("{")) phoneKb = "";
+                        tellPhone();
+                    } });
                     // Belt and braces: if Fire TV's keyboard is up for any reason, put it away.
                     android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
                     if (imm != null) imm.hideSoftInputFromWindow(web.getWindowToken(), 0);
-                    if (open && pointerMode) { pointerMode = false; cursor.setVisibility(View.GONE); }
+                    if (open && pointerMode) { pointerMode = phonePointer = false; cursor.setVisibility(View.GONE); }
                 } });
             }
         }, "AuroraSite");
 
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap icon) { kbOpen = false; playerOn = false; innerNav = false; innerCtl = false; if (controlsMode) leaveControls(); hideAds(v, u); }
-            @Override public void onPageCommitVisible(WebView v, String u) { hideAds(v, u); v.evaluateJavascript(navScript, null); }
+            @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap icon) { kbOpen = false; phoneKb = ""; playerOn = false; innerNav = false; innerCtl = false; if (controlsMode) leaveControls(); hideAds(v, u); }
+            @Override public void onPageCommitVisible(WebView v, String u) { tellPhone(); hideAds(v, u); v.evaluateJavascript(navScript, null); }
             @Override public void onPageFinished(WebView v, String u) {
                 hideAds(v, u); v.evaluateJavascript(navScript, null);
                 if (tvMode) { web.requestFocus(); reveal(); }
@@ -285,6 +350,7 @@ public class SiteActivity extends Activity {
         setContentView(root);
         hideSystemUi();
         web.loadUrl(url);
+        phoneBound = bindService(new android.content.Intent(this, PhoneLink.class), phoneLine, BIND_AUTO_CREATE);
         root.postDelayed(new Runnable() { @Override public void run() { reveal(); } }, 8000);   // a slow site: show what's there
     }
 
@@ -321,9 +387,9 @@ public class SiteActivity extends Activity {
     /** Leaving: fade back to Aurora rather than slide. */
     @Override public void finish() { super.finish(); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); }
 
-    @Override protected void onResume() { super.onResume(); hideSystemUi(); if (web != null) web.onResume(); }
-    @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
-    @Override protected void onDestroy() { if (web != null) { web.stopLoading(); web.destroy(); } super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); inFront = true; tellPhone(); hideSystemUi(); if (web != null) web.onResume(); }
+    @Override protected void onPause() { super.onPause(); inFront = false; tellPhone(); if (web != null) web.onPause(); }
+    @Override protected void onDestroy() { if (phoneBound) { phoneBound = false; try { unbindService(phoneLine); } catch (Exception ignored) { } } if (web != null) { web.stopLoading(); web.destroy(); } super.onDestroy(); }
 
     // ---------- the remote ----------
     private int repeat = 0;
@@ -332,6 +398,7 @@ public class SiteActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (web == null) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();
+        if (phonePointer && k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_CENTER) hidePhonePointer();       // buttons again: put the phone's pointer away
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
 
         // YouTube's TV page understands the remote itself: OK is Enter, Back is Escape (its own back, and

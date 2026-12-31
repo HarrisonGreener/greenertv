@@ -1,7 +1,7 @@
 {
-    "versionCode":  91,
-    "versionName":  "7.5",
+    "versionCode":  97,
+    "versionName":  "7.7",
     "apk":  "aurora.apk",
-    "notes":  "Greener Games, a full-screen Ambiance page, full Live TV and Radio pages, and a quicker, smoother Home.",
-    "sha256":  "8781ae644a4b02e84777a432236a625c2373605e06d0fd5982889a4437299068"
+    "notes":  "Use your phone as the remote and keyboard, put your own photos on Home, and play PS1 games with an Xbox controller.",
+    "sha256":  "d519f8c844f581c82ff6679b348301e6b88ea3967550d489bcd8915965588fbc"
 }

@@ -491,7 +491,22 @@
   };
 
   // Called by the native side for the remote's media keys and Back while the keyboard is open.
-  window.__auroraKb = { key: kbPress, close: kbClose, open: function () { return !!kb; } };
+  window.__auroraKb = { key: kbPress, close: kbClose, open: function () { return !!kb; },
+    info: function () { return kb ? JSON.stringify({ label: String(kb.label).slice(0, 60), value: kb.secret ? '' : String(kb.value).slice(0, 500), secret: !!kb.secret }) : ''; } };
+  // The phone remote (SiteActivity.phone). Scrolling moves whatever is under the pointer, or else the page.
+  window.__auroraPhone = {
+    scroll: function (d, x, y) {
+      var el = document.elementFromPoint(Math.min(x, window.innerWidth - 2), Math.min(y, window.innerHeight - 2));
+      for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { var was = el.scrollTop; el.scrollTop += d; if (el.scrollTop !== was) return; }
+      }
+      window.scrollBy({ top: d, left: 0, behavior: 'instant' });
+    },
+    text: function (v) { if (!kb) return; kb.value = String(v).slice(0, 500); writeValue(kb.el, kb.value); kbRender(); },
+    enter: function () { if (kb) kbDone(); },
+    kb: function () { if (!kb) { var el = findSearchBox(); if (el) openKb(el); } },
+    zoom: function (d) { var r = document.documentElement, z = Math.max(1, Math.min(2.5, (parseFloat(r.style.zoom) || 1) + d * .25)); r.style.zoom = z === 1 ? '' : z; }
+  };
 
   window.addEventListener('keydown', function (e) {
     if (!kb || !e.isTrusted) return;

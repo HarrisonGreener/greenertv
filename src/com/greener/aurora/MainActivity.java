@@ -137,6 +137,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         current = this;
+        PhoneLink.start(this);
         // Aurora has its own keyboard; Fire TV's never shows over it.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
         if (Build.VERSION.SDK_INT >= 19) WebView.setWebContentsDebuggingEnabled(false);
@@ -188,6 +189,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        PhoneLink.front(this, false);
         // Pause as soon as anything covers Home, including the see-through website screen (which never
         // stops this activity): otherwise Home's clock, animations and idle gallery keep running behind a video.
         sleepWeb();
@@ -209,6 +211,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        PhoneLink.front(this, true);
         if (web != null) {
             if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
             web.resumeTimers();
@@ -234,11 +237,6 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         if (web == null) return;
         if (intent.getBooleanExtra("sleep", false)) { web.evaluateJavascript("window.auroraGoodnight && auroraGoodnight()", null); return; }
-        // Words from the Search box: show the results row.
-        String key = intent.getStringExtra("genieKey");
-        if (key != null) { web.evaluateJavascript("window.auroraKey && auroraKey(" + JSONObject.quote(key) + ")", null); return; }
-        String q = intent.getStringExtra("search");
-        if (q != null) { web.evaluateJavascript("window.auroraSearch && auroraSearch(" + JSONObject.quote(q) + ")", null); return; }
         // Brought back over Amazon's home screen: back to Aurora's Home, keeping your place on it.
         if (intent.getBooleanExtra("home", false)) web.evaluateJavascript("window.auroraBackHome && auroraBackHome()", null);
         // Opened from the app icon: go back to Aurora's home screen.
@@ -254,8 +252,24 @@ public class MainActivity extends Activity {
     }
 
     private boolean okHeld = false;
+    private volatile boolean keyHeld = false;       // a button is down: playGame waits for it to come up
+
+    /** The Home album changed, or a phone asked to see it. */
+    void photosNews() { if (web != null) web.evaluateJavascript("window.auroraPhotos && auroraPhotos()", null); }
+
+    /** A press from the phone remote, while Greener TV is on screen. */
+    void phone(JSONObject m) {
+        if (web == null) return;
+        String t = m.optString("t"), k = m.optString("k");
+        if (t.equals("open")) startActivity(new Intent(this, SiteActivity.class).putExtra("url", m.optString("v")).putExtra("name", ""));
+        else if (t.equals("key") && k.equals("home")) web.evaluateJavascript("window.auroraHome && auroraHome()", null);
+        else if (t.equals("key")) PhoneLink.press(this, k);
+        else if (t.equals("text") || t.equals("enter") || t.equals("kb")) web.evaluateJavascript("window.auroraPhone && auroraPhone(" + JSONObject.quote(t) + "," + JSONObject.quote(m.optString("v")) + ")", null);
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        keyHeld = e.getAction() == KeyEvent.ACTION_DOWN;
         if (sleeping && e.getAction() == KeyEvent.ACTION_DOWN) { sleeping = false; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }
         // Menu (three lines) opens Greener TV's menu.
         if (web != null && e.getKeyCode() == KeyEvent.KEYCODE_MENU && e.getAction() == KeyEvent.ACTION_UP) {
@@ -530,6 +544,42 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
         }
 
+        private long idleWas = -1, idleAt;
+
+        /** How the Fire TV is doing, for Settings: memory and storage in bytes, how busy the processor has been since the last call (%),
+         *  and heat (0 normal, 1-2 warm, 3 and up hot). Anything Fire OS won't tell an app is left out: it hides the temperature itself. */
+        @JavascriptInterface
+        public String health() {
+            JSONObject o = new JSONObject();
+            try {
+                android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
+                ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m);
+                o.put("ram", m.totalMem).put("ramFree", m.availMem);
+                java.io.File d = getFilesDir();
+                o.put("disk", d.getTotalSpace()).put("diskFree", d.getUsableSpace());
+                if (Build.VERSION.SDK_INT >= 29) o.put("heat", ((android.os.PowerManager) getSystemService(POWER_SERVICE)).getCurrentThermalStatus());
+            } catch (Exception ignored) { }
+            try {                                                        // apps can't read /proc/stat, but each core's resting time is open
+                long idle = 0, now = android.os.SystemClock.elapsedRealtimeNanos() / 1000; int cores = 0;
+                for (int c = 0; c < 16; c++) {
+                    java.io.File[] states = new java.io.File("/sys/devices/system/cpu/cpu" + c + "/cpuidle").listFiles();
+                    if (states == null) continue;
+                    cores++;
+                    for (java.io.File s : states) {
+                        java.io.File f = new java.io.File(s, "time");
+                        if (!f.isFile()) continue;
+                        java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f));
+                        try { idle += Long.parseLong(r.readLine().trim()); } finally { r.close(); }
+                    }
+                }
+                if (cores > 0 && idle > 0) {
+                    if (idleWas >= 0 && now - idleAt > 200000) o.put("cpu", Math.max(0, Math.min(100, Math.round(100 - 100.0 * (idle - idleWas) / (now - idleAt) / cores))));
+                    idleWas = idle; idleAt = now;
+                }
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
         @JavascriptInterface
         public String platform() { return "firetv " + Build.MODEL + " android " + Build.VERSION.RELEASE; }
 
@@ -609,7 +659,7 @@ public class MainActivity extends Activity {
          *  Fire TV remote closes the game. Only the remote, as some Xbox controllers send the same code for their View button. */
         private String gameSettings(java.io.File games) {
             java.io.File home = games.getParentFile(), pads = new java.io.File(home, "gamepads"), f = new java.io.File(home, "retroarch.cfg");
-            if (f.exists()) return f.getPath();
+            if (f.exists()) return padSettings(f, pads);
             try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(getAssets().open("gamepads.zip"))) {
                 byte[] buf = new byte[8192];
                 for (java.util.zip.ZipEntry e; (e = z.getNextEntry()) != null; ) {
@@ -622,8 +672,39 @@ public class MainActivity extends Activity {
                     w.write("joypad_autoconfig_dir = \"" + pads.getPath() + "\"\nquit_press_twice = \"false\"\nautosave_interval = \"10\"\nconfig_save_on_exit = \"false\"\n");
                 }
             } catch (java.io.IOException e) { return null; }
+            return padSettings(f, pads);
+        }
+
+        /** Written fresh each time a game opens; RetroArch doesn't save over it.
+         *  - RetroArch gives the Fire TV remote the first slot whenever it's pressed, which pushes a controller to the second. So with one
+         *    controller, players 1 and 2 both play as the game's first player. With two, each has their own.
+         *    Don't use RetroArch's "reserved device" for this: when player and slot differ, it reads the D-pad but not the buttons.
+         *  - The left stick moves as the arrows do, in games from before the PlayStation had sticks.
+         *  - LT and RT on an Xbox One controller: Fire TV reports them as axes 6 and 7, not 8 and 9. */
+        private String padSettings(java.io.File f, java.io.File pads) {
+            try {
+                int n = 0;
+                for (int id : android.view.InputDevice.getDeviceIds()) {
+                    android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+                    if (d != null && !d.isVirtual() && (d.supportsSource(android.view.InputDevice.SOURCE_GAMEPAD) || d.supportsSource(android.view.InputDevice.SOURCE_JOYSTICK))) n++;
+                }
+                java.io.File maps = new java.io.File(f.getParentFile(), "remaps/PCSX-ReARMed"), pad = new java.io.File(pads, "android/Xbox One S Wireless Controller.cfg");
+                maps.mkdirs();
+                String sticks = "";
+                for (int p = 1; p <= 3; p++) sticks += "input_player" + p + "_analog_dpad_mode = \"1\"\n";
+                put(new java.io.File(maps, "PCSX-ReARMed.rmp"), "input_remap_port_p1 = \"0\"\ninput_remap_port_p2 = \"" + (n > 1 ? 1 : 0) + "\"\ninput_remap_port_p3 = \"" + (n > 1 ? 2 : 1) + "\"\n" + sticks);
+                put(f, "joypad_autoconfig_dir = \"" + pads.getPath() + "\"\nquit_press_twice = \"false\"\nautosave_interval = \"10\"\nconfig_save_on_exit = \"false\"\nall_users_control_menu = \"true\"\n"
+                        + "auto_remaps_enable = \"true\"\ninput_remapping_directory = \"" + maps.getParent() + "\"\n" + sticks);
+                if (pad.isFile()) {
+                    byte[] b = new byte[(int) pad.length()];
+                    try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(pad))) { in.readFully(b); }
+                    String was = new String(b, "UTF-8"), now = was.replace("input_l2_axis = \"+8\"", "input_l2_axis = \"+6\"").replace("input_r2_axis = \"+9\"", "input_r2_axis = \"+7\"");
+                    if (!now.equals(was)) put(pad, now);
+                }
+            } catch (java.io.IOException ignored) { }
             return f.getPath();
         }
+        private void put(java.io.File f, String s) throws java.io.IOException { try (java.io.FileWriter w = new java.io.FileWriter(f)) { w.write(s); } }
 
         /** The web page for adding games from a phone or computer: its address, or "". */
         @JavascriptInterface
@@ -668,12 +749,13 @@ public class MainActivity extends Activity {
                     .putExtra("CONFIGFILE", cfg != null ? cfg : own + "/retroarch.cfg").putExtra("DATADIR", data)
                     .putExtra("SDCARD", "/storage/emulated/0").putExtra("EXTERNAL", own)
                     .putExtra("QUITFOCUS", "");       // closes itself when you leave: left running, it can't start another game
-            try { startActivity(i, fade()); return true; } catch (Exception e) { return false; }
+            final Intent go = i; final long since = android.os.SystemClock.uptimeMillis();
+            main.post(new Runnable() { @Override public void run() {
+                if (keyHeld && android.os.SystemClock.uptimeMillis() - since < 2000) { main.postDelayed(this, 40); return; }
+                try { startActivity(go, fade()); } catch (Exception e) { android.util.Log.w("AuroraGame", "didn't open: " + e); }
+            } });
+            return i.resolveActivity(getPackageManager()) != null;
         }
-
-        /** A box for a Gemini key, using Fire TV's own keyboard (which the Fire TV phone app can type into). */
-        @JavascriptInterface
-        public void askGenieKey() { startActivity(new Intent(MainActivity.this, SearchActivity.class).putExtra("key", true), fade()); }
 
         /** Open a website from Home, full screen with the ad blocker. */
         @JavascriptInterface
@@ -865,13 +947,30 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String radioUrl() { return radioUrl == null ? "" : radioUrl; }
 
-        /** The search box where the remote's mic button dictates (Fire TV's own voice typing). */
+        /** Phone remote: "off", or the address its code opens ("" without Wi-Fi). */
         @JavascriptInterface
-        public void voiceSearch() {
-            runOnUiThread(new Runnable() { @Override public void run() {
-                startActivity(new Intent(MainActivity.this, SearchActivity.class), fade());
-            } });
-        }
+        public String phoneAddress() { return PhoneLink.on(MainActivity.this) ? PhoneLink.address(MainActivity.this) : "off"; }
+        /** An app's page in the Amazon Appstore. */
+        @JavascriptInterface
+        public void store(final String find) { main.post(new Runnable() { @Override public void run() {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("amzn://apps/android?p=" + android.net.Uri.encode(find)))); } catch (Exception e) { android.util.Log.w("AuroraStore", "no Appstore"); }
+        } }); }
+        @JavascriptInterface
+        public int phoneCount() { return PhoneLink.connected(); }
+        @JavascriptInterface
+        public void phoneTurn(boolean on) { PhoneLink.turn(MainActivity.this, on); }
+        @JavascriptInterface
+        public void phoneForget() { PhoneLink.forget(MainActivity.this); }
+        /** The Home album (PhoneLink.photos). */
+        @JavascriptInterface
+        public String photos() { return PhoneLink.photos(MainActivity.this); }
+        @JavascriptInterface
+        public void photosHome(boolean on) { PhoneLink.photosHome(MainActivity.this, on); }
+        @JavascriptInterface
+        public void photosClear() { PhoneLink.album(MainActivity.this).clear(); }
+        /** The on-screen keyboard opened ({ label, value }) or closed (""), so the phone can type into it. */
+        @JavascriptInterface
+        public void phoneKeyboard(String kb) { PhoneLink.keyboard(kb); }
 
         /** Whether Aurora is allowed to install apps; if not, opens the Fire TV page that allows it. */
         @JavascriptInterface

@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Phone remote: lets the TV hear phones asking for it by name. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- To list every app on the Fire TV Stick for "All Apps" (Android 11+ hides them otherwise). -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Install apps from a web address, straight from Aurora. -->
@@ -64,13 +66,6 @@
         </activity>
 
         <activity
-            android:name=".SearchActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
-            android:windowSoftInputMode="stateAlwaysVisible|adjustPan"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" />
-
-        <activity
             android:name=".SiteActivity"
             android:exported="false"
             android:process=":site"
@@ -87,6 +82,9 @@
             android:screenOrientation="landscape"
             android:hardwareAccelerated="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" />
+
+        <!-- Phone remote: where the website screen, in its own process, meets the rest of the app. -->
+        <service android:name=".PhoneLink" android:exported="false" />
 
         <service
             android:name=".HomeWatcher"

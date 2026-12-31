@@ -271,6 +271,7 @@ async function nasaPics(){
     .filter(p => /^https:\/\/www\.nasa\.gov\//.test(p.u) && yes.test(p.t) && !no.test(p.t) && !/illus|label|annot/i.test(p.u));
 }
 async function loadBack(){
+  tellAlbum(); if (P.back === 'mine') return albumBack();      // your own photos (album.js)
   if (P.back !== 'nasa' && P.back !== 'art') return;
   const key = backKey(); if (back && back.key === key) return;
   try { const c = JSON.parse(localStorage.getItem('greener.back')); if (c && c.key === key) { back = c; paintPhoto(); return; } if (c && !back) { back = c; paintPhoto(); } } catch (e) {}      // yesterday's until today's is here
@@ -705,7 +706,7 @@ function endScene(){ if (!amOn) return; amOn = false; const st = $('amStill'); s
 /* ---------- Genie's own key ----------
    Optional: anyone can add a free Gemini key of their own on their TV. It's tried first and only kept if it works, so an
    empty or mistyped one never replaces a key that's already there. */
-function askGenieKey(){ if (NATIVE && NATIVE.askGenieKey) NATIVE.askGenieKey(); else openKeyboard('Your Gemini key', '', window.auroraKey, true); }
+function askGenieKey(){ openKeyboard('Your Gemini key', '', window.auroraKey, false, true); }
 window.auroraKey = async v => {
   v = (v || '').replace(/\s/g, ''); if (!v) return;
   toast('Checking the key');
@@ -786,7 +787,7 @@ const lookName = () => { const l = LOOKS.find(x => Object.keys(x[1]).every(k => 
 function customRows(){
   const w = P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather'], n = SLOTS[P.layout], names = n === 3 ? ['Left widget', 'Middle widget', 'Right widget'] : n === 2 ? ['Top widget', 'Bottom widget'] : ['Widget'];
   return [{ l:'Layout', o:LAYOUTS, g:() => P.layout, s:v => { P.layout = v; } },
-    { l:'Background', o:BACKS, g:() => P.back, s:v => { P.back = v; loadBack(); } }]
+    { l:'Background', o:backs(), g:() => P.back, s:v => { P.back = v; loadBack(); } }]
     .concat(P.back === 'art' ? [{ l:'Art style', o:Object.keys(ART_STYLES).map(k => [k, ART_STYLES[k]]), g:() => P.artStyle, s:v => { P.artStyle = v; artNext = null; artRecent = []; loadBack(); prepareArt(); } }] : [])
     .concat(names.slice(0, n).map((l, i) => ({ l, o:WIDGETS, g:() => w[i], s:v => setWidget(i, v) })), [
       { l:'Football team', o:teamList(), g:() => team().id, s:setTeam },

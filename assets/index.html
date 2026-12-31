@@ -368,7 +368,9 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.fo
   <div class="s-right"><div class="s-crumb" id="sCrumb"></div><div class="s-view" id="sView"><div id="sList"></div></div></div>
 </div>
 
-<div id="kbd" class="layer hidden"><div class="kpanel" id="kpanel"></div></div>
+<div id="album" class="layer hidden"><div></div><div></div></div>
+<div id="phone" class="layer hidden"><img id="phTop" src="logo-greener.svg" alt="Greener"><div id="phIn"><div id="phQr"></div><h1 id="phT"></h1><p id="phP"></p></div></div>
+<div id="kbd" class="layer hidden"><div class="kpanel" id="kpanel"></div><div id="kPh" class="hidden"><div><b>Use your phone</b><span>Scan this to type on it</span></div><i></i></div></div>
 
 <div id="gallery" class="layer hidden">
   <img class="art" id="artA" alt=""><img class="art" id="artB" alt="">
@@ -1243,7 +1245,7 @@ async function loadRecs(force){
    Say or type what you fancy. Gemini (Google's AI, free tier) suggests titles with a reason each; TMDB then
    checks which of them are streaming in the UK on services you have, and only those are shown. Without a
    Gemini key, Genie still matches simple requests ("horror film", "funny series") against your services. */
-let voiceFor = null, gnRowI = 0, gnIdx = [0, 0], gnResults = [], gnBusy = 0;
+let gnRowI = 0, gnIdx = [0, 0], gnResults = [], gnBusy = 0;
 const geminiKey = () => P.geminiKey || (window.AURORA_KEYS && AURORA_KEYS.gemini) || (window.SHARED_KEYS && SHARED_KEYS.gemini) || '';
 const GENIE_CHIPS = ['Something scary tonight', 'A feel-good film', 'A funny series to binge', 'Like Stranger Things', 'Gripping British crime drama', 'Music to chill to', 'Surprise me'];
 function openGenie(){
@@ -1251,7 +1253,7 @@ function openGenie(){
   layer = 'genie'; $('genie').classList.remove('hidden');
   if (!gnResults.length && !$('genie').classList.contains('busy')) {
     $('gnSay').textContent = 'Search for anything, or ask what to watch.';
-    $('gnAsked').textContent = 'Press OK, then hold the mic button and say it, or pick an idea below.';
+    $('gnAsked').textContent = 'Press OK to type it, or pick an idea below.';
   }
   if (!$('gnChips').children.length) $('gnChips').innerHTML = '<div class="chip ask">Search or ask</div>' + GENIE_CHIPS.map(c => '<div class="chip">' + esc(c) + '</div>').join('');
   paintGenie();
@@ -1415,10 +1417,8 @@ const MOVIE_GENRES = { Action:28, Adventure:12, Animation:16, Comedy:35, Crime:8
 const TV_GENRES = { Action:10759, Adventure:10759, 'Action & Adventure':10759, Animation:16, Comedy:35, Crime:80, Documentary:99, Drama:18, Family:10751, Kids:10762, Mystery:9648, Horror:9648, Thriller:80, 'Science Fiction':10765, Fantasy:10765, 'Sci-Fi & Fantasy':10765, War:10768, Western:37, Romance:18, Reality:10764 };
 function genreIds(names, t){ const m = t === 'tv' ? TV_GENRES : MOVIE_GENRES; return Array.from(new Set(names.map(n => m[n]).filter(Boolean))); }
 
-/* ---------- search (voice or typed) ----------
-   The Search tile opens Fire TV's search box, where holding the remote's mic button dictates
-   (Fire OS gives other apps no speech recognition of their own). The words come back here and
-   become a row of tiles: search in each app that accepts a search link, open the others, and
+/* ---------- search ----------
+   What's typed on Greener TV's keyboard, or on a connected phone, becomes a row of tiles: search in each app that accepts a search link, open the others, and
    run the search on your websites. */
 const SEARCH_LINKS = {
   netflix:  q => 'nflx://www.netflix.com/search?q=' + encodeURIComponent(q),
@@ -1429,14 +1429,11 @@ const SEARCH_LINKS = {
 let srItems = [], srIdx = 0, srQuery = '';
 function startSearch(){ openGenie(); }
 function askBox(){
-  // On the Fire TV, go straight to the box the remote's mic types into: hold the mic and speak (or type there).
-  if (NATIVE && NATIVE.voiceSearch) { voiceFor = 'genie'; NATIVE.voiceSearch(); return; }
-  openKeyboard('Search or ask Genie', '', q => { if (q) auroraSearch(q); }, false, !!(NATIVE && NATIVE.voiceSearch));
-  if (kb) kb.forGenie = true;
+  openKeyboard('Search or ask Genie', '', q => { if (q) auroraSearch(q); });
 }
 window.auroraSearch = q => {
   q = String(q || '').trim(); if (!q) return;
-  voiceFor = null; hideOpening(); if (gOn) stopGallery(true);
+  hideOpening(); if (gOn) stopGallery(true);
   $('settings').classList.add('hidden'); closeAll();
   const home = homeItems().filter(i => !i.special);
   // "Open Netflix" / "Netflix": just open it.
@@ -1564,6 +1561,8 @@ function rootPage(){ return { title:'Settings', icon:'settings', desc:'Arrows to
   { kind:'toggle', icon:'info', label:'24-Hour Clock', get:() => P.h24, set:v => { P.h24 = v; save(); tick(); loadWeather(); paintInfoWidgets(); } },
   { kind:'nav', icon:'apps', label:'Apps', value:(hItems.length - 3) + ' on Home', open:appsPage },
   { kind:'nav', icon:'web', label:'Your Websites', value:mySites().length ? mySites().length + ' in Greener TV' : 'Add one', open:sitesPage },
+  { kind:'nav', icon:'firetv', label:'Add Your Phone', value:NATIVE && NATIVE.phoneAddress && NATIVE.phoneAddress() !== 'off' ? 'On' : 'Off', open:phonePage },
+  { kind:'nav', icon:'firetv', label:'AirPlay', value:airApp() ? 'Ready' : 'Needs an app', open:airPage },
   { kind:'nav', icon:'download', label:'Install an App', value:'From a web address', open:installPage },
   { kind:'nav', icon:'home', label:'Home Screen', value:takeoverLabel(), open:homeScreenPage },
   { kind:'nav', icon:'gallery', label:'Gallery Screensaver', value:P.idle ? 'After ' + P.idle + ' min' : 'Off', open:galleryPage },
@@ -1573,6 +1572,7 @@ function rootPage(){ return { title:'Settings', icon:'settings', desc:'Arrows to
   { kind:'nav', icon:'moon', label:'Sleep Timer', value:sleepLeft() ? 'Off in ' + minsText(sleepLeft()) : 'Off', open:sleepPage },
   { kind:'nav', icon:'download', label:'Greener TV Updates', value:updAvail ? 'Version ' + updAvail.name + ' ready' : 'Version ' + myVer().name, open:updatePage },
   { kind:'nav', icon:'firetv', label:'Fire TV Settings', value:'Display, sound, network', open:firePage },
+  { kind:'nav', icon:'firetv', label:'How It\u2019s Running', value:'Memory, processor, heat', open:healthPage },
   { kind:'nav', icon:'info', label:'About Greener TV', open:aboutPage }
 ] }; }
 function appsPage(){ return { title:'Apps', icon:'apps', desc:'Choose which apps sit on your Home screen, and in what order. Amazon\u2019s suggestions and ads never appear here.', items:() => {
@@ -1735,6 +1735,30 @@ function firePage(){ return { title:'Fire TV Settings', icon:'firetv', desc:'Ope
   { kind:'action', label:'Manage Installed Apps', run:() => NATIVE ? NATIVE.openSystemSettings('apps') : toast('Opens Fire TV app settings') },
   { kind:'action', label:'All Fire TV Settings', run:() => NATIVE ? NATIVE.openSystemSettings('all') : toast('Opens Fire TV settings') }
 ] }; }
+/* How the Fire TV is doing right now. The numbers change by themselves, only while this page is open. */
+let hlT = 0, hlCpu = null;
+function healthRows(){
+  let h = {}; try { h = JSON.parse(NATIVE ? NATIVE.health() : JSON.stringify(window.PREVIEW_HEALTH || {})); } catch (e) {}
+  if (h.cpu != null) hlCpu = h.cpu;
+  const gb = b => (b / 1e9).toFixed(1), used = (all, free) => gb(all - free) + ' of ' + gb(all) + ' GB used', rows = [];
+  if (h.ram) rows.push({ kind:'info', label:'Memory (RAM)', value:used(h.ram, h.ramFree) });
+  rows.push({ kind:'info', label:'Processor (CPU)', value:hlCpu == null ? '\u2026' : hlCpu + '% busy' });
+  if (h.disk) rows.push({ kind:'info', label:'Storage', value:used(h.disk, h.diskFree) });
+  if (h.heat != null) rows.push({ kind:'info', label:'Heat', value:h.heat > 2 ? 'Hot' : h.heat > 0 ? 'Warm' : 'Normal' });
+  return rows;
+}
+function healthPage(){
+  hlCpu = null; clearInterval(hlT);
+  const pg = { title:'How It\u2019s Running', icon:'firetv', desc:'Your Fire TV right now.', items:healthRows };
+  hlT = setInterval(() => {
+    if (layer !== 'settings' || curPage() !== pg) return clearInterval(hlT);
+    if (document.hidden) return;
+    const v = healthRows(), row = $('sList').querySelectorAll('.row .val');
+    if (row.length !== v.length) return renderSettings();
+    v.forEach((r, i) => { if (row[i].textContent !== r.value) row[i].textContent = r.value; });
+  }, 2000);
+  return pg;
+}
 function aboutPage(){ return { title:'About Greener TV', icon:'info', desc:'Your home screen, by Greener.', items:() => [
   { kind:'info', label:'Version', value:myVer().name },
   { kind:'info', label:'Device', value:NATIVE ? NATIVE.platform() : 'Browser preview' },
@@ -1795,11 +1819,44 @@ function closeSettings(){ $('settings').classList.add('hidden'); layer = !$('gen
 /* ---------- keyboard ---------- */
 const GRID = 'abcdefghijklmnopqrstuvwxyz1234567890'.split('');
 const SYMS = ['.','-','_','@','/',':','&',"'",'!','?',',','+','#','(',')','=','%','*','~','$','"',';','<','>'];
-const KBL = { DEL:'\u232b Delete', SPACE:'Space', CLEAR:'Clear', DONE:'Done', SYM:'#+=', ABC:'abc', MIC:'Speak' };
+const KBL = { DEL:'\u232b Delete', SPACE:'Space', CLEAR:'Clear', DONE:'Done', SYM:'#+=', ABC:'abc', CAPS:'Capitals' };
 let kb = null, kIdx = 0, kPrev = 'home';
 const URL_CHIPS = ['https://','www.','.com','.co.uk','.to','.apk','/'];
-function openKeyboard(label, value, done, url, mic){ kb = { label, value:value || '', layout:'abc', done, url:!!url, mic:!!mic }; kPrev = layer; layer = 'kbd'; $('kbd').classList.remove('hidden'); renderKb(); kIdx = kRowStart(kb.url ? 2 : 1); focusKey(kIdx); pushNav(); }
-function closeKb(viaHist){ $('kbd').classList.add('hidden'); layer = kPrev; kb = null; if (!viaHist) popNavSilently(); }
+/* exact: for keys and codes, so capitals only when asked for. */
+function openKeyboard(label, value, done, url, exact){ kb = { label, value:value || '', layout:'abc', done, url:!!url, exact:!!exact, up:false }; kPrev = layer; layer = 'kbd'; $('kbd').classList.remove('hidden'); renderKb(); kIdx = kRowStart(kb.url ? 2 : 1); focusKey(kIdx); pushNav(); tellPhoneKb(); }
+function closeKb(viaHist){ $('kbd').classList.add('hidden'); layer = kPrev; kb = null; if (!viaHist) popNavSilently(); tellPhoneKb(); }
+/* ---------- the phone remote (PhoneLink.java) ---------- */
+function tellPhoneKb(){ if (NATIVE && NATIVE.phoneKeyboard) NATIVE.phoneKeyboard(kb ? JSON.stringify({ label:kb.label, value:kb.value }) : ''); kbPhone(); }
+window.auroraPhone = (t, v) => {       // typing on the phone
+  lastInput = Date.now();
+  if (t === 'kb') {                    // search, with the keyboard already up
+    if (kb) return;
+    if (layer !== 'genie') { auroraHome(); openGenie(); }
+    openKeyboard('Search or ask Genie', '', q => { if (q) auroraSearch(q); });
+  }
+  else if (kb && t === 'text') { kb.value = String(v).slice(0, 300); drawField(); }
+  else if (kb && t === 'enter') press('DONE');
+};
+let phT = 0, phWas = 0;
+function openPhone(){
+  if (P.phoneOff) { P.phoneOff = false; save(); }
+  if (NATIVE && NATIVE.phoneTurn && NATIVE.phoneAddress() === 'off') NATIVE.phoneTurn(true);
+  layer = 'phone'; $('phone').classList.remove('hidden'); pushNav(); phWas = NATIVE && NATIVE.phoneCount ? NATIVE.phoneCount() : 0; paintPhone(); clearInterval(phT); phT = setInterval(paintPhone, 1000);
+}
+function closePhone(viaHist){ clearInterval(phT); if ($('phone').classList.contains('hidden')) return; $('phone').classList.add('hidden'); if (layer === 'phone') { layer = 'settings'; renderSettings(); } }
+function paintPhone(){
+  let url = ''; try { url = NATIVE ? NATIVE.phoneAddress() : window.PREVIEW_PHONE || ''; } catch (e) {}
+  const n = NATIVE && NATIVE.phoneCount ? NATIVE.phoneCount() : window.PREVIEW_PHONES || 0, now = n > phWas; if (n < phWas) phWas = n;
+  if ($('phQr').dataset.url !== url) { $('phQr').dataset.url = url; $('phQr').innerHTML = url ? '<svg viewBox="-3 -3 35 35"><path d="' + qrPath(url) + '"/></svg>' : ''; }
+  $('phone').classList.toggle('got', now); $('phT').textContent = now ? 'Your phone is connected' : url ? 'Connect your phone' : 'No Wi\u2011Fi';
+  $('phP').textContent = now ? 'To keep the remote, add it to your phone\u2019s Home Screen. Press Back when you\u2019re done.' : url ? 'Scan the code with your phone\u2019s camera. Your phone needs to be on the same Wi\u2011Fi.' : 'Connect this Fire TV to your Wi\u2011Fi first.';
+}
+function phonePage(){ return { title:'Add Your Phone', icon:'firetv', desc:'Use your phone as a remote and a keyboard, and send photos to the TV. It works on your own Wi\u2011Fi, with no app to install.', items:() => {
+  const on = NATIVE && NATIVE.phoneAddress ? NATIVE.phoneAddress() !== 'off' : false;
+  return [{ kind:'action', label:'Connect a Phone', value:'Shows a code to scan', run:openPhone }]
+    .concat(on ? [{ kind:'toggle', label:'Phone Remote', get:() => true, set:() => { P.phoneOff = true; save(); NATIVE.phoneTurn(false); toast('Phone remote is off'); } },
+      { kind:'action', label:'Forget All Phones', value:'They\u2019ll need to scan again', run:() => { NATIVE.phoneForget(); toast('Done. Phones need to scan the new code.'); } }] : []).concat(albumRows());
+} }; }
 const keyEls = () => Array.from($('kpanel').querySelectorAll('.key'));
 const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
 function kRows(){
@@ -1807,7 +1864,7 @@ function kRows(){
   if (kb.url) rows.push(URL_CHIPS.map(k => ({ k, cls:'chip' })));
   rows.push([{ k:'SPACE', cls:'act wide' }, { k:'DEL', cls:'act wide' }, { k:'CLEAR', cls:'act' }]);
   chunk(kb.layout === 'abc' ? GRID : SYMS, 6).forEach(r => rows.push(r.map(k => ({ k }))));
-  rows.push([{ k:kb.layout === 'abc' ? 'SYM' : 'ABC', cls:'act' }].concat(kb.mic ? [{ k:'MIC', cls:'act' }] : [], [{ k:'DONE', cls:'go wide' }]));
+  rows.push([{ k:kb.layout === 'abc' ? 'SYM' : 'ABC', cls:'act' }].concat(kb.exact ? [{ k:'CAPS', cls:'act' }] : [], [{ k:'DONE', cls:'go wide' }]));
   return rows;
 }
 function kRowStart(r){ return keyEls().findIndex(el => +el.dataset.r === r); }
@@ -1818,7 +1875,8 @@ function renderKb(){
      + '<div class="khint">Remote shortcuts<br><b>Rewind</b>Delete<br><b>Fast-forward</b>Space<br><b>Play</b>Done</div></div>';
   $('kpanel').innerHTML = h; drawField(); focusKey(kIdx);
 }
-function drawField(){ $('kpanel').classList.toggle('caps', !kb.url && (kb.value === '' || kb.value.slice(-1) === ' ')); $('kfield').innerHTML = '<span>' + (kb.value ? esc(kb.value) + '<span class="caret">|</span>' : '<span class="ph">Start typing</span>') + '</span>'; }
+const capsNow = () => kb.exact ? kb.up : !kb.url && (kb.value === '' || kb.value.slice(-1) === ' ');
+function drawField(){ $('kpanel').classList.toggle('caps', capsNow()); $('kfield').innerHTML = '<span>' + (kb.value ? esc(kb.value) + '<span class="caret">|</span>' : '<span class="ph">Start typing</span>') + '</span>'; }
 function focusKey(i){ const l = keyEls(); kIdx = clamp(i, 0, l.length - 1); l.forEach((el, k) => el.classList.toggle('focus', k === kIdx)); }
 /* Left/right wrap within a row; up/down go to the nearest key in the next row (wrapping top<->bottom). */
 function moveKey(dir){
@@ -1836,9 +1894,9 @@ function press(k){
   else if (k === 'CLEAR') kb.value = '';
   else if (k === 'SYM' || k === 'ABC') { kb.layout = k === 'SYM' ? 'sym' : 'abc'; renderKb(); kIdx = keyEls().findIndex(el => el.dataset.k === (k === 'SYM' ? 'ABC' : 'SYM')); return focusKey(kIdx); }
   else if (k === 'DONE') { const d = kb.done, v = kb.value.trim(); closeKb(); return d(v); }
-  else if (k === 'MIC') { voiceFor = kb && kb.forGenie ? 'genie' : null; closeKb(); if (NATIVE && NATIVE.voiceSearch) NATIVE.voiceSearch(); return; }   // Fire TV's dictation box: the only place the mic can type
+  else if (k === 'CAPS') kb.up = !kb.up;
   else if (URL_CHIPS.indexOf(k) >= 0) kb.value = (k === 'https://' ? k : kb.value + k);
-  else if (kb.value.length < 300) kb.value += (!kb.url && (kb.value === '' || kb.value.slice(-1) === ' ')) ? k.toUpperCase() : k;
+  else if (kb.value.length < 300) kb.value += capsNow() ? k.toUpperCase() : k;
   drawField();
 }
 
@@ -1925,6 +1983,8 @@ function backStep(){
   if (layer === 'all') { closeAll(); return true; }
   if (layer === 'search') { closeSearch(); return true; }
   if (layer === 'amb') { if (amOn) endScene(); else closeAmb(); return true; }
+  if (layer === 'phone') { closePhone(); return true; }
+  if (layer === 'album') { closeAlbum(); return true; }
   if (layer === 'games') { if (gmAdd) closeAdd(); else closeGames(); return true; }
   if (layer === 'gtv') { closeGtv(); return true; }
   if (layer === 'genie') { closeGenie(); return true; }
@@ -1942,7 +2002,7 @@ window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') sto
 window.auroraHome = () => {                       // the Home button: close everything, back to the top
   menuPage = ''; hideOpening(); if (gOn) stopGallery(true);
   ['kbd', 'settings', 'tvg', 'info', 'menu', 'sport', 'custom'].forEach(x => $(x).classList.add('hidden'));
-  closeAll(); closeSearch(); endScene(); closeAmb(); closeGames(); closeRadio(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
+  closeAll(); closeSearch(); endScene(); closeAmb(); closePhone(); closeAlbum(); closeGames(); closeRadio(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
 };
 window.auroraBackHome = window.auroraHome;
 window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); setTimeout(endScene, 60); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
@@ -2013,6 +2073,8 @@ document.addEventListener('keydown', e => {
   if (layer === 'sport') { if (dir || ok) { sportKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'custom') { if (dir || ok) { customKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'amb') { if (dir || ok) { ambKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'phone') { if (dir || ok) e.preventDefault(); return; }
+  if (layer === 'album') { if (dir || ok) { albumKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'games') { if (dir || ok) { gamesKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'gtv') { if (dir || ok) { gtvKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'all') {
@@ -2029,6 +2091,7 @@ document.addEventListener('keydown', e => {
 <script src="sites.js"></script>
 <script src="scenes.js"></script><script src="qr.js"></script><script src="games.js"></script>
 <script src="home.js"></script>
+<script src="album.js"></script>
 <script>
 'use strict';
 /* ---------- start ---------- */

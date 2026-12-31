@@ -66,6 +66,7 @@ public class HomeWatcher extends AccessibilityService {
         alive = true;
         self = this;
         resetOnce(this);
+        PhoneLink.start(this);
         android.util.Log.i("AuroraHome", "watcher connected");
         if (!enabled(this)) return;
         lastLaunch = SystemClock.uptimeMillis();
