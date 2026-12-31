@@ -258,7 +258,11 @@ const dockItems = () => hItems;
 const dockFace = it => it.site && SITE_LOGOS[it.site.logo] ? '<img class="raw" src="' + SITE_LOGOS[it.site.logo].src + '" alt="' + esc(it.site.name) + '">' : it.site && favOf(it.site) ? '<img class="favi" src="' + esc(favOf(it.site)) + '" alt=""><b>' + esc(it.site.name) + '</b>' : it.special ? '<b>' + it.name + '</b>' : it.core && it.core.id === 'twitch' ? '<b>Twitch</b>' : it.core && it.core.id === 'youtube' ? '<b>' + YT_MONO + 'YouTube</b>' : it.core && it.core.logo ? '<img src="' + it.core.logo + '" alt="' + esc(it.core.name) + '">' : '<b>' + esc(itemName(it)) + '</b>';
 /* Home's background, chosen in Customise: Wikipedia's photo of the day, a NASA picture, a painting (from the idle screen's
    list, in its chosen style) or a gradient in your colours. NASA and paintings change once a day. */
-let back = null, backBusy = false, backTry = 0, backTried = '';
+let back = null, backBusy = false, backTry = 0, backTried = '', backFails = 0, backT = 0;
+let backKept = {}; try { const o = JSON.parse(localStorage.getItem('greener.back')) || {}; backKept = o.key ? { [o.kind]:o } : o; } catch (e) {}      // the last good NASA picture and the last painting, each kept
+const backWait = () => Math.min(5 * 60e3, 2000 * Math.pow(2, backFails));      // no luck (just woken, no Wi-Fi yet): again in seconds, then less often
+function backAgain(){ backFails = 0; backTry = 0; loadBack(); }
+window.addEventListener('online', backAgain);
 const backKey = () => new Date().toDateString() + '|' + P.back + (P.back === 'art' ? '|' + P.artStyle : '');
 const loadPic = u => new Promise(res => { const i = new Image(), t = setTimeout(() => res(null), 20000); i.onload = () => { clearTimeout(t); res(i); }; i.onerror = () => { clearTimeout(t); res(null); }; i.src = u; });
 async function nasaPics(){
@@ -274,9 +278,10 @@ async function loadBack(){
   tellAlbum(); if (P.back === 'mine') return albumBack();      // your own photos (album.js)
   if (P.back !== 'nasa' && P.back !== 'art') return;
   const key = backKey(); if (back && back.key === key) return;
-  try { const c = JSON.parse(localStorage.getItem('greener.back')); if (c && c.key === key) { back = c; paintPhoto(); return; } if (c && !back) { back = c; paintPhoto(); } } catch (e) {}      // yesterday's until today's is here
-  if (backBusy || (backTried === key && Date.now() - backTry < 5 * 60e3)) return;
-  backBusy = true; backTried = key; backTry = Date.now();
+  const c = backKept[P.back]; if (c && c.src) { back = c; paintPhoto(); if (c.key === key) return; }      // the last one until today's is here
+  if (backBusy) return;
+  if (backTried !== key) backFails = 0; else if (Date.now() - backTry < backWait()) return;
+  backBusy = true; backTried = key; let got = false;
   try {
     const kind = P.back, now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5); let list = [];
     if (kind === 'nasa') {
@@ -290,9 +295,10 @@ async function loadBack(){
     for (const u of list.slice(0, 8)) {
       if (backKey() !== key) break;
       const i = await loadPic(u);
-      if (i && i.naturalWidth >= 1000 && i.naturalWidth >= i.naturalHeight * 1.15) { if (backKey() === key) { back = { key, kind, src:u }; try { localStorage.setItem('greener.back', JSON.stringify(back)); } catch (e) {} paintPhoto(); } break; }      // wide enough to fill a TV
+      if (i && i.naturalWidth >= 1000 && i.naturalWidth >= i.naturalHeight * 1.15) { if (backKey() === key) { got = true; back = backKept[kind] = { key, kind, src:u }; try { localStorage.setItem('greener.back', JSON.stringify(backKept)); } catch (e) {} paintPhoto(); } break; }      // wide enough to fill a TV
     }
   } catch (e) {} finally { backBusy = false; }
+  backTry = Date.now(); if (got) backFails = 0; else if (backKey() === key) { backFails++; clearTimeout(backT); backT = setTimeout(loadBack, backWait() + 50); }
   if (backKey() !== key) loadBack();                 // changed while this one was loading
 }
 /* Without today's picture (first start, no internet) the photo of the day stands in, then a film's picture. */
@@ -343,7 +349,7 @@ function paintPhoto(){
   photoSrc = src; measureBack(src);
   const img = new Image(), big = p ? src.replace(/\/\d+px-/, '/1920px-') : src;
   img.onload = () => { if (photoSrc === src) showBack("url('" + img.src.replace(/'/g, '%27') + "')"); };
-  img.onerror = () => { if (photoSrc !== src) return; if (img.src !== src && big !== src && !img._small) { img._small = true; img.src = src; } else photoSrc = ''; };      // a small original has no 1920 version
+  img.onerror = () => { if (photoSrc !== src) return; if (img.src !== src && big !== src && !img._small) { img._small = true; img.src = src; } else { photoSrc = ''; setTimeout(paintPhoto, 5000); } };      // a small original has no 1920 version
   img.src = big;
 }
 function renderFront(){

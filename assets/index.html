@@ -1562,12 +1562,12 @@ const appName = key => { const it = hItems.find(x => x.key === key); return it ?
 
 function rootPage(){ return { title:'Settings', icon:'settings', desc:'Arrows to move, OK to choose, Back to return.', items:() => [
   { kind:'action', icon:'look', label:'Customise Home', value:'Layout, widgets, colours', run:() => { closeSettings(); popNavSilently(); NATIVE ? openCustom() : setTimeout(openCustom, 60); } },
+  { kind:'nav', icon:'firetv', label:'Add Your Phone', value:NATIVE && NATIVE.phoneAddress && NATIVE.phoneAddress() !== 'off' ? 'On' : 'Off', open:phonePage },
   { kind:'choice', icon:'home', label:'Football Team', options:teamList(), get:() => team().id, set:setTeam },
   { kind:'toggle', icon:'info', label:'Easy-read Mode', get:() => !!P.easy, set:v => { P.easy = v; save(); applyTheme(); renderHome(); } },
   { kind:'toggle', icon:'info', label:'24-Hour Clock', get:() => P.h24, set:v => { P.h24 = v; save(); tick(); loadWeather(); paintInfoWidgets(); } },
   { kind:'nav', icon:'apps', label:'Apps', value:(hItems.length - 3) + ' on Home', open:appsPage },
   { kind:'nav', icon:'web', label:'Your Websites', value:mySites().length ? mySites().length + ' in Greener TV' : 'Add one', open:sitesPage },
-  { kind:'nav', icon:'firetv', label:'Add Your Phone', value:NATIVE && NATIVE.phoneAddress && NATIVE.phoneAddress() !== 'off' ? 'On' : 'Off', open:phonePage },
   { kind:'nav', icon:'firetv', label:'AirPlay', value:airApp() ? 'Ready' : 'Needs an app', open:airPage },
   { kind:'nav', icon:'download', label:'Install an App', value:'From a web address', open:installPage },
   { kind:'nav', icon:'home', label:'Home Screen', value:takeoverLabel(), open:homeScreenPage },
@@ -2011,7 +2011,7 @@ window.auroraHome = () => {                       // the Home button: close ever
   closeAll(); closeSearch(); endScene(); closeAmb(); closePhone(); closeAlbum(); closeGames(); closeRadio(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
 };
 window.auroraBackHome = window.auroraHome;
-window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); setTimeout(endScene, 60); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
+window.auroraResume = () => { backAgain(); setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); setTimeout(endScene, 60); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
 if (!NATIVE) {
   history.replaceState({ d:0 }, '', '#0'); history.pushState({ d:1 }, '', '#1');
   window.addEventListener('popstate', e => {
