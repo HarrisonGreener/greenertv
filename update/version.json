@@ -1,7 +1,7 @@
 {
-    "versionCode":  100,
-    "versionName":  "7.9.1",
+    "versionCode":  105,
+    "versionName":  "7.9.6",
     "apk":  "aurora.apk",
-    "notes":  "The NASA background stays put and comes back quickly if the internet drops. Add Your Phone is now near the top of Settings. New in 7.9: change how Home looks from your phone, under Customise.",
-    "sha256":  "44cb0be02e055bd93dab47eb096256ced1d9272f5ba6748fb5dfb0702fe15c84"
+    "notes":  "The app icon now says Greener TV, and so does the phone remote. To see it on your phone, delete the old remote from your home screen and add it again.",
+    "sha256":  "4a10313a56daece20ae67e9c14d72806154265c5004d41573f803a101c830781"
 }

@@ -455,9 +455,10 @@ const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function showOpening(item, name, sub, done){
   radioOff();
   const o = $('opening'), W = innerWidth, H = innerHeight;
-  o.classList.toggle('site', !!item.site);
-  if (item.site) {                                    // websites get Greener TV's own loading screen, never their address
-    o.innerHTML = '<div class="sload"><img class="slogo" src="logo-greener.svg" alt=""><div class="sname">' + esc(name) + '</div><div class="loadbar"></div><div class="ssub">' + SHIELD + esc(sub) + '</div></div>';
+  const own = item.app && item.app.menu;               // a companion app: same loading screen, which it then carries on
+  o.classList.toggle('site', !!(item.site || own));
+  if (item.site || own) {                                    // websites get Greener TV's own loading screen, never their address
+    o.innerHTML = '<div class="sload">' + (own && item.app.logo ? '<img class="ologo" src="' + esc(item.app.logo) + '" alt="">' : '<img class="slogo" src="logo-greener.svg" alt=""><div class="sname">' + esc(own || name) + '</div>') + '<div class="loadbar"></div><div class="ssub">' + (own ? '' : SHIELD + esc(sub)) + '</div></div>';
     o.classList.remove('gone', 'grown'); o.style.transition = 'none'; o.style.opacity = 1; void o.offsetWidth; o.style.transition = '';
     clearTimeout(openT); if (done) setTimeout(done, GROW_MS + 60);
     openT = setTimeout(hideOpening, NATIVE ? 15000 : 2200); return;
@@ -492,7 +493,7 @@ function launch(app){
   if (!app) return;
   const item = (typeof hItems !== 'undefined' && hItems.find(x => x.app && x.app.pkg === app.pkg)) || { app };
   showOpening(item, item.core ? item.core.name : app.label, '', () => {
-    if (NATIVE && !NATIVE.launch(app.pkg)) { hideOpening(); toast(app.label + " couldn't be opened"); }
+    if (NATIVE && !(app.menu && NATIVE.launchCompanion ? NATIVE.launchCompanion(app.pkg, P.bg || '', P.accent || '') : NATIVE.launch(app.pkg))) { hideOpening(); toast(app.label + " couldn't be opened"); }
   });
 }
 

@@ -487,12 +487,37 @@ public class MainActivity extends Activity {
                         o.put("pkg", a.packageName);
                         o.put("label", String.valueOf(r.loadLabel(pm)));
                         o.put("tv", cat.equals(Intent.CATEGORY_LEANBACK_LAUNCHER));
+                        String menu = menuName(pm, a.packageName);
+                        if (menu != null) o.put("menu", menu).put("logo", menuLogo(pm, a.packageName));
                         seen.put(a.packageName, o);
                         out.put(o);
                     } catch (Exception ignored) { }
                 }
             }
             return out.toString();
+        }
+
+        /** A companion app, signed with the same key as this one, can ask for a place in the menu by naming itself. */
+        private String menuName(PackageManager pm, String pkg) {
+            if (pm.checkSignatures(getPackageName(), pkg) != PackageManager.SIGNATURE_MATCH) return null;
+            try {
+                android.os.Bundle m = pm.getApplicationInfo(pkg, PackageManager.GET_META_DATA).metaData;
+                return m == null ? null : m.getString("com.greener.aurora.MENU");
+            } catch (Exception e) { return null; }
+        }
+
+        /** The companion app's own logo for the loading screen, or nothing. */
+        private String menuLogo(PackageManager pm, String pkg) {
+            try {
+                int id = pm.getApplicationInfo(pkg, PackageManager.GET_META_DATA).metaData.getInt("com.greener.aurora.LOGO");
+                if (id == 0) return "";
+                try (java.io.InputStream in = pm.getResourcesForApplication(pkg).openRawResource(id)) {
+                    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                    byte[] part = new byte[8192];
+                    for (int n; (n = in.read(part)) > 0; ) b.write(part, 0, n);
+                    return "data:image/png;base64," + Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP);
+                }
+            } catch (Exception e) { return ""; }
         }
 
         /** The app's TV banner (or its icon if it has none), as a data: URI. */
@@ -524,6 +549,16 @@ public class MainActivity extends Activity {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             closeOthers(pkg);
             // Cross-fade into the app from Aurora's full-screen tile, instead of Fire TV's slide.
+            try { startActivity(i, fade()); return true; } catch (ActivityNotFoundException e) { return false; }
+        }
+
+        /** A companion app carries on from the loading screen already showing, in the same colours. */
+        @JavascriptInterface
+        public boolean launchCompanion(String pkg, String bg, String accent) {
+            Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+            if (i == null) return false;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("bg", bg).putExtra("accent", accent);
+            closeOthers(pkg);
             try { startActivity(i, fade()); return true; } catch (ActivityNotFoundException e) { return false; }
         }
 

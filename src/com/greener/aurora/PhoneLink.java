@@ -52,7 +52,7 @@ public final class PhoneLink extends android.app.Service {
                 @Override public byte[] shot() { return PhoneLink.shot(); }
                 @Override public byte[] file(String n) throws IOException {
                     try (InputStream in = n.equals("icon") ? app.getResources().openRawResource(R.drawable.icon)
-                            : app.getAssets().open(n.equals("page") ? "phone.html" : n.equals("font") ? "fonts/Archivo.ttf" : "logo-greener.svg")) {
+                            : app.getAssets().open(n.equals("page") ? "phone.html" : n.equals("font") ? "fonts/Archivo.ttf" : "logo-greenertv.svg")) {
                         ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384];
                         for (int k; (k = in.read(b)) > 0; ) o.write(b, 0, k);
                         return o.toByteArray();

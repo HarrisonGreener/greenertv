@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Greener TV</title>
 <!-- The phone remote. PhoneServer.java serves it from the Fire TV and fills in BASE (its address) and NAME (the TV's name on the Wi-Fi). -->
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Greener TV"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0d100f"><meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" href="BASE/icon.png"><link rel="icon" href="BASE/icon.png"><style>
+<link rel="apple-touch-icon" href="BASE/icon.png?v=2"><link rel="icon" href="BASE/icon.png?v=2"><style>
 @font-face{font-family:Archivo;src:url(BASE/font.ttf);font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html{height:100%;color-scheme:dark;background:#0d100f;overscroll-behavior:none}
 body{height:100dvh;overflow:hidden;background:#0d100f;color:#f4f6f5;font:400 16px/1.4 Archivo,system-ui,sans-serif;touch-action:manipulation}
@@ -34,7 +34,7 @@ main.cu>:not(.logo):not(#yours):not(#tabs):not(#sheet):not(#lost):not(#pick){dis
 #pick{position:fixed;inset:0;z-index:2;background:#0d100f;padding:max(26px,env(safe-area-inset-top)) 22px 22px;display:flex;flex-direction:column;gap:14px}#pick div{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y}#pick div button{display:block;width:100%;height:54px;text-align:left;font-weight:600;font-size:17px}#pick .on{color:#8fe3a0}#yOut{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;color:#b4bab7}#yOut .go{padding:0 34px}
 [hidden]{display:none!important}@media(max-height:700px){#shot{width:62%;align-self:center}}@media(max-height:700px){#tabs button{height:38px}#tabs svg{display:none}.logo{display:none}.row button{height:46px}main{gap:9px}}
 </style></head><body><main id="phone">
-<img class="logo" src="BASE/logo.svg" alt="Greener">
+<img class="logo" src="BASE/logo.svg?v=2" alt="Greener TV">
 <div class="seg"><button id="mPad">Trackpad</button><button id="mBtn">Buttons</button></div>
 <button id="addr" aria-label="Go to a website"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span></span></button>
 <div id="track"><div id="pad"><span id="tip">Slide to move the pointer<br>Tap to click</span></div><div id="strip" aria-label="Scroll"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div></div>

@@ -586,8 +586,11 @@ let MENU = MENU_ALL, MENU_BIG = 8, mIdx = 0, menuPage = '';       // menuPage: t
 let menuFrom = null;       // the page the menu was opened over
 function openMenu(){
   menuFrom = layer === 'home' ? null : { layer, page:menuPage }; menuPage = '';
-  MENU = loadGames().ready ? MENU_ALL : MENU_ALL.filter(m => m[0] !== 'games'); MENU_BIG = MENU.length - 3;      // Games only with RetroArch on this TV
-  $('mBig').classList.toggle('eight', MENU_BIG > 7);
+  MENU = loadGames().ready ? MENU_ALL : MENU_ALL.filter(m => m[0] !== 'games');
+  const extra = installed.filter(a => a.menu).map(a => ['app:' + a.pkg, a.menu]);      // companion apps on this TV, after Ambiance
+  if (extra.length) MENU = MENU.slice(0, -3).concat(extra, MENU.slice(-3));
+  MENU_BIG = MENU.length - 3;      // Games only with RetroArch on this TV
+  $('mBig').classList.toggle('eight', MENU_BIG === 8); $('mBig').classList.toggle('nine', MENU_BIG > 8);
   const on = { sport:'football', amb:'amb', games:'games', tvg:'live', radio:'radio' }[layer] || { cont:'films', posters:'films', fapps:'films', live:'live', radio:'radio', foot:'football' }[hZone];
   mIdx = Math.max(0, MENU.findIndex(m => m[0] === on));
   if (layer !== 'home') $(layer).classList.add('hidden'); else pushNav();
@@ -613,6 +616,7 @@ function menuKey(dir, ok){
 }
 function menuGo(k){
   closeMenu(false);
+  if (k.startsWith('app:')) { const a = installed.find(x => 'app:' + x.pkg === k); return a && launch(a); }
   const page = { live:openTvg, radio:openRadio, football:openSport, amb:openAmb, games:openGames, apps:openAll, search:startSearch, custom:openCustom, settings:openSettings }[k];
   if (['live', 'radio', 'football', 'amb', 'games', 'apps'].includes(k)) menuPage = k;
   if (page) return NATIVE ? page() : setTimeout(page, 60);     // in a browser, let the history step back first

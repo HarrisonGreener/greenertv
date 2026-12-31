@@ -219,6 +219,7 @@ body[data-focus="lift"] .wg.focus,body[data-focus="lift"] .cw.focus{transform:tr
 @keyframes sin{from{opacity:0;transform:translateY(1.6vw)}}
 .sload .slogo{height:1.7vw;opacity:.9;margin-bottom:3vw}
 .sload .sname{font-size:calc(6vw*var(--tb));font-weight:800;font-stretch:112%;letter-spacing:-.04em;line-height:1.05;text-align:center;max-width:80vw}
+.sload .ologo{width:20vw;height:10vw;object-fit:contain}
 #opening .sload .loadbar{width:20vw;margin:2.8vw 0 1.6vw}
 #opening .sload .loadbar::after{background:var(--accent)}
 .sload .ssub{display:flex;align-items:center;gap:.6vw;font-size:calc(1.5vw*var(--ts));font-weight:500;color:#cfd6d1}
@@ -323,6 +324,7 @@ body.easy{--muted:#d3d8d5;--soft:#d3d8d5}
 #amStill img,#amStill iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 
 /* ---------- Greener Games ---------- */
+#mBig.nine .mw b{font-size:calc(3.95vw*min(1,var(--tb)));line-height:1.14}
 #mBig.eight .mw b{font-size:calc(4.45vw*min(1,var(--tb)));line-height:1.14}
 #games{z-index:6;background:var(--bg);overflow:hidden}#gmLogo{position:absolute;left:50%;top:2.8vw;height:6.4vw;transform:translateX(-50%)}
 /* The cover, blurred, as the backdrop: drawn small and scaled up, so the stick only blurs a little picture */
