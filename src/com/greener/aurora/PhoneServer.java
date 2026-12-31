@@ -24,6 +24,8 @@ final class PhoneServer implements Closeable {
         Photos photos();
         boolean photosOnHome();
         void photosChanged();
+        /** A small picture of Home as it looks now, or null when something else is showing. */
+        byte[] shot();
     }
     private static final int MOST = 24, LONGEST = 16384;
 
@@ -112,6 +114,7 @@ final class PhoneServer implements Closeable {
             case "/logo.svg": send(out, "200 OK", "image/svg+xml", tv.file("logo")); return;
             case "/icon.png": send(out, "200 OK", "image/png", tv.file("icon")); return;
             case "/here": send(out, "200 OK", "text/plain; from=any", "yes".getBytes("UTF-8")); return;
+            case "/shot": { byte[] b = tv.shot(); send(out, b == null ? "404 Not Found" : "200 OK", "image/jpeg; now", b == null ? new byte[0] : b); return; }
             case "/live": live(s, in, out, head); return;
             default: send(out, "404 Not Found", "text/plain", new byte[0]);
         }
@@ -141,7 +144,7 @@ final class PhoneServer implements Closeable {
 
     private static void send(OutputStream out, String status, String type, byte[] body) throws IOException {
         boolean keep = type.startsWith("font") || type.startsWith("image");
-        out.write(("HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length + "\r\nCache-Control: " + (type.equals("image/jpeg") ? "private, max-age=86400" : keep ? "max-age=86400" : "no-store")
+        out.write(("HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length + "\r\nCache-Control: " + (type.endsWith("; now") ? "no-store" : type.equals("image/jpeg") ? "private, max-age=86400" : keep ? "max-age=86400" : "no-store")
                 + "\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY" + (type.endsWith("from=any") ? "\r\nAccess-Control-Allow-Origin: *" : "") + "\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
         out.write(body); out.flush();
     }

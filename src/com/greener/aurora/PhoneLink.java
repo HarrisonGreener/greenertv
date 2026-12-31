@@ -49,6 +49,7 @@ public final class PhoneLink extends android.app.Service {
                 @Override public Photos photos() { return album(app); }
                 @Override public boolean photosOnHome() { return app.getSharedPreferences(PREFS, 0).getBoolean("onHome", false); }
                 @Override public void photosChanged() { ui.post(new Runnable() { @Override public void run() { photosNews(); } }); }
+                @Override public byte[] shot() { return PhoneLink.shot(); }
                 @Override public byte[] file(String n) throws IOException {
                     try (InputStream in = n.equals("icon") ? app.getResources().openRawResource(R.drawable.icon)
                             : app.getAssets().open(n.equals("page") ? "phone.html" : n.equals("font") ? "fonts/Archivo.ttf" : "logo-greener.svg")) {
@@ -105,6 +106,35 @@ public final class PhoneLink extends android.app.Service {
     static void front(MainActivity a, boolean in) { if (in) main = a; else if (main == a) main = null; tell(); if (in && !wantShow.isEmpty()) ui.postDelayed(new Runnable() { @Override public void run() { photosNews(); } }, 700); }
     static void keyboard(String kb) { mainKb = kb; ui.post(new Runnable() { @Override public void run() { tell(); } }); }
 
+    /** How Home is set up, to every phone. */
+    static void look(String json) { PhoneServer p = server; if (p != null) p.say(json); }
+
+    private static final Object SHOT = new Object();
+    /** Home as it looks now, small. Only Greener TV's own window, and only while Home is showing: never a page being typed on. */
+    private static byte[] shot() {
+        if (Build.VERSION.SDK_INT < 26) return null;
+        synchronized (SHOT) {
+            final android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(640, 360, android.graphics.Bitmap.Config.ARGB_8888);
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            final boolean[] good = { false };
+            ui.post(new Runnable() { @Override public void run() {
+                final MainActivity a = main;
+                if (a == null) { done.countDown(); return; }
+                a.homeShowing(new android.webkit.ValueCallback<String>() { @Override public void onReceiveValue(String yes) {
+                    if (!"true".equals(yes) || main != a) { done.countDown(); return; }
+                    try {
+                        android.view.PixelCopy.request(a.getWindow(), b, new android.view.PixelCopy.OnPixelCopyFinishedListener() {
+                            @Override public void onPixelCopyFinished(int r) { good[0] = r == android.view.PixelCopy.SUCCESS; done.countDown(); }
+                        }, ui);
+                    } catch (IllegalArgumentException e) { done.countDown(); }
+                } });
+            } });
+            try { if (!done.await(3, java.util.concurrent.TimeUnit.SECONDS) || !good[0]) return null; } catch (InterruptedException e) { return null; }
+            ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, o); b.recycle();
+            return o.toByteArray();
+        }
+    }
+
     private static void tell() {
         String s = main != null ? "{\"at\":\"home\"" + (mainKb.isEmpty() ? "" : ",\"kb\":" + mainKb) + "}" : site != null && !siteState.isEmpty() ? siteState : "{\"at\":\"app\"}";
         if (s.equals(last)) return;
@@ -139,6 +169,7 @@ public final class PhoneLink extends android.app.Service {
                 return;
             }
             if (main != null) { main.phone(m); return; }
+            if (t.equals("yours")) return;      // only while Greener TV is on screen
             if (k.equals("hold")) { k = "ok"; m.put("k", k); }      // websites have nothing to hold for
             if (site != null) {
                 Message x = Message.obtain(null, DO); Bundle b = new Bundle(); b.putString("m", m.toString()); x.setData(b);

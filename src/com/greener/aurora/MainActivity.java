@@ -264,7 +264,14 @@ public class MainActivity extends Activity {
         if (t.equals("open")) startActivity(new Intent(this, SiteActivity.class).putExtra("url", m.optString("v")).putExtra("name", ""));
         else if (t.equals("key") && k.equals("home")) web.evaluateJavascript("window.auroraHome && auroraHome()", null);
         else if (t.equals("key")) PhoneLink.press(this, k);
+        else if (t.equals("yours")) web.evaluateJavascript("window.auroraYours && auroraYours(" + JSONObject.quote(k) + "," + JSONObject.quote(m.optString("v")) + ")", null);
         else if (t.equals("text") || t.equals("enter") || t.equals("kb")) web.evaluateJavascript("window.auroraPhone && auroraPhone(" + JSONObject.quote(t) + "," + JSONObject.quote(m.optString("v")) + ")", null);
+    }
+
+    /** Whether Home itself is showing, with nothing open over it (for the small picture on the phone). */
+    void homeShowing(ValueCallback<String> then) {
+        if (web == null) then.onReceiveValue("false");
+        else web.evaluateJavascript("typeof layer !== 'undefined' && layer === 'home'", then);
     }
 
     @Override
@@ -969,6 +976,9 @@ public class MainActivity extends Activity {
         public void photosHome(boolean on) { PhoneLink.photosHome(MainActivity.this, on); }
         @JavascriptInterface
         public void photosClear() { PhoneLink.album(MainActivity.this).clear(); }
+        /** How Home is set up now, for the phone's Customise tab. */
+        @JavascriptInterface
+        public void phoneLook(String look) { PhoneLink.look(look); }
         /** The on-screen keyboard opened ({ label, value }) or closed (""), so the phone can type into it. */
         @JavascriptInterface
         public void phoneKeyboard(String kb) { PhoneLink.keyboard(kb); }

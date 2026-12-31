@@ -16,7 +16,7 @@ const LOOKS = [
   ['Dusk',     { bg:'#130f18', accent:'#c9a8ff', bgStyle:'glow' }],
   ['Sea',      { bg:'#08141a', accent:'#6fe0d8', bgStyle:'glow' }]
 ];
-const BACKS = [['photo', 'Photo of the day'], ['nasa', 'NASA'], ['art', 'Artwork'], ['plain', 'Gradient']];
+const BACKS = [['photo', 'Photo of the day'], ['nasa', 'NASA'], ['art', 'Artwork'], ['plain', 'Colour']];
 const HIGHLIGHTS = [['greener', 'Moving greens'], ['ring', 'Ring'], ['lift', 'Lift only']];
 const wantWidgets = () => (P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather']).slice(0, SLOTS[P.layout] == null ? 3 : SLOTS[P.layout]);
 /* Moving from an older version: start on the new design once, and turn retired looks into the nearest current one. */
@@ -793,6 +793,7 @@ function customRows(){
       { l:'Football team', o:teamList(), g:() => team().id, s:setTeam },
       { l:'Colours', o:LOOKS.map(x => [x[0], x[0]]), g:lookName, s:v => Object.assign(P, LOOKS.find(x => x[0] === v)[1]) },
       { l:'Highlight', o:HIGHLIGHTS, g:() => P.focus, s:v => { P.focus = v; } },
+      { l:'Text size', o:SIZES.map(s => [s[0], s[1]]), g:() => P.size || 'm', s:v => { P.size = v; } },
       { l:'Easy-read', o:[['0', 'Off'], ['1', 'On']], g:() => P.easy ? '1' : '0', s:v => { P.easy = v === '1'; } }
     ]);
 }
@@ -801,6 +802,7 @@ function closeCustom(){ $('custom').classList.add('hidden'); if (layer === 'cust
 function paintCustom(){
   cRows = customRows(); cIdx = clamp(cIdx, 0, cRows.length - 1);
   $('cRows').innerHTML = cRows.map((r, i) => { const o = r.o.find(x => String(x[0]) === String(r.g())); return '<div class="crow' + (i === cIdx ? ' focus' : '') + '"><span>' + r.l + '</span><b>' + esc(o ? o[1] : r.g()) + '</b></div>'; }).join('');
+  $('cRows').children[cIdx].scrollIntoView({ block:'nearest' });
   const c = $('front').cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); c.querySelectorAll('.focus').forEach(e => e.classList.remove('focus'));
   $('cPrev').innerHTML = ''; $('cPrev').appendChild(c);
 }

@@ -1,7 +1,7 @@
 {
-    "versionCode":  98,
-    "versionName":  "7.8",
+    "versionCode":  99,
+    "versionName":  "7.9",
     "apk":  "aurora.apk",
-    "notes":  "Fixes Fire TV\u0027s own settings closing by themselves. Also new since 7.5: your phone as the remote and keyboard, your photos on Home, and an Xbox controller for PS1 games.",
-    "sha256":  "cac994fb892ba44035497a9df056eea75f1d4f46f4abd5497507fdf0f68e652b"
+    "notes":  "Make it yours: change the colours, background, layout, text size, widgets and app order from your phone. Open the phone remote and tap Customise.",
+    "sha256":  "2c798544e58642b41ce06cf369c778d791eecec43af11937021afc568c896d63"
 }

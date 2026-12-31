@@ -20,6 +20,7 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 - **Your phone as a remote:** scan a code on the TV and your phone becomes a remote, a trackpad for websites and a keyboard, over
   your own Wi-Fi with nothing to install. Off until a code is first shown.
 - **Your photos on Home:** send them from the phone page and they take turns as the background. They stay on the Fire TV.
+- **Make it yours:** change the colours, background, layout, text size, widgets and app order from your phone, and watch the TV change as you go.
 - **How It's Running:** memory, processor and heat, in Settings.
 - **Greener TV page:** your own websites under headings you name, also shown when you land on it in the app row, opened full screen with an ad blocker.
 - **Easy-read mode:** bigger words, stronger contrast.
@@ -43,6 +44,7 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 | `assets/scenes.js`, `assets/ambi.js` | Ambiance's scenes, and the script that shows only the video |
 | `assets/games.js` | The Greener Games page |
 | `assets/phone.html`, `assets/album.js` | The page a phone opens, and the photo album on the TV |
+| `assets/yours.js` | Changes to Home made from the phone |
 | `assets/sites.js` | Websites that arrive on every TV with an update |
 | `assets/sharedkeys.js` | The free TMDB key every TV shares |
 | `service/` | An optional key service (a small Cloudflare Worker), not in use |
