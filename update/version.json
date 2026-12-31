@@ -1,7 +1,7 @@
 {
-    "versionCode":  97,
-    "versionName":  "7.7",
+    "versionCode":  98,
+    "versionName":  "7.8",
     "apk":  "aurora.apk",
-    "notes":  "Use your phone as the remote and keyboard, put your own photos on Home, and play PS1 games with an Xbox controller.",
-    "sha256":  "d519f8c844f581c82ff6679b348301e6b88ea3967550d489bcd8915965588fbc"
+    "notes":  "Fixes Fire TV\u0027s own settings closing by themselves. Also new since 7.5: your phone as the remote and keyboard, your photos on Home, and an Xbox controller for PS1 games.",
+    "sha256":  "cac994fb892ba44035497a9df056eea75f1d4f46f4abd5497507fdf0f68e652b"
 }

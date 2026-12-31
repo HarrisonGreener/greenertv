@@ -17,6 +17,10 @@ public class HomeWatcher extends AccessibilityService {
     static final String PREFS = "aurora", KEY_ON = "takeover";
     private static final String[] AMAZON_HOME = { "com.amazon.tv.launcher", "com.amazon.firehomestarter", "com.amazon.tv.leanbacklauncher" };
     private long lastLaunch = 0;
+    /** Amazon's own Settings page is part of its home app: while it's open, leave it alone. */
+    private boolean inSettings = false;
+    /** Set just before Greener TV opens Fire TV's settings, which pass through Amazon's home on the way. */
+    static volatile long openingSettings = 0;
     /** True while Fire OS actually has the watcher running (Watchdog checks this). */
     static volatile boolean alive = false;
     /** The running watcher, for the sleep timer. */
@@ -44,9 +48,15 @@ public class HomeWatcher extends AccessibilityService {
         if (e.getPackageName() == null) return;
         if (type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && type != AccessibilityEvent.TYPE_VIEW_FOCUSED) return;
         String pkg = e.getPackageName().toString();
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            String cls = String.valueOf(e.getClassName());
+            if (cls.endsWith(".MainSettingsActivity")) { inSettings = true; openingSettings = 0; }
+            else if (cls.contains(".HomeActivity") || pkg.equals(getPackageName())) inSettings = false;
+        }
         boolean amazonHome = false;
         for (String h : AMAZON_HOME) if (h.equals(pkg)) amazonHome = true;
         if (!amazonHome || !enabled(this)) return;
+        if (inSettings || SystemClock.uptimeMillis() - openingSettings < 3000) return;
         android.util.Log.i("AuroraHome", "Amazon home seen (event " + type + "), bringing Aurora back");
         long now = SystemClock.uptimeMillis();
         if (now - lastLaunch < 1500) return;          // one jump per visit, never a loop

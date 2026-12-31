@@ -523,6 +523,7 @@ public class MainActivity extends Activity {
         /** Fire TV's own settings (Display & Sounds, Network, Controllers ...). */
         @JavascriptInterface
         public void openSystemSettings(String which) {
+            HomeWatcher.openingSettings = android.os.SystemClock.uptimeMillis();
             String action = Settings.ACTION_SETTINGS;
             if ("display".equals(which)) action = Settings.ACTION_DISPLAY_SETTINGS;
             else if ("sound".equals(which)) action = Settings.ACTION_SOUND_SETTINGS;
