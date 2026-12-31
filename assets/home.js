@@ -16,6 +16,7 @@ const LOOKS = [
   ['Dusk',     { bg:'#130f18', accent:'#c9a8ff', bgStyle:'glow' }],
   ['Sea',      { bg:'#08141a', accent:'#6fe0d8', bgStyle:'glow' }]
 ];
+const BACKS = [['photo', 'Photo of the day'], ['nasa', 'NASA'], ['art', 'Artwork'], ['plain', 'Gradient']];
 const HIGHLIGHTS = [['greener', 'Moving greens'], ['ring', 'Ring'], ['lift', 'Lift only']];
 const wantWidgets = () => (P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather']).slice(0, SLOTS[P.layout] == null ? 3 : SLOTS[P.layout]);
 /* Moving from an older version: start on the new design once, and turn retired looks into the nearest current one. */
@@ -190,7 +191,7 @@ function refreshInfo(force){
 function loadToday(){
   const w = wantWidgets();
   if (w.indexOf('word') >= 0) loadWord();
-  loadDaily();
+  loadDaily(); loadBack();
 }
 setInterval(() => { if (document.hidden) return; if (layer === 'home' || layer === 'sport') refreshInfo(); else loadToday(); }, 60e3);
 setInterval(() => { if (!document.hidden && layer === 'home' && hZone !== 'wid' && !$('home').classList.contains('scrolled')) { newsI++; paintInfoWidgets(); } }, 15e3);
@@ -245,16 +246,64 @@ let wIdx = 0, dIdx = 0, faItems = [];
 const YT_MONO = '<svg class="yt" viewBox="0 0 30 21"><path fill="currentColor" fill-rule="evenodd" d="M5 0h20a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5zm7 6v9l8-4.5z"/></svg>';
 const dockItems = () => hItems;
 const dockFace = it => it.site && SITE_LOGOS[it.site.logo] ? '<img class="raw" src="' + SITE_LOGOS[it.site.logo].src + '" alt="' + esc(it.site.name) + '">' : it.site && favOf(it.site) ? '<img class="favi" src="' + esc(favOf(it.site)) + '" alt=""><b>' + esc(it.site.name) + '</b>' : it.special ? '<b>' + it.name + '</b>' : it.core && it.core.id === 'twitch' ? '<b>Twitch</b>' : it.core && it.core.id === 'youtube' ? '<b>' + YT_MONO + 'YouTube</b>' : it.core && it.core.logo ? '<img src="' + it.core.logo + '" alt="' + esc(it.core.name) + '">' : '<b>' + esc(itemName(it)) + '</b>';
-/* The photo of the day fills Home. Without one (first start, no internet) a film's picture stands in. */
+/* Home's background, chosen in Customise: Wikipedia's photo of the day, a NASA picture, a painting (from the idle screen's
+   list, in its chosen style) or a gradient in your colours. NASA and paintings change once a day. */
+let back = null, backBusy = false, backTry = 0, backTried = '';
+const backKey = () => new Date().toDateString() + '|' + P.back + (P.back === 'art' ? '|' + P.artStyle : '');
+const loadPic = u => new Promise(res => { const i = new Image(), t = setTimeout(() => res(null), 20000); i.onload = () => { clearTimeout(t); res(i); }; i.onerror = () => { clearTimeout(t); res(null); }; i.src = u; });
+async function nasaPics(){
+  const r = await Promise.race([fetch('https://www.nasa.gov/feeds/iotd-feed/'), new Promise((x, no) => setTimeout(no, 15000))]); if (!r.ok) return [];
+  const x = new DOMParser().parseFromString(await r.text(), 'text/xml'), g = (n, t) => { const e = n.getElementsByTagName(t)[0]; return e ? e.textContent : ''; };
+  // Views of space and Earth, not crews, events and machinery.
+  const yes = /nebula|galax|star|cluster|supernova|cosmic|milky way|aurora|planet|\bmoon\b|lunar|mars|martian|jupiter|saturn|venus|comet|eclipse|earth|sahara|desert|ocean|\bsea\b|lake|island|mountain|volcano|glacier|river|city lights|landscape|dunes|sunrise|sunset|dawn/i;
+  const no = /crew|astronaut|cosmonaut|visit|celebrat|christmas|festiv|stage|gala|inspect|\btests?\b|engine|pilot|aircraft|booster|rocket|launch|spacesuit|heat shield|encapsulat|sunshade|embassy|building|selfie|cells|rover|probe|spacex|dragon|install|concept|illustrat|annotat|cyclone|hurricane|typhoon|wildfire|flood|replica|first images/i;
+  return Array.from(x.getElementsByTagName('item')).map(n => { const e = n.getElementsByTagName('enclosure')[0]; return { t:g(n, 'title') + ' ' + g(n, 'description'), n:g(n, 'title'), u:e ? e.getAttribute('url') : '', at:+new Date(g(n, 'pubDate').slice(0, 16)) || 0 }; })
+    .filter(p => /^https:\/\/www\.nasa\.gov\//.test(p.u) && yes.test(p.t) && !no.test(p.t) && !/illus|label|annot/i.test(p.u));
+}
+async function loadBack(){
+  if (P.back !== 'nasa' && P.back !== 'art') return;
+  const key = backKey(); if (back && back.key === key) return;
+  try { const c = JSON.parse(localStorage.getItem('greener.back')); if (c && c.key === key) { back = c; paintPhoto(); return; } if (c && !back) { back = c; paintPhoto(); } } catch (e) {}      // yesterday's until today's is here
+  if (backBusy || (backTried === key && Date.now() - backTry < 5 * 60e3)) return;
+  backBusy = true; backTried = key; backTry = Date.now();
+  try {
+    const kind = P.back, now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5); let list = [];
+    if (kind === 'nasa') {
+      const all = await nasaPics(), fresh = all.length && Date.now() - all[0].at < 2 * 864e5 ? [all[0]] : [];      // a new one first, otherwise a different recent one each day
+      list = fresh.concat(all.map((x, i) => all[(day + i) % all.length])).map(p => p.u + '?w=1920');
+    } else {
+      if (!window.ART_LIST) prepareArt();
+      for (let i = 0; i < 40 && !window.ART_LIST; i++) await new Promise(r => setTimeout(r, 200));
+      const all = artPoolFor(P.artStyle); list = all.map((x, i) => all[(day * 37 + i) % all.length].s);
+    }
+    for (const u of list.slice(0, 8)) {
+      if (backKey() !== key) break;
+      const i = await loadPic(u);
+      if (i && i.naturalWidth >= 1000 && i.naturalWidth >= i.naturalHeight * 1.15) { if (backKey() === key) { back = { key, kind, src:u }; try { localStorage.setItem('greener.back', JSON.stringify(back)); } catch (e) {} paintPhoto(); } break; }      // wide enough to fill a TV
+    }
+  } catch (e) {} finally { backBusy = false; }
+  if (backKey() !== key) loadBack();                 // changed while this one was loading
+}
+/* Without today's picture (first start, no internet) the photo of the day stands in, then a film's picture. */
 let photoSrc = '', photoFlip = 0;
+function showBack(css){
+  photoFlip = 1 - photoFlip; const a = $(photoFlip ? 'heroA' : 'heroB'), b = $(photoFlip ? 'heroB' : 'heroA');
+  a.style.backgroundImage = css; a.classList.add('on'); b.classList.remove('on');
+  if (layer === 'custom') paintCustom();
+}
 function paintPhoto(){
-  const p = daily && daily.photo, r = !p && dailyTry && !dailyBusy ? recs.posters.find(x => x.backdrop) : null, h = new Date().getHours();
-  $('front').classList.toggle('noart', !p && !r);
-  $('fTitle').innerHTML = p || r ? '' : '<div class="ft">Good ' + (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening') + '</div>';
-  const src = p ? p.i : r ? 'https://image.tmdb.org/t/p/w1280' + r.backdrop : ''; if (!src || src === photoSrc) return;
+  const plain = P.back === 'plain', own = !plain && back && back.kind === P.back ? back : null, p = !own && daily && daily.photo, r = !plain && !own && !p && dailyTry && !dailyBusy ? recs.posters.find(x => x.backdrop) : null, h = new Date().getHours(), any = plain || own || p || r;
+  $('front').classList.toggle('noart', !any); $('front').classList.toggle('grad', plain);
+  $('fTitle').innerHTML = any ? '' : '<div class="ft">Good ' + (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening') + '</div>';
+  if (plain) {
+    const c = P.accent || '#7ddc9a', css = 'linear-gradient(205deg,' + c + '70,' + c + '2e 42%,transparent 78%),linear-gradient(' + P.bg + ',' + P.bg + ')';
+    if (photoSrc !== css) { photoSrc = css; showBack(css); }
+    return;
+  }
+  const src = own ? own.src : p ? p.i : r ? 'https://image.tmdb.org/t/p/w1280' + r.backdrop : ''; if (!src || src === photoSrc) return;
   photoSrc = src;
   const img = new Image(), big = p ? src.replace(/\/\d+px-/, '/1920px-') : src;
-  img.onload = () => { if (photoSrc !== src) return; photoFlip = 1 - photoFlip; const a = $(photoFlip ? 'heroA' : 'heroB'), b = $(photoFlip ? 'heroB' : 'heroA'); a.style.backgroundImage = "url('" + img.src.replace(/'/g, '%27') + "')"; a.classList.add('on'); b.classList.remove('on'); };
+  img.onload = () => { if (photoSrc === src) showBack("url('" + img.src.replace(/'/g, '%27') + "')"); };
   img.onerror = () => { if (photoSrc !== src) return; if (img.src !== src && big !== src && !img._small) { img._small = true; img.src = src; } else photoSrc = ''; };      // a small original has no 1920 version
   img.src = big;
 }
@@ -595,7 +644,9 @@ function setWidget(i, k){
 const lookName = () => { const l = LOOKS.find(x => Object.keys(x[1]).every(k => P[k] === x[1][k])); return l ? l[0] : 'Your own'; };
 function customRows(){
   const w = P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather'], n = SLOTS[P.layout], names = n === 3 ? ['Left widget', 'Middle widget', 'Right widget'] : n === 2 ? ['Top widget', 'Bottom widget'] : ['Widget'];
-  return [{ l:'Layout', o:LAYOUTS, g:() => P.layout, s:v => { P.layout = v; } }]
+  return [{ l:'Layout', o:LAYOUTS, g:() => P.layout, s:v => { P.layout = v; } },
+    { l:'Background', o:BACKS, g:() => P.back, s:v => { P.back = v; loadBack(); } }]
+    .concat(P.back === 'art' ? [{ l:'Art style', o:Object.keys(ART_STYLES).map(k => [k, ART_STYLES[k]]), g:() => P.artStyle, s:v => { P.artStyle = v; artNext = null; artRecent = []; loadBack(); prepareArt(); } }] : [])
     .concat(names.slice(0, n).map((l, i) => ({ l, o:WIDGETS, g:() => w[i], s:v => setWidget(i, v) })), [
       { l:'Football team', o:teamList(), g:() => team().id, s:setTeam },
       { l:'Colours', o:LOOKS.map(x => [x[0], x[0]]), g:lookName, s:v => Object.assign(P, LOOKS.find(x => x[0] === v)[1]) },

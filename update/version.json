@@ -1,7 +1,7 @@
 {
-    "versionCode":  77,
-    "versionName":  "6.1",
+    "versionCode":  78,
+    "versionName":  "6.2",
     "apk":  "aurora.apk",
-    "notes":  "New Home with a photo every day. Highlight an app to see its own picks. Continue watching, a simpler Films \u0026 TV and Live TV, football, radio and your own websites.",
-    "sha256":  "7d2760ab43f82e2a7190896ee75a5a4987a503965e98bdf7d335212dfff9f884"
+    "notes":  "Pick your Home background: photo of the day, NASA, artwork or a gradient. Plus the new Home with app picks, Continue watching, simpler Films \u0026 TV and Live TV, football, radio and your own websites.",
+    "sha256":  "7c7502dea32ad2e9327a5db7dbb1e5388a87653d300dd3dd823a619dbec2c7af"
 }

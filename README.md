@@ -5,7 +5,7 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 
 ## What it does
 
-- **A Home you can rearrange:** a new photo every day, up to three widgets (football, BBC headlines, weather, on this day,
+- **A Home you can rearrange:** a new photo, NASA picture or painting every day (or a plain gradient), up to three widgets (football, BBC headlines, weather, on this day,
   word of the day and more) and a row of your apps, in four layouts. Scroll down for Films & TV, Live TV, Radio and Football.
 - **Continue watching:** land on an app to see what you were watching there and its own picks; Films & TV starts with
   everything you're part-way through. Kept on the TV only. Progress needs notification access, granted once over ADB

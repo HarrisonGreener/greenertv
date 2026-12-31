@@ -493,7 +493,7 @@ function launch(app){
 /* ---------- preferences ---------- */
 const STORE = 'aurora.firetv.v1';
 const DEFAULTS = { hidden:[], extra:[], sites:[], order:[], bg:'#0c0e0d', layout:'strip', easy:false, h24:false, idle:5, slide:30, city:'Brighton', galleryInfo:true, artStyle:'modern',
-  accent:'#7ddc9a', tileShape:'round', bgStyle:'plain', focus:'greener' };
+  accent:'#7ddc9a', tileShape:'round', bgStyle:'plain', focus:'greener', back:'photo' };
 let P = Object.assign({}, DEFAULTS);
 try { Object.assign(P, JSON.parse(localStorage.getItem(STORE)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} };

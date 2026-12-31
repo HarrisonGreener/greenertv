@@ -10,7 +10,7 @@ body{--card:#181c19;--soft:#9ea6a1}
 .front .hbg{position:absolute;inset:0 0 3px;background:center 40%/cover no-repeat;opacity:0;transition:opacity .9s}
 .front .hbg.on{opacity:1}
 .front .fsh{position:absolute;inset:0 0 -2px;background:linear-gradient(0deg,rgba(12,14,13,.95) 5%,rgba(12,14,13,.6) 40%,transparent 74%),linear-gradient(180deg,rgba(0,0,0,.62),transparent 26%)}
-.front.noart .fart{opacity:0}
+.front.noart .fart{opacity:0}.front.grad .fsh{background:linear-gradient(0deg,rgba(0,0,0,.45),transparent 60%)}
 .front .ftitle{position:absolute;left:4.4vw;bottom:calc(100vh - 28.2vw);width:60vw}
 .front .ft{margin-top:.5vw;font-size:5vw;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.035em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em}
 .front .fwid{position:absolute;left:4.4vw;right:4.4vw;top:29.4vw;height:14.4vw;display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:1.2vw}
