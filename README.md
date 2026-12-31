@@ -12,7 +12,11 @@ busy, advert-filled home screen with large tiles, big readable text and just the
   (`cmd notification allow_listener com.greener.aurora/com.greener.aurora.Watching`); without it, only titles opened
   from Greener TV are remembered.
 - **A menu on the three-lines button** that jumps to any of them.
-- **Football:** your Premier League team's next match, results and the table (Brighton to begin with).
+- **Football:** your Premier League team's next match, results and the table (Brighton to begin with). While they're playing,
+  it shows the live score, match stats, goals and cards.
+- **Ambiance:** full-screen scenes such as a fire, a fish tank or rain, with natural sound only.
+- **Greener Games:** opens the PlayStation games in the TV's Games folder in RetroArch. It only shows if RetroArch is
+  installed, and no games are included.
 - **Greener TV page:** your own websites under headings you name, also shown when you land on it in the app row, opened full screen with an ad blocker.
 - **Easy-read mode:** bigger words, stronger contrast.
 - **Picked for you:** new and popular films and series on the services you actually have (data from TMDB).
@@ -20,7 +24,7 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 - **Live TV and a TV guide:** a channel guide right on Home, with what's on now and next, and a full two-day guide (Freeview data).
 - **Radio:** live UK stations on Home, Brighton & Sussex first, with the song or show that's on where the station shares it. Hold OK to add a favourite.
 - **Search and Genie:** search your apps, or ask for something to watch ("a feel-good film") by voice or keyboard.
-  Genie uses Google's Gemini.
+  Genie uses Google's Gemini. Each TV can have its own free key, added in Settings > Genie & Films.
 - **YouTube without adverts:** YouTube's TV web page opens in a built-in player with an ad blocker.
 - **Sleep timer:** turns the TV off after 15 minutes to 2 hours, pausing whatever is playing.
 - **Gallery screensaver:** about 600 famous paintings and prints, with the title, artist and date.
@@ -32,6 +36,8 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 | --- | --- |
 | `assets/index.html` | The whole interface (HTML, CSS and JavaScript in a WebView) |
 | `assets/home.js`, `assets/home.css` | Home, its widgets, the menu, Football, Customise and the Greener TV page |
+| `assets/scenes.js`, `assets/ambi.js` | Ambiance's scenes, and the script that shows only the video |
+| `assets/games.js` | The Greener Games page |
 | `assets/sites.js` | Websites that arrive on every TV with an update |
 | `assets/sharedkeys.js` | The free TMDB key every TV shares |
 | `service/` | An optional key service (a small Cloudflare Worker), not in use |

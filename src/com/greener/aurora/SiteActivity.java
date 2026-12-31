@@ -89,10 +89,7 @@ public class SiteActivity extends Activity {
     protected void onCreate(Bundle state) {
         // This screen runs in its own process (":site"); Android forbids two processes sharing one
         // WebView data folder, so the website screen keeps its own (its own cookies and logins too).
-        if (!dirSet && Build.VERSION.SDK_INT >= 28) {
-            try { WebView.setDataDirectorySuffix("site"); } catch (Exception ignored) { }
-            dirSet = true;
-        }
+        ownFolder();
         super.onCreate(state);
         // FLAG_ALT_FOCUSABLE_IM: this window never connects to Fire TV's on-screen keyboard, so it can't
         // pop up over Aurora's own keyboard, whatever the website asks for.
@@ -788,9 +785,18 @@ public class SiteActivity extends Activity {
         if (action == MotionEvent.ACTION_DOWN) cursor.pulse();
     }
 
-    private String readAsset(String name) {
+    /** This process keeps its own web data folder (Android won't let two processes share one). */
+    static void ownFolder() {
+        if (!dirSet && Build.VERSION.SDK_INT >= 28) {
+            try { WebView.setDataDirectorySuffix("site"); } catch (Exception ignored) { }
+            dirSet = true;
+        }
+    }
+
+    private String readAsset(String name) { return asset(this, name); }
+    static String asset(Context c, String name) {
         try {
-            BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open(name), "UTF-8"));
+            BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open(name), "UTF-8"));
             StringBuilder sb = new StringBuilder(); String line;
             while ((line = r.readLine()) != null) sb.append(line).append('\n');
             r.close();

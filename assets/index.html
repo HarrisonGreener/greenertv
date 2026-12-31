@@ -334,6 +334,9 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.fo
   <div id="srView"><div id="srGrid"></div></div>
 </div>
 <div id="gtv" class="layer hidden"><div class="gtop"><img src="logo-greenertv.svg" alt="Greener TV"><div id="gtCap"></div></div><div id="gtView"><div id="gtIn"></div></div></div>
+<div id="amb" class="layer hidden"><div class="gtop"><div class="pgh">Ambiance</div><div id="amSleep"></div></div><div id="amView"><div id="amIn"></div></div></div>
+<div id="amStill" class="hidden"></div>
+<div id="games" class="layer hidden"><div class="gtop"><div class="pgh">Greener Games</div><div id="gmName"></div></div><div id="gmView"><div id="gmIn"></div></div><div id="gmNone" class="hidden">Your PlayStation games will show up here.</div></div>
 <div id="tvg" class="layer hidden">
   <div class="pgh">TV guide</div>
   <div id="tgInfo"><div id="tgPic"></div><div id="tgText"><div id="tgChan"></div><div id="tgTitle"></div><div id="tgWhen"></div><div id="tgNext"></div><div id="tgHint"></div></div></div>
@@ -584,7 +587,7 @@ function tileFace(item, small){
     if (L) return '<div class="face" style="background:' + L.bg + '"><img class="logo" style="max-width:66%" src="' + L.src + '" alt=""></div>';
     const ic = favOf(item.site); if (ic) return '<div class="face" style="background:#181c19"><img class="icon favi" src="' + esc(ic) + '" alt=""><div class="label">' + esc(item.site.name) + '</div></div>';
     return '<div class="face" style="background:linear-gradient(160deg,#2b3550,#141a2b)"><div class="wordmark">' + esc(item.site.name) + '</div>' +
-      '<div class="label">Ad blocker on</div></div>';
+      (item.site.url ? '<div class="label">Ad blocker on</div>' : '') + '</div>';
   }
   const c = item.core, a = item.app;
   if (c && c.logo) return '<div class="face" style="background:' + c.bg + '"><img class="logo" src="' + c.logo + '" alt=""></div>';
@@ -1428,7 +1431,7 @@ window.auroraSearch = q => {
 /* The older search: a tile for each app, searching in it for the words. Genie offers it as its last card. */
 function appSearch(q){
   srQuery = q;
-  const home = homeItems().filter(i => !i.special);
+  const home = homeItems().filter(i => !i.special && !(i.site && !i.site.url));
   srItems = home.filter(i => i.site || (i.core && SEARCH_LINKS[i.core.id])).concat(home.filter(i => !i.site && !(i.core && SEARCH_LINKS[i.core.id])));
   $('sQuery').textContent = '\u201c' + q + '\u201d';
   $('srGrid').innerHTML = srItems.map((it, i) => {
@@ -1549,7 +1552,7 @@ function rootPage(){ return { title:'Settings', icon:'settings', desc:'Arrows to
   { kind:'nav', icon:'home', label:'Home Screen', value:takeoverLabel(), open:homeScreenPage },
   { kind:'nav', icon:'gallery', label:'Gallery Screensaver', value:P.idle ? 'After ' + P.idle + ' min' : 'Off', open:galleryPage },
   { kind:'nav', icon:'weather', label:'Weather', value:P.city, open:weatherPage },
-  { kind:'nav', icon:'gallery', label:'Recommendations', value:P.recs === false ? 'Off' : 'On', open:recsPage },
+  { kind:'nav', icon:'gallery', label:'Genie & Films', value:P.recs === false ? 'Off' : 'On', open:recsPage },
   { kind:'nav', icon:'apps', label:'Radio & YouTube', value:P.ytWeb === false ? 'YouTube app' : 'YouTube web, no ads', open:extrasPage },
   { kind:'nav', icon:'moon', label:'Sleep Timer', value:sleepLeft() ? 'Off in ' + minsText(sleepLeft()) : 'Off', open:sleepPage },
   { kind:'nav', icon:'download', label:'Greener TV Updates', value:updAvail ? 'Version ' + updAvail.name + ' ready' : 'Version ' + myVer().name, open:updatePage },
@@ -1575,13 +1578,13 @@ function homeAppPage(key){
     const site = it && it.site;
     const editSite = (field, label) => openKeyboard(label, site[field], v => { if (v) { site[field] = v; if (field === 'name' && !site.logo) site.logo = autoLogo(v); save(); renderHome(); renderSettings(); } }, field === 'url');
     return [
-      { kind:'action', label:'Open', run:() => it && (site ? openSite(site) : launch(it.app)) },
+      { kind:'action', label:'Open', run:() => { if (it) { if (site && !site.url) window.auroraHome(); openItem(it); } } },
       { kind:'action', label:'Move Earlier', value:i > 0 ? 'Position ' + (i + 1) : 'First', run:() => move(-1) },
       { kind:'action', label:'Move Later', value:i < keys.length - 1 ? '' : 'Last', run:() => move(1) },
       ...(site ? [
         { kind:'action', label:'Rename', value:site.name, run:() => editSite('name', 'Name for its tile') },
-        { kind:'action', label:'Web Address', value:siteHost(site.url), run:() => editSite('url', 'Web address of the site') },
-        ...((!isFolder(site) && P.sites.some(isFolder)) ? [{ kind:'action', label:'Move into Greener TV', value:'Into Greener TV', run:() => {
+        ...(site.url ? [{ kind:'action', label:'Web Address', value:siteHost(site.url), run:() => editSite('url', 'Web address of the site') }] : []),
+        ...((site.url && !isFolder(site) && P.sites.some(isFolder)) ? [{ kind:'action', label:'Move into Greener TV', value:'Into Greener TV', run:() => {
             const f = P.sites.find(isFolder); mySites().push({ id:site.id, name:site.name, url:site.url });
             P.sites = P.sites.filter(s => s.id !== site.id); save(); renderHome(); popPage(); toast(site.name + ' moved into Greener TV'); } }] : []),
         { kind:'action', label:'Tile Logo', value:SITE_LOGOS[site.logo] ? SITE_LOGOS[site.logo].name : 'Its name', run:() => {
@@ -1684,11 +1687,12 @@ function extrasPage(){ return { title:'Radio & YouTube', icon:'apps', desc:'The 
   { kind:'toggle', label:'YouTube Without Adverts (web version)', get:() => P.ytWeb !== false, set:v => { P.ytWeb = v; save(); } },
   { kind:'note', label:'With this off, the YouTube tile opens the YouTube app instead (it has adverts). Sign in to YouTube on the web version with the code it shows, at youtube.com/activate on your phone.' }
 ] }; }
-function recsPage(){ return { title:'Recommendations', icon:'gallery', desc:'Films and series that are popular or new on your own services, shown in Films & TV and above each app on Home. Film data from TMDB.', items:() => [
+function recsPage(){ return { title:'Genie & Films', icon:'gallery', desc:'Films and series that are popular or new on your own services, shown in Films & TV and above each app on Home. Film data from TMDB.', items:() => [
   { kind:'toggle', label:'Show on Home', get:() => P.recs !== false, set:v => { P.recs = v; save(); loadRecs(true); renderHome(); } },
   { kind:'action', label:'Refresh Now', value:'Fetch the latest', run:() => { loadRecs(true); toast('Refreshing recommendations'); } },
   { kind:'action', label:'Clear Continue Watching', value:cont.length ? cont.length + (cont.length > 1 ? ' titles' : ' title') : 'Empty', run:() => { clearWatch(); toast('Continue watching cleared'); renderSettings(); } },
-  { kind:'note', label:genieReady() ? 'Genie uses Google\u2019s Gemini AI (free tier): what you ask Genie is sent to Google to answer it.' : 'Genie can only match simple requests on this TV for now.' },
+  { kind:'action', label:'Genie Key', value:geminiKey() ? 'Added' : 'Optional', run:askGenieKey },
+  { kind:'note', label:genieReady() ? 'Genie uses Google\u2019s Gemini AI (free tier): what you ask Genie is sent to Google to answer it.' : 'Without a key, Genie matches simple requests. For the full Genie, make a free key at aistudio.google.com/apikey, then add it here.' },
   { kind:'note', label:filmsReady() ? 'From: ' + (myServices().map(c => c.name).join(', ') || 'none of your apps yet') + '. Apps you hide from Home are left out too.' : 'Not set up on this TV yet. Check for a Greener TV update.' }
 ] }; }
 function weatherPage(){ return { title:'Weather', icon:'weather', desc:'Shown in its widget, or under the clock when that widget is off.', items:() => [
@@ -1890,6 +1894,8 @@ function backAction(){
   if (layer === 'settings') { popPage(true); return true; }
   if (layer === 'all') { closeAll(); return true; }
   if (layer === 'search') { closeSearch(); return true; }
+  if (layer === 'amb') { if (amOn) endScene(); else closeAmb(); return true; }
+  if (layer === 'games') { closeGames(); return true; }
   if (layer === 'gtv') { closeGtv(); return true; }
   if (layer === 'genie') { closeGenie(); return true; }
   if (layer === 'tvg') { closeTvg(); return true; }
@@ -1901,14 +1907,14 @@ function backAction(){
   return false;
 }
 window.auroraBack = () => backAction();
-window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (layer === 'home' || layer === 'sport') openMenu(); else if (layer === 'menu') closeMenu(); else if (layer === 'all') allAppOptions(); else if (layer === 'gtv') gtvOptions();; };
+window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (layer === 'home' || layer === 'sport' || layer === 'games' || (layer === 'amb' && !amOn)) openMenu(); else if (layer === 'menu') closeMenu(); else if (layer === 'all') allAppOptions(); else if (layer === 'gtv') gtvOptions();; };
 window.auroraHome = () => {                       // the Home button: close everything, back to the top
   hideOpening(); if (gOn) stopGallery(true);
   ['kbd', 'settings', 'tvg', 'info', 'menu', 'sport', 'custom'].forEach(x => $(x).classList.add('hidden'));
-  closeAll(); closeSearch(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
+  closeAll(); closeSearch(); endScene(); closeAmb(); closeGames(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
 };
 window.auroraBackHome = window.auroraHome;
-window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
+window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); setTimeout(endScene, 60); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
 if (!NATIVE) {
   history.replaceState({ d:0 }, '', '#0'); history.pushState({ d:1 }, '', '#1');
   window.addEventListener('popstate', e => {
@@ -1974,6 +1980,8 @@ document.addEventListener('keydown', e => {
   if (layer === 'menu') { if (dir || ok) { menuKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'sport') { if (dir || ok) { sportKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'custom') { if (dir || ok) { customKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'amb') { if (dir || ok) { ambKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'games') { if (dir || ok) { gamesKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'gtv') { if (dir || ok) { gtvKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'all') {
     const tiles = Array.from($('allGrid').children);
@@ -1987,6 +1995,7 @@ document.addEventListener('keydown', e => {
 
 </script>
 <script src="sites.js"></script>
+<script src="scenes.js"></script><script src="games.js"></script>
 <script src="home.js"></script>
 <script>
 'use strict';
@@ -1995,7 +2004,7 @@ document.addEventListener('keydown', e => {
 let tickT = 0;
 function schedTick(){ clearTimeout(tickT); if (document.hidden) return; tick(); tickT = setTimeout(schedTick, 60500 - Date.now() % 60000); }
 document.addEventListener('visibilitychange', schedTick);
-migrateLook(); applyTheme(); loadInstalled(); seedFolder(); addUpdateSites(); renderHome(); renderRadio(); schedTick(); refreshInfo(); setTimeout(autoUpdate, 30000);
+migrateLook(); applyTheme(); loadInstalled(); seedFolder(); placeAmbiance(); addUpdateSites(); renderHome(); renderRadio(); schedTick(); refreshInfo(); setTimeout(autoUpdate, 30000);
 if (NATIVE && NATIVE.radioUrl) { const u = NATIVE.radioUrl(); if (u && P.radioLast && P.radioLast.u === u) { rdNow = P.radioLast; rdState = 'playing'; paintPill(); } }
 loadWeather(); setInterval(loadWeather, 30 * 60000);
 setTimeout(() => loadRecs(false), 1500); setTimeout(mergeWatch, 1200); setTimeout(loadLive, 1800); setInterval(() => { if (!document.hidden) loadRecs(false); }, 30 * 60000);

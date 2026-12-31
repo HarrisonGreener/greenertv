@@ -44,6 +44,16 @@ function seedFolder(){
   }
   placeFolder();
 }
+/* Ambiance gets a tile at the end of the app row, once per TV. Taking it off Home keeps it off. */
+function placeAmbiance(){
+  if (P.ambTile) return;
+  P.ambTile = true;
+  if (!P.sites.some(isAmb)) {
+    const keys = homeItems().filter(i => !i.special).map(i => i.key);
+    P.sites = P.sites.concat([{ id:'ambiance', name:'Ambiance', url:'' }]); P.order = keys.concat(['site:ambiance']);
+  }
+  save();
+}
 /* Once per TV: Greener TV goes to the right-hand end of the apps you see without scrolling. Moving it afterwards sticks. */
 function placeFolder(){
   if (P.gtvSpot) return;
@@ -99,7 +109,7 @@ async function pollMatch(){
     const x = fbMatch(e, team().id), st = e.competitions[0].status, was = fbLive && fbLive.state;
     if (!x) return;
     fbLive = { id:m.id, a:x.a, b:x.b, state:st.type.state, clock:st.type.name === 'STATUS_HALFTIME' ? 'Half-time' : st.type.state === 'post' ? 'Full time' : st.displayClock };
-    paintInfoWidgets(); if (fbLive.state === 'post' && was === 'in') loadFootball(true);
+    paintInfoWidgets(); if (layer === 'sport') { paintSport(); loadStats(); } if (fbLive.state === 'post' && was === 'in') loadFootball(true);
   } catch (e) {}
 }
 const dayWord = at => { const d = new Date(at), n = new Date(), diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(n).setHours(0, 0, 0, 0)) / 864e5);
@@ -286,6 +296,34 @@ async function loadBack(){
 }
 /* Without today's picture (first start, no internet) the photo of the day stands in, then a film's picture. */
 let photoSrc = '', photoFlip = 0;
+/* White text has to stay readable on any picture. A tiny copy shows how bright it is behind the logo and the clock;
+   only those corners are darkened, and only by as much as they need (a contrast of about 4.5 to 1). */
+function shadeCorners(l, r){
+  const f = $('front').style; f.setProperty('--dl', l.toFixed(2)); f.setProperty('--dr', r.toFixed(2));
+  document.querySelector('.topbar').classList.toggle('lift', l > 0 || r > 0);
+  if (layer === 'custom') paintCustom();
+}
+async function measureBack(src){
+  const i = new Image(), unsure = () => { if (photoSrc === src) shadeCorners(.3, .35); }; i.crossOrigin = 'anonymous'; i.onerror = unsure;      // can't be measured: a gentle shade, to be safe
+  i.onload = () => {
+    if (photoSrc !== src) return;
+    try {
+      const W = 96, H = 54, c = document.createElement('canvas'), k = Math.max(W / i.naturalWidth, H / i.naturalHeight), w = i.naturalWidth * k, h = i.naturalHeight * k; c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.drawImage(i, (W - w) / 2, (H - h) * .4, w, h);      // placed just as Home places it
+      const need = (x0, y0, x1, y1) => {
+        const d = x.getImageData(x0 * W | 0, y0 * H | 0, (x1 - x0) * W | 0, (y1 - y0) * H | 0).data, v = []; for (let n = 0; n < d.length; n += 4) v.push((.2126 * d[n] + .7152 * d[n + 1] + .0722 * d[n + 2]) / 255);
+        v.sort((a, b) => a - b); const lit = v[v.length * .85 | 0] * (1 - .62 * Math.max(0, 1 - y1 / .26)); return lit > .45 ? Math.min(.75, 1 - .45 / lit) : 0;
+      };
+      shadeCorners(need(.04, .04, .16, .12), need(.78, .04, .97, .2));
+    } catch (e) { unsure(); }
+  };
+  const file = /Special:FilePath\/([^?]+)/.exec(src);      // paintings: Commons' links can't be read directly, so ask it for the small copy's own address
+  if (file) {
+    try { const j = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=imageinfo&iiprop=url&iiurlwidth=330&titles=File:' + file[1]); i.src = j.query.pages[0].imageinfo[0].thumburl; } catch (e) { unsure(); }
+    return;
+  }
+  i.src = src.replace(/\/\d+px-/, '/330px-').replace(/([?&]w(?:idth)?=)1920/, '$1320').replace('/t/p/w1280', '/t/p/w300');
+}
 function showBack(css){
   photoFlip = 1 - photoFlip; const a = $(photoFlip ? 'heroA' : 'heroB'), b = $(photoFlip ? 'heroB' : 'heroA');
   a.style.backgroundImage = css; a.classList.add('on'); b.classList.remove('on');
@@ -297,11 +335,11 @@ function paintPhoto(){
   $('fTitle').innerHTML = any ? '' : '<div class="ft">Good ' + (h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening') + '</div>';
   if (plain) {
     const c = P.accent || '#7ddc9a', css = 'linear-gradient(205deg,' + c + '70,' + c + '2e 42%,transparent 78%),linear-gradient(' + P.bg + ',' + P.bg + ')';
-    if (photoSrc !== css) { photoSrc = css; showBack(css); }
+    if (photoSrc !== css) { photoSrc = css; shadeCorners(0, 0); showBack(css); }
     return;
   }
   const src = own ? own.src : p ? p.i : r ? 'https://image.tmdb.org/t/p/w1280' + r.backdrop : ''; if (!src || src === photoSrc) return;
-  photoSrc = src;
+  photoSrc = src; measureBack(src);
   const img = new Image(), big = p ? src.replace(/\/\d+px-/, '/1920px-') : src;
   img.onload = () => { if (photoSrc === src) showBack("url('" + img.src.replace(/'/g, '%27') + "')"); };
   img.onerror = () => { if (photoSrc !== src) return; if (img.src !== src && big !== src && !img._small) { img._small = true; img.src = src; } else photoSrc = ''; };      // a small original has no 1920 version
@@ -335,14 +373,14 @@ function renderFilmApps(){
   const seen = new Set(); faItems = [];
   CORE.forEach(c => { if (['spotify', 'luna', 'twitch'].indexOf(c.id) >= 0) return; const a = findCore(c); if (a) { seen.add(a.pkg); faItems.push({ key:c.id, core:c, app:a }); } });
   installed.forEach(a => { if (!seen.has(a.pkg) && VIDEO_APP.test(a.label) && !CORE.some(c => findCore(c) === a)) faItems.push({ key:a.pkg, app:a }); });
-  (P.sites || []).forEach(s => faItems.push({ key:'site:' + s.id, site:s }));
+  (P.sites || []).filter(s => !isAmb(s)).forEach(s => faItems.push({ key:'site:' + s.id, site:s }));
   $('fmApps').innerHTML = faItems.map(it => '<div class="dk">' + dockFace(it) + '</div>').join('');
 }
 function openItem(it){
   if (!it) return;
   if (it.special) return it.special === 'all' ? openAll() : it.special === 'search' ? startSearch() : openSettings();
   if (it.core && it.core.id === 'youtube' && P.ytWeb !== false) return openSite(YT_SITE);
-  if (it.site) return isFolder(it.site) ? openGtv() : openSite(it.site);
+  if (it.site) return isFolder(it.site) ? openGtv() : isAmb(it.site) ? openAmb() : openSite(it.site);
   launch(it.app);
 }
 
@@ -536,11 +574,12 @@ function homeKey(dir, ok, rep){
 }
 
 /* ---------- the menu: the three-lines button ---------- */
-const MENU = [['home', 'Home'], ['films', 'Films & TV'], ['live', 'Live TV'], ['football', 'Football'], ['apps', 'Apps'], ['radio', 'Radio'], ['search', 'Search'], ['custom', 'Customise'], ['settings', 'Settings']];
-const MENU_BIG = 6;
-let mIdx = 0;
+const MENU_ALL = [['home', 'Home'], ['films', 'Films & TV'], ['live', 'Live TV'], ['football', 'Football'], ['apps', 'Apps'], ['radio', 'Radio'], ['amb', 'Ambiance'], ['games', 'Games'], ['search', 'Search'], ['custom', 'Customise'], ['settings', 'Settings']];
+let MENU = MENU_ALL, MENU_BIG = 8, mIdx = 0;
 function openMenu(){
-  mIdx = layer === 'sport' ? 3 : { wid:0, dock:0, aprow:0, cont:1, posters:1, fapps:1, live:2, radio:5, foot:3 }[hZone] || 0;
+  MENU = loadGames().ready ? MENU_ALL : MENU_ALL.filter(m => m[0] !== 'games'); MENU_BIG = MENU.length - 3;      // Games only with RetroArch on this TV
+  $('mBig').classList.toggle('eight', MENU_BIG > 7);
+  mIdx = layer === 'sport' ? 3 : layer === 'amb' ? 6 : layer === 'games' ? 7 : { wid:0, dock:0, aprow:0, cont:1, posters:1, fapps:1, live:2, radio:5, foot:3 }[hZone] || 0;
   if (layer !== 'home') $(layer).classList.add('hidden'); else pushNav();
   layer = 'menu';
   $('mBig').innerHTML = MENU.slice(0, MENU_BIG).map(m => '<div class="mw"><b>' + esc(m[1]) + '</b></div>').join('');
@@ -559,7 +598,7 @@ function menuKey(dir, ok){
 }
 function menuGo(k){
   closeMenu(false);
-  const page = { football:openSport, apps:openAll, search:startSearch, custom:openCustom, settings:openSettings }[k];
+  const page = { football:openSport, amb:openAmb, games:openGames, apps:openAll, search:startSearch, custom:openCustom, settings:openSettings }[k];
   if (page) return NATIVE ? page() : setTimeout(page, 60);     // in a browser, let the history step back first
   if (k === 'home') return goTop();
   if (k === 'films') pIdx = cwI = 0;
@@ -590,13 +629,86 @@ function byWhole(row, view, i, first){
   row.style.transform = 'translateX(' + -first * step + 'px)';
   return first;
 }
+/* ---------- Ambiance ----------
+   Big pictures of scenes (scenes.js). Pick one and its still picture fills the screen at once; the moving scene then
+   fades in over it (AmbiActivity). OK there turns the sound on or off, Back leaves. Only natural sound plays, never music. */
+const SCENES = window.GREENER_SCENES || [], AM_COLS = 4;
+let amIdx = 0, amOn = false, amT;
+const sceneSmall = s => 'https://i.ytimg.com/vi/' + s.yt + '/hq2.jpg';
+const sceneBig = s => 'https://i.ytimg.com/vi/' + s.yt + '/maxres2.jpg';
+function openAmb(){
+  layer = 'amb'; amIdx = 0; endScene(); $('amb').classList.remove('hidden'); pushNav();
+  if (!$('amIn').children.length) $('amIn').innerHTML = SCENES.map(s => '<div class="amc"><img src="' + sceneSmall(s) + '" alt=""><b>' + esc(s.n) + '</b></div>').join('');
+  paintAmb();
+}
+function closeAmb(){ $('amb').classList.add('hidden'); if (layer === 'amb') { layer = 'home'; focusHome(); } }
+function paintAmb(){
+  const c = $('amIn').children, left = sleepLeft();
+  for (let i = 0; i < c.length; i++) c[i].classList.toggle('focus', i === amIdx);
+  $('amSleep').textContent = left ? 'Sleeps in ' + minsText(left) : 'Sleep timer off'; $('amSleep').classList.toggle('focus', amIdx < 0);
+  if (amIdx < 0) return;
+  const el = c[amIdx], room = $('amView').clientHeight;
+  $('amIn').style.transform = 'translateY(' + -Math.max(0, Math.min(el.offsetTop - room * .4, $('amIn').scrollHeight - room)) + 'px)';
+  clearTimeout(amT); amT = setTimeout(() => { new Image().src = sceneBig(SCENES[amIdx] || SCENES[0]); }, 350);      // ready for the press
+}
+function ambKey(dir, ok){
+  if (amOn) return;
+  if (amIdx < 0) { if (ok) nextSleep(); else if (dir === 'down') amIdx = 0; else if (dir === 'left') return openMenu(); return paintAmb(); }
+  if (ok) return playScene(SCENES[amIdx]);
+  if (dir === 'left') { if (amIdx % AM_COLS === 0) return openMenu(); amIdx--; }
+  else if (dir === 'right') { if (amIdx % AM_COLS < AM_COLS - 1 && amIdx < SCENES.length - 1) amIdx++; }
+  else if (dir === 'up') amIdx = amIdx < AM_COLS ? -1 : amIdx - AM_COLS;
+  else if (amIdx + AM_COLS < SCENES.length) amIdx += AM_COLS;
+  else if (Math.floor(amIdx / AM_COLS) < Math.floor((SCENES.length - 1) / AM_COLS)) amIdx = SCENES.length - 1;
+  paintAmb();
+}
+async function playScene(s){
+  if (amOn) return;
+  amOn = true; radioOff();
+  const st = $('amStill'), pic = new Image(); st.innerHTML = '<img src="' + sceneSmall(s) + '" alt=""><i class="aml"></i>'; st.classList.remove('hidden'); requestAnimationFrame(() => st.classList.add('on'));
+  pic.src = sceneBig(s);
+  await Promise.race([(pic.decode ? pic.decode() : Promise.resolve()).then(() => { if (amOn && pic.naturalWidth > 400) st.querySelector('img').replaceWith(pic); }, () => {}), new Promise(r => setTimeout(r, 1500))]);
+  await new Promise(r => setTimeout(r, 380));                // let the still finish fading in before the player opens over it
+  if (!amOn) return;
+  if (NATIVE) st.querySelector('.aml')?.remove();                // the scene's own screen carries on with the line
+  if (NATIVE) return NATIVE.openScene ? NATIVE.openScene(s.yt, s.from || 0, !!s.silent) : endScene();
+  st.insertAdjacentHTML('beforeend', '<iframe allow="autoplay" src="' + 'https://www.youtube.com/embed/' + s.yt + '?autoplay=1&mute=1&controls=0&start=' + s.from + '"></iframe>');   // browser preview
+}
+function endScene(){ if (!amOn) return; amOn = false; const st = $('amStill'); st.classList.remove('on'); setTimeout(() => { if (!amOn) { st.classList.add('hidden'); st.innerHTML = ''; } }, 420); if (layer === 'amb') paintAmb(); }
+
+/* ---------- Genie's own key ----------
+   Optional: anyone can add a free Gemini key of their own on their TV. It's tried first and only kept if it works, so an
+   empty or mistyped one never replaces a key that's already there. */
+function askGenieKey(){ if (NATIVE && NATIVE.askGenieKey) NATIVE.askGenieKey(); else openKeyboard('Your Gemini key', '', window.auroraKey, true); }
+window.auroraKey = async v => {
+  v = (v || '').replace(/\s/g, ''); if (!v) return;
+  toast('Checking the key');
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers:{ 'x-goog-api-key':v } });
+    if (!r.ok) return toast(r.status === 429 || r.status >= 500 ? 'Google is busy. Try again in a minute.' : 'That key didn\u2019t work. Check it and try again.');
+    P.geminiKey = v; save(); toast('Genie is ready'); if (layer === 'settings') renderSettings();
+  } catch (e) { toast('Couldn\u2019t check the key. Is the internet working?'); }
+};
+
 /* ---------- football page ---------- */
-let spIdx = 0, spApps = [];
-const FOOTBALL_APPS = /^(now( tv)?|tnt sports|discovery\+?|hbo max|max|sky sports.*|prime video|bbc iplayer|bbc sport|itvx|dazn|fifa\+?|paramount\+?)$/i;
+/* While your team is playing, the two boxes under the score turn into the match's own numbers and what has happened. */
+let fbStats = null, statBusy = false;
+const STATS = [['possessionPct', 'Possession', '%'], ['totalShots', 'Shots'], ['shotsOnTarget', 'On target'], ['accuratePasses', 'Passes'], ['wonCorners', 'Corners'], ['foulsCommitted', 'Fouls']];
+async function loadStats(){
+  const m = fbNext(); if (!m || !fbLive || fbLive.id !== m.id || fbLive.state !== 'in' || layer !== 'sport' || statBusy) return;
+  statBusy = true;
+  try {
+    const j = await getJson(ESPN + 'site/v2/sports/soccer/' + m.slug + '/summary?event=' + m.id), side = h => ((j.boxscore || {}).teams || []).find(t => t.homeAway === h) || {};
+    const val = (t, k) => { const x = (t.statistics || []).find(s => s.name === k); return x ? Math.round(+x.displayValue) : null; }, H = side('home'), A = side('away');
+    fbStats = { id:m.id, rows:STATS.map(([k, l, u]) => ({ l, u:u || '', h:val(H, k), a:val(A, k) })).filter(r => r.h != null && r.a != null),
+      ev:(j.keyEvents || []).filter(e => e.scoringPlay || /card|penalty.*(miss|save)/i.test((e.type || {}).text)).map(e => { const t = e.type.text, p = (e.participants || [])[0];
+        return { c:(e.clock || {}).displayValue || '', k:e.scoringPlay ? 'goal' : /red/i.test(t) ? 'red' : /yellow/i.test(t) ? 'yel' : 'miss', n:p ? p.athlete.displayName : '', x:/own/i.test(t) ? 'own goal' : /penalt/i.test(t) ? e.scoringPlay ? 'penalty' : 'missed penalty' : '', mine:(e.team || {}).id === team().id }; }).reverse() };
+    if (layer === 'sport') paintSport();
+  } catch (e) {} finally { statBusy = false; }
+}
 function openSport(){
-  layer = 'sport'; spIdx = 0; $('sport').classList.remove('hidden'); pushNav();
-  spApps = faItems.filter(i => i.app && FOOTBALL_APPS.test(itemName(i)));
-  paintSport(); loadFootball(); pollMatch();
+  layer = 'sport'; $('sport').classList.remove('hidden'); pushNav();
+  paintSport(); loadFootball(); pollMatch(); loadStats();
 }
 /* Football on Home, beside Radio: the next match, how the last few went, and where that leaves them. OK opens the page. */
 let ftHtml = '';
@@ -618,18 +730,21 @@ function paintSport(){
   const t = team(), m = fbNext();
   if (!fb) { $('spBody').innerHTML = '<div class="spEmpty">Getting ' + esc(t.name) + '\u2019s matches. If nothing appears, check the internet connection.</div>'; return; }
   const s = m && scoreLine(m), line = (x, right) => '<div class="fx"><span class="wd">' + esc(dayWord(x.at)) + '</span><img src="' + crest(x.oid) + '" alt=""><span><b>' + esc(x.op) + '</b> <span class="wd">' + (x.home ? 'home' : 'away') + '</span></span><b>' + right + '</b></div>';
-  $('spBody').innerHTML =
-    '<div class="spl"><div class="card nm">' + (m ? '<div class="wrow"><span class="wh">' + (s ? esc(s.c) : 'Next match') + '</span><span class="wd">' + esc(m.comp) + '</span></div><div class="wrow end"><div><div class="nt">' + esc(versus(m)) + '</div><div class="wd nw">' + (s ? 'Kicked off ' + fmtTime(new Date(m.at)) : esc(matchWhen(m))) + '</div></div>' + (s ? '<div class="nt">' + s.s + '</div>' : crests(m)) + '</div>' : '<div class="wh">No matches scheduled yet</div>') + '</div>' +
-    '<div class="sp2"><div class="card"><div class="wh">Coming up</div>' + fb.next.filter(x => x !== m).slice(0, 4).map(x => line(x, fmtTime(new Date(x.at)))).join('') + '</div>' +
-    '<div class="card"><div class="wrow"><span class="wh">Results</span>' + fbForm() + '</div>' + fb.past.slice(0, 4).map(x => line(x, x.a + '\u2013' + x.b)).join('') + '</div></div>' +
-    (spApps.length ? '<div class="spw"><span class="wh">Football apps</span>' + spApps.map((a, i) => '<div class="dk' + (i === spIdx ? ' focus' : '') + '">' + dockFace(a) + '</div>').join('') + '</div>' : '') + '</div>' +
+  const live = s && fbLive.state === 'in', st = live && fbStats && fbStats.id === m.id ? fbStats : null, mineHome = m && m.home;
+  const nums = () => st && st.rows.length ? st.rows.map(r => { const tot = r.h + r.a, w = tot ? r.h / tot * 100 : 50; return '<div class="stt"><div><b>' + r.h + r.u + '</b><span>' + r.l + '</span><b>' + r.a + r.u + '</b></div><p class="' + (mineHome ? 'mh' : 'ma') + '"><i style="width:' + w + '%"></i><u></u></p></div>'; }).join('') : '<div class="wd">' + (st ? 'No stats for this match yet' : 'Getting the match stats') + '</div>';
+  // Every goal, and as many of the latest cards as fit.
+  const cards = st ? st.ev.filter(e => e.k !== 'goal').slice(0, Math.max(0, 9 - st.ev.filter(e => e.k === 'goal').length)) : [];
+  const evs = () => st && st.ev.length ? st.ev.filter(e => e.k === 'goal' || cards.includes(e)).slice(0, 9).map(e => '<div class="fx ev"><span class="wd">' + esc(e.c) + '</span><i class="' + e.k + '"></i><span><b>' + esc(e.n || 'Goal') + '</b>' + (e.x ? ' <span class="wd">' + e.x + '</span>' : '') + '</span><img src="' + crest(e.mine ? team().id : m.oid) + '" alt=""></div>').join('') : '<div class="wd">No goals or cards yet</div>';
+  const top = !m ? '<div class="wh">No matches scheduled yet</div>' : '<div class="wrow"><span class="wh">' + (s ? esc(s.c) : 'Next match') + '</span><span class="wd">' + esc(m.comp) + '</span></div>' +
+    (live ? '<div class="big"><span><img src="' + crest(mineHome ? t.id : m.oid) + '" alt=""><b>' + esc(mineHome ? t.name : m.op) + '</b></span><strong>' + s.s + '</strong><span><b>' + esc(mineHome ? m.op : t.name) + '</b><img src="' + crest(mineHome ? m.oid : t.id) + '" alt=""></span></div>'
+      : '<div class="wrow end"><div><div class="nt">' + esc(versus(m)) + '</div><div class="wd nw">' + (s ? 'Kicked off ' + fmtTime(new Date(m.at)) : esc(matchWhen(m))) + '</div></div>' + (s ? '<div class="nt">' + s.s + '</div>' : crests(m)) + '</div>');
+  $('spBody').innerHTML = '<div class="spl' + (live ? ' live' : '') + '"><div class="card nm">' + top + '</div><div class="sp2">' +
+    (live ? '<div class="card"><div class="wh">Match stats</div>' + nums() + '</div><div class="card"><div class="wh">Goals and cards</div>' + evs() + '</div>'
+      : '<div class="card"><div class="wh">Coming up</div>' + fb.next.filter(x => x !== m).slice(0, 6).map(x => line(x, fmtTime(new Date(x.at)))).join('') + '</div>' +
+        '<div class="card"><div class="wrow"><span class="wh">Results</span>' + fbForm() + '</div>' + fb.past.slice(0, 6).map(x => line(x, x.a + '\u2013' + x.b)).join('') + '</div>') + '</div></div>' +
     '<div class="card tbl"><table><tr class="th"><td></td><td>Premier League</td><td>P</td><td>GD</td><td>Pts</td></tr>' + fb.table.map(r => '<tr' + (r.id === t.id ? ' class="me"' : '') + '><td>' + r.r + '</td><td>' + esc(r.n) + '</td><td>' + r.p + '</td><td>' + r.gd + '</td><td><b>' + r.pts + '</b></td></tr>').join('') + '</table></div>';
 }
-function sportKey(dir, ok){
-  if (ok) { if (spApps[spIdx]) openItem(spApps[spIdx]); return; }
-  if (dir === 'left' && spIdx === 0) return openMenu();
-  if (dir === 'left' || dir === 'right') { spIdx = clamp(spIdx + (dir === 'left' ? -1 : 1), 0, Math.max(0, spApps.length - 1)); paintSport(); }
-}
+function sportKey(dir){ if (dir === 'left') openMenu(); }
 
 /* ---------- Customise ----------
    Choices on the left, Home as it will look on the right. */
@@ -674,7 +789,7 @@ function customKey(dir, ok){
 /* ---------- the Greener TV page: your own websites ----------
    Sites sit under headings you name (Movies and Football to begin with). OK opens a site full screen with the ad
    blocker on; the last card under each heading adds one; the three-lines button renames, moves or removes. */
-const isFolder = s => !!s && s.logo === 'greenertv';
+const isFolder = s => !!s && s.logo === 'greenertv', isAmb = s => !!s && s.id === 'ambiance';
 const mySites = () => P.mySites || (P.mySites = []);
 const heads = () => P.heads || (P.heads = ['Movies', 'Football']);
 const headOf = k => heads().indexOf(k.g) >= 0 ? k.g : heads()[0];

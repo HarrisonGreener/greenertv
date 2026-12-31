@@ -26,10 +26,12 @@ import android.widget.TextView;
  */
 public class SearchActivity extends Activity {
     private EditText box;
+    private boolean forKey;                       // asking for a Gemini key rather than something to search for
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        forKey = getIntent().getBooleanExtra("key", false);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         float dp = getResources().getDisplayMetrics().density;
 
@@ -79,6 +81,13 @@ public class SearchActivity extends Activity {
         });
         root.addView(box, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        if (forKey) {
+            title.setText("Genie key");
+            hint.setText("Make a free key at aistudio.google.com/apikey on your phone. Type it here, or paste it with the keyboard in the Fire TV phone app.");
+            box.setHint("Your Gemini key");
+            box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            box.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        }
         setContentView(root);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
@@ -92,7 +101,7 @@ public class SearchActivity extends Activity {
     private void send() {
         String q = box.getText().toString().trim();
         if (q.isEmpty()) return;
-        startActivity(new Intent(this, MainActivity.class).putExtra("search", q)
+        startActivity(new Intent(this, MainActivity.class).putExtra(forKey ? "genieKey" : "search", q)
                 .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
         finish();
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);

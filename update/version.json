@@ -1,7 +1,7 @@
 {
-    "versionCode":  78,
-    "versionName":  "6.2",
+    "versionCode":  79,
+    "versionName":  "6.3",
     "apk":  "aurora.apk",
-    "notes":  "Pick your Home background: photo of the day, NASA, artwork or a gradient. Plus the new Home with app picks, Continue watching, simpler Films \u0026 TV and Live TV, football, radio and your own websites.",
-    "sha256":  "7c7502dea32ad2e9327a5db7dbb1e5388a87653d300dd3dd823a619dbec2c7af"
+    "notes":  "New Ambiance scenes, like a fire, a fish tank or rain. Football shows the live score and match stats while your team plays. You can add your own free Genie key in Settings.",
+    "sha256":  "8d18da04b86e6643a515255d761f9625bd9a9ad6d41ff0949764f94349e34737"
 }

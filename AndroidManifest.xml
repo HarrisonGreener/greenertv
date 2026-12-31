@@ -79,6 +79,15 @@
             android:hardwareAccelerated="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" />
 
+        <activity
+            android:name=".AmbiActivity"
+            android:exported="false"
+            android:process=":site"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"
+            android:screenOrientation="landscape"
+            android:hardwareAccelerated="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" />
+
         <service
             android:name=".HomeWatcher"
             android:label="@string/watcher_name"

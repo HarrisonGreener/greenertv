@@ -235,6 +235,8 @@ public class MainActivity extends Activity {
         if (web == null) return;
         if (intent.getBooleanExtra("sleep", false)) { web.evaluateJavascript("window.auroraGoodnight && auroraGoodnight()", null); return; }
         // Words from the Search box: show the results row.
+        String key = intent.getStringExtra("genieKey");
+        if (key != null) { web.evaluateJavascript("window.auroraKey && auroraKey(" + JSONObject.quote(key) + ")", null); return; }
         String q = intent.getStringExtra("search");
         if (q != null) { web.evaluateJavascript("window.auroraSearch && auroraSearch(" + JSONObject.quote(q) + ")", null); return; }
         // Brought back over Amazon's home screen: back to Aurora's Home, keeping your place on it.
@@ -546,6 +548,83 @@ public class MainActivity extends Activity {
         public void openAccessibilitySettings() {
             try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
         }
+
+        /** Ambiance: a scene, full screen, over the still picture Home is showing. */
+        @JavascriptInterface
+        public void openScene(String video, int from, boolean silent) {
+            startActivity(new Intent(MainActivity.this, AmbiActivity.class).putExtra("video", video).putExtra("from", from).putExtra("silent", silent),
+                    android.app.ActivityOptions.makeCustomAnimation(MainActivity.this, 0, 0).toBundle());
+        }
+
+        /** The emulator Greener Games opens: RetroArch, whichever version this TV has. */
+        private String retroArch() {
+            for (String p : new String[]{ "com.retroarch.ra32", "com.retroarch", "com.retroarch.aarch64" }) {
+                try { getPackageManager().getPackageInfo(p, 0); return p; } catch (PackageManager.NameNotFoundException ignored) { }
+            }
+            return null;
+        }
+
+        /** Greener TV's shared folder: it needs no permission here, and RetroArch can read it too. */
+        private java.io.File gamesFolder() {
+            java.io.File[] d = getExternalMediaDirs();
+            if (d.length == 0 || d[0] == null) return null;
+            java.io.File f = new java.io.File(d[0], "Games");
+            f.mkdirs();
+            return f;
+        }
+
+        /** The PlayStation games in the Games folder: { ready: RetroArch is here, games: [{ name, file }] }. */
+        @JavascriptInterface
+        public String games() {
+            JSONObject out = new JSONObject();
+            JSONArray list = new JSONArray();
+            try {
+                out.put("ready", retroArch() != null);
+                java.io.File dir = gamesFolder();
+                java.util.List<java.io.File> found = new java.util.ArrayList<>();
+                java.io.File[] top = dir == null ? null : dir.listFiles();
+                if (top != null) for (java.io.File f : top) {
+                    java.io.File[] in = f.isDirectory() ? f.listFiles() : new java.io.File[]{ f };       // a game can have a folder of its own
+                    if (in != null) for (java.io.File g : in) if (g.isFile()) found.add(g);
+                }
+                java.util.Set<String> parts = new java.util.HashSet<>();       // discs an .m3u lists are one game
+                for (java.io.File f : found) if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".m3u")) {
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                        for (String l; (l = r.readLine()) != null; ) if (!l.trim().isEmpty()) parts.add(new java.io.File(f.getParentFile(), l.trim()).getPath());
+                    } catch (java.io.IOException ignored) { }
+                }
+                java.util.Collections.sort(found, new java.util.Comparator<java.io.File>() { @Override public int compare(java.io.File a, java.io.File b) { return a.getName().compareToIgnoreCase(b.getName()); } });
+                for (java.io.File f : found) {
+                    String n = f.getName();
+                    if (!n.toLowerCase(java.util.Locale.ROOT).matches(".+\\.(cue|chd|pbp|m3u|iso)") || parts.contains(f.getPath())) continue;
+                    list.put(new JSONObject().put("name", n.substring(0, n.lastIndexOf('.'))).put("file", f.getPath()));
+                }
+                out.put("games", list);
+            } catch (org.json.JSONException ignored) { }
+            return out.toString();
+        }
+
+        /** Open one game straight in RetroArch with its PlayStation player. */
+        @JavascriptInterface
+        public boolean playGame(String file) {
+            String p = retroArch();
+            java.io.File dir = gamesFolder(), f = new java.io.File(file);
+            if (p == null || dir == null || !f.isFile() || !f.getPath().startsWith(dir.getPath() + "/")) return false;
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).killBackgroundProcesses(p);       // left open, it would carry on with the last game
+            closeOthers(p);
+            String data = "/data/data/" + p, own = "/storage/emulated/0/Android/data/" + p + "/files";
+            Intent i = new Intent().setClassName(p, "com.retroarch.browser.retroactivity.RetroActivityFuture")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .putExtra("ROM", f.getPath()).putExtra("LIBRETRO", data + "/cores/pcsx_rearmed_libretro_android.so")
+                    .putExtra("CONFIGFILE", own + "/retroarch.cfg").putExtra("DATADIR", data)
+                    .putExtra("SDCARD", "/storage/emulated/0").putExtra("EXTERNAL", own)
+                    .putExtra("QUITFOCUS", "");       // closes itself when you leave: left running, it can't start another game
+            try { startActivity(i, fade()); return true; } catch (Exception e) { return false; }
+        }
+
+        /** A box for a Gemini key, using Fire TV's own keyboard (which the Fire TV phone app can type into). */
+        @JavascriptInterface
+        public void askGenieKey() { startActivity(new Intent(MainActivity.this, SearchActivity.class).putExtra("key", true), fade()); }
 
         /** Open a website from Home, full screen with the ad blocker. */
         @JavascriptInterface
