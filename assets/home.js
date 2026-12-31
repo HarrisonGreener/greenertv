@@ -441,7 +441,7 @@ window.auroraRows = o => {
 /* Titles the app itself says you're part-way through, then ours, newest first. */
 function renderWatch(){
   const own = []; Object.keys(rows).forEach(p => rows[p].forEach(r => { if (r.p > 0 && r.max && r.p / r.max < .95 || /continu|resume/i.test(r.group)) own.push(Object.assign({}, r, { pos:r.p, dur:r.max, pc:r.max <= 300 })); }));
-  cont = watch.filter(e => e.title && appBy(e.pkg)).concat(own.filter(r => !watch.some(e => e.pkg === r.pkg && same(e.title, r.title)))).sort((a, b) => b.at - a.at).slice(0, 12);
+  cont = watch.filter(e => appBy(e.pkg)).concat(own.filter(r => !watch.some(e => e.pkg === r.pkg && same(e.title, r.title)))).sort((a, b) => b.at - a.at).slice(0, 12);
   const html = cont.map(e => wCard(e, true)).join('');
   if (html !== cwKey) $('cwRow').innerHTML = cwKey = html;
   warmRows();
@@ -574,12 +574,15 @@ function homeKey(dir, ok, rep){
 }
 
 /* ---------- the menu: the three-lines button ---------- */
-const MENU_ALL = [['home', 'Home'], ['films', 'Films & TV'], ['live', 'Live TV'], ['football', 'Football'], ['apps', 'Apps'], ['radio', 'Radio'], ['amb', 'Ambiance'], ['games', 'Games'], ['search', 'Search'], ['custom', 'Customise'], ['settings', 'Settings']];
-let MENU = MENU_ALL, MENU_BIG = 8, mIdx = 0;
+const MENU_ALL = [['home', 'Home'], ['films', 'Films & TV'], ['live', 'Live TV'], ['football', 'Football'], ['games', 'Games'], ['apps', 'Apps'], ['radio', 'Radio'], ['amb', 'Ambiance'], ['search', 'Search'], ['custom', 'Customise'], ['settings', 'Settings']];
+let MENU = MENU_ALL, MENU_BIG = 8, mIdx = 0, menuPage = '';       // menuPage: the page opened from the menu, so Back returns there
+let menuFrom = null;       // the page the menu was opened over
 function openMenu(){
+  menuFrom = layer === 'home' ? null : { layer, page:menuPage }; menuPage = '';
   MENU = loadGames().ready ? MENU_ALL : MENU_ALL.filter(m => m[0] !== 'games'); MENU_BIG = MENU.length - 3;      // Games only with RetroArch on this TV
   $('mBig').classList.toggle('eight', MENU_BIG > 7);
-  mIdx = layer === 'sport' ? 3 : layer === 'amb' ? 6 : layer === 'games' ? 7 : { wid:0, dock:0, aprow:0, cont:1, posters:1, fapps:1, live:2, radio:5, foot:3 }[hZone] || 0;
+  const on = { sport:'football', amb:'amb', games:'games', tvg:'live', radio:'radio' }[layer] || { cont:'films', posters:'films', fapps:'films', live:'live', radio:'radio', foot:'football' }[hZone];
+  mIdx = Math.max(0, MENU.findIndex(m => m[0] === on));
   if (layer !== 'home') $(layer).classList.add('hidden'); else pushNav();
   layer = 'menu';
   $('mBig').innerHTML = MENU.slice(0, MENU_BIG).map(m => '<div class="mw"><b>' + esc(m[1]) + '</b></div>').join('');
@@ -587,18 +590,24 @@ function openMenu(){
   $('menu').classList.remove('hidden'); paintMenu();
 }
 function paintMenu(){ $('menu').querySelectorAll('.mw').forEach((e, i) => e.classList.toggle('focus', i === mIdx)); }
-function closeMenu(viaBack){ $('menu').classList.add('hidden'); if (layer === 'menu') layer = 'home'; if (!viaBack) popNavSilently(); focusHome(); }
+function closeMenu(viaBack){ radioBack(); $('menu').classList.add('hidden'); if (layer === 'menu') layer = 'home'; if (!viaBack) popNavSilently(); focusHome(); }
+// Right or the three-lines button: put the menu away, back to whatever it was opened over.
+function leaveMenu(){
+  if (!menuFrom) return closeMenu();
+  $('menu').classList.add('hidden'); layer = menuFrom.layer; menuPage = menuFrom.page; $(layer).classList.remove('hidden');
+}
 function menuKey(dir, ok){
   if (ok) return menuGo(MENU[mIdx][0]);
   if (dir === 'down') mIdx = mIdx < MENU_BIG ? mIdx + 1 : mIdx;
   else if (dir === 'up') mIdx = mIdx >= MENU_BIG ? MENU_BIG - 1 : Math.max(0, mIdx - 1);
   else if (mIdx >= MENU_BIG) mIdx = clamp(mIdx + (dir === 'left' ? -1 : 1), MENU_BIG, MENU.length - 1);
-  else if (dir === 'right') return closeMenu();
+  else if (dir === 'right') return leaveMenu();
   paintMenu();
 }
 function menuGo(k){
   closeMenu(false);
-  const page = { football:openSport, amb:openAmb, games:openGames, apps:openAll, search:startSearch, custom:openCustom, settings:openSettings }[k];
+  const page = { live:openTvg, radio:openRadio, football:openSport, amb:openAmb, games:openGames, apps:openAll, search:startSearch, custom:openCustom, settings:openSettings }[k];
+  if (['live', 'radio', 'football', 'amb', 'games', 'apps'].includes(k)) menuPage = k;
   if (page) return NATIVE ? page() : setTimeout(page, 60);     // in a browser, let the history step back first
   if (k === 'home') return goTop();
   if (k === 'films') pIdx = cwI = 0;
@@ -615,7 +624,7 @@ function paintFilms(){
   for (let k = 0; k < a.length; k++) a[k].classList.toggle('focus', inApps && k === fmA);
   $('filmsBox').classList.toggle('inapps', inApps); $('filmsBox').classList.toggle('live', on);
   if (!r) return;
-  const html = '<b>' + esc(r.title) + '</b><em>' + (inCont ? [wName(r), wLeft(r)] : [r.provName, r.t === 'tv' ? 'Series' : 'Film', r.year, +r.rating ? '\u2605 ' + r.rating : '']).filter(Boolean).map(esc).join('  \u00b7  ') + '</em><span>' + esc(r.overview || '') + '</span>';
+  const html = '<b>' + esc(r.title || 'Carry on in ' + wName(r)) + '</b><em>' + (inCont ? [wName(r), wLeft(r)] : [r.provName, r.t === 'tv' ? 'Series' : 'Film', r.year, +r.rating ? '\u2605 ' + r.rating : '']).filter(Boolean).map(esc).join('  \u00b7  ') + '</em><span>' + esc(r.overview || '') + '</span>';
   if (html !== fmHtml) $('fmInfo').innerHTML = fmHtml = html;
   softArt('fmArt', r.k ? r : Object.assign({}, r, { k:r.title }));
   cwP = byWhole($('cwRow'), $('cwView'), cwI, cwP);
@@ -630,42 +639,59 @@ function byWhole(row, view, i, first){
   return first;
 }
 /* ---------- Ambiance ----------
-   Big pictures of scenes (scenes.js). Pick one and its still picture fills the screen at once; the moving scene then
-   fades in over it (AmbiActivity). OK there turns the sound on or off, Back leaves. Only natural sound plays, never music. */
-const SCENES = window.GREENER_SCENES || [], AM_COLS = 4;
-let amIdx = 0, amOn = false, amT;
+   The scene you're on fills the screen, with the names of them all as big words down the side (scenes.js). OK fades the
+   words away and the picture starts to move (AmbiActivity). OK there turns the sound on or off, Back returns.
+   Only natural sound plays, never music. */
+const SCENES = window.GREENER_SCENES || [];
+let amIdx = 0, amOn = false, amT, amTimer = false, amShown = '';       // amTimer: on the sleep timer; amShown: the picture that's up
 const sceneSmall = s => 'https://i.ytimg.com/vi/' + s.yt + '/hq2.jpg';
 const sceneBig = s => 'https://i.ytimg.com/vi/' + s.yt + '/maxres2.jpg';
 function openAmb(){
-  layer = 'amb'; amIdx = 0; endScene(); $('amb').classList.remove('hidden'); pushNav();
-  if (!$('amIn').children.length) $('amIn').innerHTML = SCENES.map(s => '<div class="amc"><img src="' + sceneSmall(s) + '" alt=""><b>' + esc(s.n) + '</b></div>').join('');
+  layer = 'amb'; amTimer = false; endScene(); $('amb').classList.remove('hidden'); pushNav();
+  amIdx = Math.max(0, SCENES.findIndex(s => s.yt === localStorage.getItem('greener.scene')));       // the one you had on last
+  if (!$('amIn').children.length) $('amIn').innerHTML = SCENES.map(s => '<b>' + esc(s.n) + '</b>').join('');
   paintAmb();
 }
-function closeAmb(){ $('amb').classList.add('hidden'); if (layer === 'amb') { layer = 'home'; focusHome(); } }
+function closeAmb(){ clearTimeout(amT); $('amb').classList.add('hidden'); if (layer === 'amb') { layer = 'home'; focusHome(); } }
 function paintAmb(){
-  const c = $('amIn').children, left = sleepLeft();
-  for (let i = 0; i < c.length; i++) c[i].classList.toggle('focus', i === amIdx);
-  $('amSleep').textContent = left ? 'Sleeps in ' + minsText(left) : 'Sleep timer off'; $('amSleep').classList.toggle('focus', amIdx < 0);
-  if (amIdx < 0) return;
-  const el = c[amIdx], room = $('amView').clientHeight;
-  $('amIn').style.transform = 'translateY(' + -Math.max(0, Math.min(el.offsetTop - room * .4, $('amIn').scrollHeight - room)) + 'px)';
-  clearTimeout(amT); amT = setTimeout(() => { new Image().src = sceneBig(SCENES[amIdx] || SCENES[0]); }, 350);      // ready for the press
+  const c = $('amIn').children, n = c.length, left = sleepLeft();
+  for (let i = 0; i < n; i++) {                       // the words go round for ever, the chosen one always in the same place
+    let k = (((i - amIdx) % n) + n) % n; if (k > n / 2) k -= n;
+    const far = Math.abs(k);
+    c[i].style.transform = 'translateY(' + (k * 4.7 + Math.sign(k) * .9).toFixed(2) + 'vw) scale(' + (k ? .62 : 1) + ')';
+    c[i].style.opacity = k ? [0, .74, .52, .3][far] || 0 : amTimer ? .74 : 1;
+    c[i].classList.toggle('jump', far > 4);           // out of sight: move to the other end without crossing the screen
+  }
+  $('amSleep').textContent = left ? 'Sleeps in ' + minsText(left) : 'Sleep timer off'; $('amSleep').classList.toggle('focus', amTimer);
+  if (!amOn) showScene(SCENES[amIdx]);
+}
+/* The picture behind: the small one at once, then the sharp one if you stay. Only two are ever kept. */
+function showScene(s){
+  clearTimeout(amT); if (!s || amShown === sceneBig(s)) return;
+  const put = async (url, ok) => {
+    const p = new Image(); p.src = url;
+    try { await p.decode(); } catch (e) { return; }
+    if (SCENES[amIdx] !== s || (ok && !ok(p)) || $('amb').classList.contains('hidden') || amOn) return;
+    const box = $('amBack'); while (box.children.length > 1) box.firstChild.remove();
+    amShown = url; box.appendChild(p); p.getBoundingClientRect(); p.className = 'on';
+  };
+  if (amShown !== sceneSmall(s)) put(sceneSmall(s), () => amShown !== sceneBig(s));
+  amT = setTimeout(() => put(sceneBig(s), p => p.naturalWidth > 400), 260);
 }
 function ambKey(dir, ok){
   if (amOn) return;
-  if (amIdx < 0) { if (ok) nextSleep(); else if (dir === 'down') amIdx = 0; else if (dir === 'left') return openMenu(); return paintAmb(); }
-  if (ok) return playScene(SCENES[amIdx]);
-  if (dir === 'left') { if (amIdx % AM_COLS === 0) return openMenu(); amIdx--; }
-  else if (dir === 'right') { if (amIdx % AM_COLS < AM_COLS - 1 && amIdx < SCENES.length - 1) amIdx++; }
-  else if (dir === 'up') amIdx = amIdx < AM_COLS ? -1 : amIdx - AM_COLS;
-  else if (amIdx + AM_COLS < SCENES.length) amIdx += AM_COLS;
-  else if (Math.floor(amIdx / AM_COLS) < Math.floor((SCENES.length - 1) / AM_COLS)) amIdx = SCENES.length - 1;
+  const n = SCENES.length;
+  if (amTimer) { if (ok) nextSleep(); else if (dir) amTimer = false; }
+  else if (ok) return playScene(SCENES[amIdx]);
+  else if (dir === 'left') return openMenu();
+  else if (dir === 'right') amTimer = true;
+  if (!ok && (dir === 'up' || dir === 'down')) amIdx = (amIdx + (dir === 'up' ? n - 1 : 1)) % n;
   paintAmb();
 }
 async function playScene(s){
   if (amOn) return;
-  amOn = true; radioOff();
-  const st = $('amStill'), pic = new Image(); st.innerHTML = '<img src="' + sceneSmall(s) + '" alt=""><i class="aml"></i>'; st.classList.remove('hidden'); requestAnimationFrame(() => st.classList.add('on'));
+  amOn = true; radioOff(); clearTimeout(amT); try { localStorage.setItem('greener.scene', s.yt); } catch (e) {}
+  const st = $('amStill'), pic = new Image(); st.innerHTML = '<img src="' + (amShown === sceneBig(s) ? amShown : sceneSmall(s)) + '" alt=""><i class="aml"></i>'; st.classList.remove('hidden'); requestAnimationFrame(() => st.classList.add('on'));
   pic.src = sceneBig(s);
   await Promise.race([(pic.decode ? pic.decode() : Promise.resolve()).then(() => { if (amOn && pic.naturalWidth > 400) st.querySelector('img').replaceWith(pic); }, () => {}), new Promise(r => setTimeout(r, 1500))]);
   await new Promise(r => setTimeout(r, 380));                // let the still finish fading in before the player opens over it

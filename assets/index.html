@@ -31,7 +31,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);c
 .wxp .wcity{color:var(--muted);padding-left:.55vw;margin-left:.1vw;border-left:1px solid rgba(255,255,255,.2)}
 .meta svg{width:1.3vw;height:1.3vw}
 #homeView{position:absolute;top:17vh;left:0;right:0;bottom:0;overflow:hidden}
-#homeInner{transition:transform .45s var(--ease)}
+#homeInner{transition:transform .34s var(--ease)}
 #recs{display:none}
 body.recs #homeView{top:0}
 body.recs #recs{display:block}
@@ -178,7 +178,7 @@ body[data-focus="greener"]{--g1:#c4f5d2;--g2:#ffffff;--g3:#8fd3a6}
 /* Greener: a slowly turning ring of pale greens, white and soft grey. Only the focused item animates, so it stays light on the Fire TV. */
 @property --gspin{syntax:'<angle>';initial-value:0deg;inherits:false}
 body[data-focus="greener"] .tile::before,body[data-focus="greener"] .wg::before,body[data-focus="greener"] .poster::before,body[data-focus="greener"] .st .sa::before,body[data-focus="greener"] #gnRow .music::before,body[data-focus="greener"] .cw::before{border:0;padding:4px;background:conic-gradient(from var(--gspin),#bff3cc,#ffffff,#9fdcb2,#c9cfcc,#eafff1,#7fc79b,#dfe4e1,#bff3cc);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.focus::before,body[data-focus="greener"] .poster.focus::before,body[data-focus="greener"] .st.focus .sa::before,body[data-focus="greener"] #gnRow .music.focus::before,body[data-focus="greener"] .cw.focus::before{animation:gspin 3.5s linear 2}
+body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.focus::before,body[data-focus="greener"] .poster.focus::before,body[data-focus="greener"] .st.focus .sa::before,body[data-focus="greener"] #gnRow .music.focus::before,body[data-focus="greener"] .cw.focus::before{animation:gspin 1.2s ease-out}
 @keyframes gspin{to{--gspin:360deg}}
 #bgfx{position:fixed;left:-25vw;top:-25vh;width:150vw;height:150vh;z-index:-1;pointer-events:none;animation:drift 38s ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(8vw,-6vh) rotate(18deg)}100%{transform:translate(-6vw,5vh) rotate(-12deg)}}
@@ -326,6 +326,7 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.fo
 </div>
 
 <div id="menu" class="layer hidden"><img class="mlogo" src="logo-greener.svg" alt="Greener"><div id="mBig"></div><div id="mSmall"></div></div>
+<div id="radio" class="layer hidden"><div class="pgh">Radio</div></div>
 <div id="sport" class="layer hidden"><div class="pgh">Football</div><div id="spBody"></div></div>
 <div id="custom" class="layer hidden"><div class="pgh">Customise Home</div><div id="cRows"></div><div id="cPrev"></div><div class="chint">Left and right change the choice. Up and down move between them. Back when you’re happy.</div></div>
 <div id="search" class="layer hidden">
@@ -334,9 +335,9 @@ body[data-focus="greener"] .tile.focus::before,body[data-focus="greener"] .wg.fo
   <div id="srView"><div id="srGrid"></div></div>
 </div>
 <div id="gtv" class="layer hidden"><div class="gtop"><img src="logo-greenertv.svg" alt="Greener TV"><div id="gtCap"></div></div><div id="gtView"><div id="gtIn"></div></div></div>
-<div id="amb" class="layer hidden"><div class="gtop"><div class="pgh">Ambiance</div><div id="amSleep"></div></div><div id="amView"><div id="amIn"></div></div></div>
+<div id="amb" class="layer hidden"><div id="amBack"></div><img id="amTop" src="logo-greener.svg" alt="Greener"><div id="amIn"></div><div id="amSleep"></div></div>
 <div id="amStill" class="hidden"></div>
-<div id="games" class="layer hidden"><div class="gtop"><div class="pgh">Greener Games</div><div id="gmName"></div></div><div id="gmView"><div id="gmIn"></div></div><div id="gmNone" class="hidden">Your PlayStation games will show up here.</div></div>
+<div id="games" class="layer hidden"><div id="gmBg"></div><img id="gmLogo" src="logo-greenergames.svg" alt="Greener Games"><div id="gmIn"></div><div id="gmQr"></div><div id="gmName"></div><div id="gmQrT"></div><div id="gmRow"><div id="gmPad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6.5h9a5 5 0 0 1 4.9 4.1l.9 4.7a2.6 2.6 0 0 1-4.6 2.1L16 15.200H8l-1.700 2.200a2.600 2.600 0 0 1-4.600-2.100l.9-4.700a5 5 0 0 1 4.900-4.100z"/><path d="M8 9.300v3M6.500 10.800h3M15 11.800h.01M17.300 9.800h.01"/></svg><span id="gmPadT"></span></div><div id="gmPlus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div><div id="gmHint"></div><div id="gmFree"></div></div>
 <div id="tvg" class="layer hidden">
   <div class="pgh">TV guide</div>
   <div id="tgInfo"><div id="tgPic"></div><div id="tgText"><div id="tgChan"></div><div id="tgTitle"></div><div id="tgWhen"></div><div id="tgNext"></div><div id="tgHint"></div></div></div>
@@ -798,7 +799,7 @@ let tgRow = 0, tgT = 0, tgStart = 0, tgTop = 0, tgEv = null;
 const half = ms => Math.floor(ms / 18e5) * 18e5;
 const minsLeft = ms => { const m = Math.max(1, Math.round(ms / 60e3)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
 function openTvg(){
-  if (!guideList.length) { getGuide(true); return toast('Getting the TV guide\u2026 try again in a moment'); }
+  if (!guideList.length) { menuPage = ''; getGuide(true); return toast('Getting the TV guide\u2026 try again in a moment'); }
   if (layer !== 'tvg') pushNav();
   layer = 'tvg'; $('tvg').classList.remove('hidden');
   tgT = Date.now(); tgStart = half(tgT); tgRow = 0; tgTop = 0;
@@ -985,7 +986,7 @@ function paintSleep(){
   p.innerHTML = left ? MOON + 'Off in ' + minsText(left) : '';
   const c = document.querySelector('#rRow .st.sleepc');
   if (c) { c.classList.toggle('set', !!left); c.querySelector('.sg').textContent = left ? 'Off in ' + minsText(left) : 'Off'; }
-  if (layer === 'home' && hZone === 'radio') paintRadioRow();
+  if (rdOn()) paintRadioRow();
 }
 window.auroraGoodnight = () => {
   if (rdNow) { rdNow = null; rdState = 'stopped'; if (rdAudio) { rdAudio.pause(); rdAudio = null; } paintPill(); }
@@ -1013,20 +1014,21 @@ const RD_SHOW = { 'BBC Sussex':'bbcsurrey', 'BBC Radio 1':'bbcradio1', 'BBC Radi
 const RD_BAUER = { 'Greatest Hits':'Greatest Hits Radio', 'Greatest Hits Radio':'Greatest Hits Radio', Magic:'Magic Radio', KISS:'KISS', 'Absolute Radio':'Absolute Radio', 'Planet Rock':'Planet Rock' };
 const RD_COL = [[/heart/i, '#a5122a'], [/capital/i, '#1c55c4'], [/smooth/i, '#5f0f9a'], [/more radio/i, '#045f64'], [/greatest/i, '#0b7f8c'], [/hits radio/i, '#2320b0'], [/radio 1$/i, '#2b2b2b'], [/radio 2/i, '#b85c00'], [/radio 3/i, '#a8182a'], [/radio 4/i, '#0d3f9c'], [/5 live/i, '#0a7f97'], [/6 music/i, '#0d6b4c'], [/world/i, '#8c1717'], [/magic/i, '#003c82'], [/kiss/i, '#7a1080'], [/absolute/i, '#7a2380'], [/classic/i, '#7d1f33'], [/gold/i, '#80601a'], [/lbc/i, '#12326b'], [/talk/i, '#173a63'], [/times/i, '#1d4a46'], [/sussex/i, '#8a3c05']];
 const rdCol = n => (RD_COL.find(x => x[0].test(n)) || [0, '#26302a'])[1];
-const RD_COLS = 5;                                // stations across
+let RD_COLS = 5;                                // stations across
 let rdTrack = {}, rdShows = {}, rdShowsAt = 0, rdAsk = 0, rBigHtml = '';
 window.auroraTrack = (u, title, art) => { rdTrack[u] = { t:title, art, at:Date.now() }; paintBig(); };
 window.auroraShows = list => { rdShows = {}; list.forEach(x => rdShows[x.n] = x); rdShowsAt = Date.now(); paintBig(); };
 function rdLook(){                                 // ask about the station on show, once you've settled on it
   clearTimeout(rdAsk);
   rdAsk = setTimeout(() => {
-    const s = rdShown(); if (!s || document.hidden || layer !== 'home' || hZone !== 'radio' || !NATIVE || !NATIVE.radioTrack) return;
+    const s = rdShown(); if (!s || document.hidden || !rdOn() || !NATIVE || !NATIVE.radioTrack) return;
     if (RD_BAUER[s.n]) { if (Date.now() - rdShowsAt > 60e3) { rdShowsAt = Date.now(); NATIVE.radioShows(); } }
     else if (/musicradio|thisisdax|xrad/.test(s.u) && Date.now() - ((rdTrack[s.u] || {}).at || 0) > 25e3) { rdTrack[s.u] = Object.assign({ t:'' }, rdTrack[s.u], { at:Date.now() }); NATIVE.radioTrack(s.u); }
   }, 600);
 }
-setInterval(() => { if (layer === 'home' && hZone === 'radio') { rdLook(); paintBig(); } }, 30000);
-const rdShown = () => { const f = rdList[rdI]; return f && (f.sleep || f.find) ? f : hZone === 'radio' ? f : rdNow || f; };
+setInterval(() => { if (rdOn()) { rdLook(); paintBig(); } }, 30000);
+const rdOn = () => layer === 'radio' || (layer === 'home' && hZone === 'radio');       // on the stations, on Home or on Radio's own page
+const rdShown = () => { const f = rdList[rdI]; return f && (f.sleep || f.find) ? f : layer === 'radio' || hZone === 'radio' ? f : rdNow || f; };
 function rdInfo(s){
   const b = rdShows[RD_BAUER[s.n]], k = RD_SHOW[s.n], o = k && guide && guide[k] ? onNow({ guideAs:k, name:s.n }) : null, tr = rdTrack[s.u];
   const show = b ? b.show : o && k !== 'bbcsurrey' ? o.title : '', until = o && k !== 'bbcsurrey' ? 'until ' + hhmm(o.end) : '';
@@ -1064,7 +1066,7 @@ function rdBuild(){
 }
 function renderRadio(focusUrl){
   $('radioBox').classList.toggle('none', !radioOn());
-  if (!radioOn()) { return; }
+  if (!radioOn() && layer !== 'radio') { return; }
   const was = focusUrl || (rdList[rdI] || {}).u;
   rdBuild();
   const at = was ? rdList.findIndex(s => s.u === was) : -1; if (at >= 0) rdI = at;
@@ -1077,14 +1079,14 @@ function paintRadioRow(){
   const cards = $('rRow').children; if (!cards.length) return;
   for (let k = 0; k < cards.length; k++) {
     const s = rdList[k];
-    cards[k].classList.toggle('focus', layer === 'home' && hZone === 'radio' && k === rdI);
+    cards[k].classList.toggle('focus', rdOn() && k === rdI);
     cards[k].classList.toggle('on', !!rdNow && !s.find && !s.sleep && s.u === rdNow.u);
   }
   $('radioBox').classList.toggle('playing', rdState === 'playing');
   // two whole rows at a time, so no station is ever cut in half
   const rows = Math.ceil(cards.length / RD_COLS), top = clamp(Math.floor(rdI / RD_COLS) - 1, 0, Math.max(0, rows - 2));
   $('rRow').style.transform = 'translateY(' + (cards[0].offsetTop - cards[top * RD_COLS].offsetTop) + 'px)';
-  paintBig(); if (hZone === 'radio') rdLook();
+  paintBig(); if (rdOn()) rdLook();
 }
 function paintPill(){
   const p = $('rdPill'); p.classList.toggle('on', !!rdNow); p.classList.toggle('playing', rdState === 'playing');
@@ -1109,6 +1111,20 @@ window.auroraRadio = st => {
   if (st === 'error') toast((rdNow ? rdNow.n : 'The station') + ' isn\u2019t answering right now');
   paintRadioRow(); paintPill();
 };
+/* Radio's own page, from the menu: the same player and stations as on Home, moved here while it's open, more of them across. */
+function openRadio(){
+  layer = 'radio'; pushNav(); RD_COLS = 8; $('radio').append($('rBig'), $('rView')); $('radio').classList.remove('hidden');
+  const at = rdNow || P.radioLast; renderRadio(at && at.u);
+}
+function radioBack(){ if ($('rBig').parentNode === $('radioBox')) return; RD_COLS = 5; $('radioBox').append($('rBig'), $('rView')); }
+function closeRadio(){ radioBack(); $('radio').classList.add('hidden'); if (layer === 'radio') { layer = 'home'; renderRadio(); focusHome(); } }
+function radioKey(dir){
+  const last = rdList.length - 1, row = i => Math.floor(i / RD_COLS);
+  if (dir === 'left') { if (rdI % RD_COLS === 0) return openMenu(); rdI--; }
+  else if (dir === 'right') { if (rdI % RD_COLS < RD_COLS - 1 && rdI < last) rdI++; }
+  else { const n = rdI + (dir === 'up' ? -RD_COLS : RD_COLS); if (n >= 0 && (n <= last || row(rdI) < row(last))) rdI = Math.min(n, last); }
+  paintRadioRow();
+}
 function radioOk(){
   const f = rdList[rdI]; if (!f) return;
   if (f.sleep) return nextSleep();
@@ -1132,7 +1148,7 @@ async function rdFind(q){
         .filter(s => s.n && !seen.has(s.n.toLowerCase()) && seen.add(s.n.toLowerCase())).slice(0, 16);
       if (!rdFound.length) toast('No stations called \u201c' + q + '\u201d');
       rdI = 0; renderRadio(rdFound.length ? rdFound[0].u : null);
-      hZone = 'radio'; focusHome();
+      if (layer !== 'radio') { hZone = 'radio'; focusHome(); }
       return;
     } catch (e) {}
   }
@@ -1142,7 +1158,7 @@ async function rdFind(q){
    A quick press does the usual thing when OK is let go. */
 let holdT = 0, holdOn = null, holdFired = false;
 function holdable(){
-  if (layer === 'home' && hZone === 'radio') return { tap:radioOk, hold:radioFav };
+  if (rdOn()) return { tap:radioOk, hold:radioFav };
   if (layer !== 'home') return null;
   if (hZone === 'cont') { const e = cont[cwI]; return { tap:() => openWatch(e), hold:() => watchInfo(e) }; }
   if (hZone === 'aprow') { const e = arItems[arI]; return e && { tap:() => openWatch(e), hold:() => watchInfo(e) }; }
@@ -1880,7 +1896,12 @@ function stopGallery(viaHist){
   if (!viaHist) popNavSilently();
 }
 setTimeout(prepareArt, 15000);   // have the first painting ready before the gallery starts
-setInterval(() => { if (!gOn && !document.hidden && P.idle > 0 && Date.now() - lastInput > P.idle * 60000) startGallery(); }, 5000);
+let idleSeen = Date.now();
+setInterval(() => {
+  // After a restart the stick's clock is weeks behind until Wi-Fi corrects it. A leap like that, or waking after a pause, isn't time spent idle.
+  const now = Date.now(); if (Math.abs(now - idleSeen - 5000) > 10000) lastInput = now; idleSeen = now;
+  if (!gOn && !document.hidden && P.idle > 0 && now - lastInput > P.idle * 60000) startGallery();
+}, 5000);
 
 /* ---------- Back ----------
    The Fire TV app calls auroraBack(); a browser preview uses history entries. Either way Back steps
@@ -1889,29 +1910,39 @@ let hDepth = 1, suppressPop = 0;
 function pushNav(){ if (NATIVE) return; hDepth++; history.pushState({ d:hDepth }, '', '#' + hDepth); }
 function popNavSilently(){ if (!NATIVE && hDepth > 1) { suppressPop++; history.back(); } }
 function backAction(){
+  const was = layer, did = backStep(), k = menuPage;
+  if (k && layer === 'home' && ['sport', 'amb', 'games', 'all', 'tvg', 'radio'].includes(was)) {       // opened from the menu: back to it, on the same word
+    menuPage = '';
+    const again = () => { openMenu(); mIdx = Math.max(0, MENU.findIndex(m => m[0] === k)); paintMenu(); };
+    if (NATIVE) again(); else setTimeout(again, 0);
+  }
+  return did;
+}
+function backStep(){
   if (layer === 'gallery') { stopGallery(true); return true; }
   if (layer === 'kbd') { closeKb(true); return true; }
   if (layer === 'settings') { popPage(true); return true; }
   if (layer === 'all') { closeAll(); return true; }
   if (layer === 'search') { closeSearch(); return true; }
   if (layer === 'amb') { if (amOn) endScene(); else closeAmb(); return true; }
-  if (layer === 'games') { closeGames(); return true; }
+  if (layer === 'games') { if (gmAdd) closeAdd(); else closeGames(); return true; }
   if (layer === 'gtv') { closeGtv(); return true; }
   if (layer === 'genie') { closeGenie(); return true; }
   if (layer === 'tvg') { closeTvg(); return true; }
   if (layer === 'info') { closeInfo(true); return true; }
   if (layer === 'menu') { closeMenu(true); return true; }
+  if (layer === 'radio') { closeRadio(); return true; }
   if (layer === 'sport') { closeSport(); return true; }
   if (layer === 'custom') { closeCustom(); return true; }
   if (layer === 'home' && !startTop && hZone !== zones()[0]) { goTop(); return NATIVE ? true : false; }   // Back on Home: up to the top
   return false;
 }
 window.auroraBack = () => backAction();
-window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (layer === 'home' || layer === 'sport' || layer === 'games' || (layer === 'amb' && !amOn)) openMenu(); else if (layer === 'menu') closeMenu(); else if (layer === 'all') allAppOptions(); else if (layer === 'gtv') gtvOptions();; };
+window.auroraMenu = () => { lastInput = Date.now(); if (layer === 'gallery') stopGallery(true); if (['home', 'sport', 'games', 'radio', 'tvg'].includes(layer) || (layer === 'amb' && !amOn)) openMenu(); else if (layer === 'menu') leaveMenu(); else if (layer === 'all') allAppOptions(); else if (layer === 'gtv') gtvOptions();; };
 window.auroraHome = () => {                       // the Home button: close everything, back to the top
-  hideOpening(); if (gOn) stopGallery(true);
+  menuPage = ''; hideOpening(); if (gOn) stopGallery(true);
   ['kbd', 'settings', 'tvg', 'info', 'menu', 'sport', 'custom'].forEach(x => $(x).classList.add('hidden'));
-  closeAll(); closeSearch(); endScene(); closeAmb(); closeGames(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
+  closeAll(); closeSearch(); endScene(); closeAmb(); closeGames(); closeRadio(); closeGtv(); closeGenie(); layer = 'home'; kb = null; startTop = true; renderHome();
 };
 window.auroraBackHome = window.auroraHome;
 window.auroraResume = () => { setTimeout(autoUpdate, 4000); setTimeout(hideOpening, 350); setTimeout(endScene, 60); lastInput = Date.now(); if (gOn) stopGallery(true); loadInstalled(); renderHome(); loadLive(); refreshInfo(); setTimeout(mergeWatch, 600); };
@@ -1947,7 +1978,7 @@ document.addEventListener('keydown', e => {
     const h = holdable();
     if (h) { holdOn = h; holdT = setTimeout(() => { holdFired = true; const x = holdOn; holdOn = null; if (x) x.hold(); }, 550); e.preventDefault(); return; }
   }
-  if ((k === 85 || k === 179) && layer === 'home' && (rdNow || P.radioLast)) { e.preventDefault(); if (rdNow) radioOff(); else radioPlay(P.radioLast); return; }
+  if ((k === 85 || k === 179) && (layer === 'home' || layer === 'radio') && (rdNow || P.radioLast)) { e.preventDefault(); if (rdNow) radioOff(); else radioPlay(P.radioLast); return; }
   if (k === 93 || k === 82) { e.preventDefault(); window.auroraMenu(); return; }   // Menu key in a browser preview
   if (layer === 'kbd') {
     if (dir) moveKey(dir);
@@ -1978,6 +2009,7 @@ document.addEventListener('keydown', e => {
   if (layer === 'tvg') { if (dir || ok) { tvgKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'info') { if (dir || ok) { infoKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'menu') { if (dir || ok) { menuKey(dir, ok); e.preventDefault(); } return; }
+  if (layer === 'radio') { if (dir) { radioKey(dir); e.preventDefault(); } return; }
   if (layer === 'sport') { if (dir || ok) { sportKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'custom') { if (dir || ok) { customKey(dir, ok); e.preventDefault(); } return; }
   if (layer === 'amb') { if (dir || ok) { ambKey(dir, ok); e.preventDefault(); } return; }
@@ -1995,7 +2027,7 @@ document.addEventListener('keydown', e => {
 
 </script>
 <script src="sites.js"></script>
-<script src="scenes.js"></script><script src="games.js"></script>
+<script src="scenes.js"></script><script src="qr.js"></script><script src="games.js"></script>
 <script src="home.js"></script>
 <script>
 'use strict';

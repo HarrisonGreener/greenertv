@@ -21,7 +21,7 @@ window.RADIO = [{"g":"sussex","n":"BBC Sussex","u":"https://as-hls-ww-live.akama
 {"g":"music","n":"Absolute Radio","u":"http://stream-ar.planetradio.co.uk/absoluteradiohigh.aac??direct=true&aw_0_1st.playerid=BMUK_Airable&aw_0_1st.skey=6778249992&aw_0_1st.bauer_loggedin=true%20#EXTINF:0,Absolute%2080s","l":"https://www.radioportal.ecatolico.com/images/stations/absoluteradio.webp"},
 {"g":"music","n":"Radio X","u":"http://media-the.musicradio.com/RadioXUK","l":"http://www.radiox.co.uk/assets_v4r/xfm/img/favicon-196x196.png"},
 {"g":"music","n":"Classic FM","u":"https://ice-sov.musicradio.com/ClassicFMHD?hdauth=:2000000000:a290d4b39a16153061d4c743008b9fe8d424a7e5ec6469d40acf51fdcd336e80","l":"https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/bd/a7/bf/bda7bf4f-16e9-6b60-0d87-a39d432b505e/AppIcon-1x_U007emarketing-0-7-0-85-220.png/492x0w.webp"},
-{"g":"music","n":"Gold","u":"https://media-ssl.musicradio.com/GoldMP3","l":"https://www.mygoldmusic.co.uk/assets_v4r/gold/img/favicon-196x196.png"},
+{"g":"music","n":"Gold","u":"https://media-ssl.musicradio.com/GoldMP3","l":"https://www.goldradio.com/assets_v4r/gold/img/favicon-196x196.png"},
 {"g":"music","n":"Heart 80s","u":"https://media-ssl.musicradio.com/Heart80sMP3","l":"https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png"},
 {"g":"music","n":"Heart 90s","u":"https://media-ssl.musicradio.com/Heart90sMP3","l":"https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png"},
 {"g":"music","n":"Smooth Chill","u":"https://media-ssl.musicradio.com/ChillMP3","l":"https://www.smoothradio.com/assets_v4r/smooth/img/favicon-196x196.png"},

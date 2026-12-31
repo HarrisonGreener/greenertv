@@ -89,9 +89,9 @@ body[data-focus="lift"] .wg.focus,body[data-focus="lift"] .cw.focus{transform:tr
 .hascw .cw{width:calc((91.2vw - 4.8vw) / 5);height:9.7vw}.hascw .cw .btx b{font-size:1.5vw}.hascw .cw .btx span{font-size:1.2vw}
 #filmsBox{height:100vh;overflow:hidden;padding-bottom:0}
 .soft{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden}#filmsBox .rhead{position:relative;z-index:1}
-.soft div{position:absolute;inset:0;background:center 20%/cover no-repeat;opacity:0;transition:opacity .9s;transform-origin:62% 35%;animation:slowpic 26s ease-in-out infinite alternate;animation-play-state:paused}
-.soft div.on{opacity:1}#filmsBox.live .soft div.on{animation-play-state:running}
-@keyframes slowpic{from{transform:scale(1.01)}to{transform:scale(1.1) translate(-1.6%,-1%)}}
+.soft div{position:absolute;inset:0;background:center 20%/cover no-repeat;opacity:0;transition:opacity .9s}
+.soft div.on{opacity:1}
+/* The picture stays still: a slow drift here kept the stick redrawing the whole screen, using most of one processor core */
 .soft::after{content:"";position:absolute;inset:-1px;z-index:1;background:linear-gradient(180deg,var(--bg),transparent 24%,rgba(12,14,13,.5) 58%,var(--bg) 92%),rgba(12,14,13,.45)}
 #filmsBox .rhead{text-shadow:0 0 1.4vw rgba(0,0,0,.6)}
 .easy #fmInfo em,.easy #fmInfo span{font-size:1.65vw}
@@ -126,6 +126,8 @@ body[data-focus="lift"] .wg.focus,body[data-focus="lift"] .cw.focus{transform:tr
 .rbB{display:inline-flex;align-items:center;gap:.7vw;margin-top:.9vw;padding:.55vw 1.4vw;border-radius:99px;background:rgba(255,255,255,.22);font-size:1.3vw;font-weight:700}.rbB.on{background:#f3f5f3;color:#0c0e0d}.rbB .eq{display:inline-flex;margin:0}.rbB .eq i{background:#1d8a45}
 .rbIcon{position:absolute;right:2.4vw;top:4.4vw;width:10vw;height:10vw}.rbIcon svg{width:100%;height:100%}
 #rView{height:19.08vw;padding:0 .9vw;margin:.3vw -.9vw 0;overflow:hidden}
+#radio{z-index:6;background:var(--bg);overflow:hidden}#radio .pgh{position:absolute;left:4.4vw;top:3.4vw}#radio #rBig{position:absolute;left:4.4vw;right:4.4vw;top:9.4vw}#radio .rbT{width:60vw}
+#radio #rView{position:absolute;left:4.4vw;right:4.4vw;top:28.6vw;height:23.75vw;margin:0 -.9vw}#radio #rRow{grid-template-columns:repeat(8,1fr)}
 #rRow{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw;padding:.9vw 0}
 .st{width:auto}.st .sa{width:auto;height:auto;aspect-ratio:1;background:var(--card);color:#fff}.sa.pale,.st .sa.pale{background:#fff}.st.focus .sa{transform:scale(1.05)}
 .st .sa img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.st .sa img.fit{width:82%;height:82%;object-fit:contain;border-radius:0}
@@ -306,29 +308,35 @@ body.easy{--muted:#d3d8d5;--soft:#d3d8d5}
 .ev i{width:.95vw;height:1.3vw;border-radius:.2vw;background:#ffd23f}.ev i.red{background:#ff5247}.ev i.goal{height:.95vw;border-radius:50%;background:#fff}.ev i.miss{height:.95vw;border-radius:50%;background:none;box-shadow:inset 0 0 0 .18vw #fff}
 .fx.ev{grid-template-columns:4.4vw 1vw 1fr 1.9vw;margin-top:.85vw}.fx.ev>*{grid-row:1;grid-column:auto}.fx.ev>.wd{grid-column:1;font-size:1.3vw;white-space:nowrap}.fx.ev img{grid-column:4;width:1.9vw;height:1.9vw}
 /* ---------- Ambiance ---------- */
-#amb{z-index:6;background:var(--bg)}
-#amb .pgh{position:static}
-#amSleep{font-size:1.5vw;font-weight:600;color:#cfd6d1;padding:.7vw 1.4vw;border-radius:3vw;white-space:nowrap}
-#amSleep.focus{background:#f3f5f3;color:#0c0e0d}
-#amView{position:absolute;left:0;right:0;top:8.4vw;bottom:0;overflow:hidden}
-#amIn{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1vw;padding:.5vw 4.4vw 2.6vw;transition:transform .35s var(--ease)}
-.amc{position:relative;height:10.3vw;border-radius:1.3vw;overflow:hidden;background:var(--card)}
-.amc img{width:100%;height:100%;object-fit:cover;display:block}
-.amc:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(0deg,rgba(0,0,0,.66),transparent 52%)}
-.amc b{position:absolute;left:1.2vw;right:1vw;bottom:.9vw;z-index:1;font-size:1.65vw;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.amc.focus{box-shadow:0 0 0 .32vw #fff}.easy .amc b{font-size:2.1vw}.easy #amSleep{font-size:1.9vw}
+#amb{z-index:6;background:var(--bg);overflow:hidden}
+#amBack,#amBack img{position:absolute;inset:0;width:100%;height:100%}#amBack{z-index:0}#amBack img{object-fit:cover;opacity:0;transition:opacity .55s ease}#amBack img.on{opacity:1}
+#amBack:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,8,7,.86),rgba(6,8,7,.62) 28%,rgba(6,8,7,.16) 56%,transparent 74%),linear-gradient(0deg,rgba(6,8,7,.5),transparent 24%)}
+#amTop{position:absolute;left:4.4vw;top:calc(3.2vw + .8vh);height:3.4vh}
+#amIn{position:absolute;left:4.4vw;top:50%;height:0}
+#amIn b{position:absolute;left:0;top:-3.1vw;font-size:5.6vw;line-height:6.2vw;font-weight:800;font-stretch:112%;letter-spacing:-.04em;white-space:nowrap;transform-origin:0 50%;transition:transform .32s var(--ease),opacity .32s var(--ease)}
+#amIn b.jump{transition:none}
+#amSleep{position:absolute;right:4.4vw;bottom:3vw;font-size:1.5vw;font-weight:600;color:#eef1ef;padding:.7vw 1.4vw;border-radius:3vw;white-space:nowrap;text-shadow:0 0 .8vw rgba(0,0,0,.7)}
+#amSleep.focus{background:#f3f5f3;color:#0c0e0d;text-shadow:none}
+.easy #amIn b{font-size:6.2vw}.easy #amSleep{font-size:1.9vw}
 #amStill{position:fixed;inset:0;z-index:75;background:#000;opacity:0;transition:opacity .35s ease;overflow:hidden}#amStill.on{opacity:1}
 .aml{position:absolute;left:45%;width:10%;bottom:8.333%;height:.556%;border-radius:9px;overflow:hidden;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),rgba(0,0,0,.45)}.aml::after{content:"";position:absolute;inset:0;width:35%;border-radius:9px;background:#fff;animation:aml .9s ease-in-out infinite alternate}@keyframes aml{to{transform:translateX(185.7%)}}
 #amStill img,#amStill iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 
 /* ---------- Greener Games ---------- */
 #mBig.eight .mw b{font-size:4.45vw;line-height:1.14}
-#games{z-index:6;background:var(--bg)}#games .pgh{position:static}
-#gmName{font-size:1.8vw;font-weight:600;color:#cfd6d1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
-#gmView{position:absolute;left:0;right:0;top:8.4vw;bottom:0;overflow:hidden}
-#gmIn{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vw;padding:.5vw 4.4vw 2.6vw;transition:transform .35s var(--ease)}
-.gmc{position:relative;aspect-ratio:1;border-radius:1.1vw;overflow:hidden;background:var(--card);display:flex;align-items:center;justify-content:center}
-.gmc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gmc b{padding:0 1vw;font-size:1.5vw;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-align:center}
-.gmc.focus{box-shadow:0 0 0 .32vw #fff}.easy .gmc b{font-size:1.9vw}
-#gmNone{position:absolute;left:4.4vw;top:10vw;font-size:2vw;color:#cfd6d1}
+#games{z-index:6;background:var(--bg);overflow:hidden}#gmLogo{position:absolute;left:50%;top:2.8vw;height:6.4vw;transform:translateX(-50%)}
+/* The cover, blurred, as the backdrop: drawn small and scaled up, so the stick only blurs a little picture */
+#gmBg{position:absolute;left:43.75vw;top:24.6vw;width:12.5vw;height:7.03vw;background:center/cover no-repeat;filter:blur(.7vw) brightness(.42) saturate(1.15);transform:scale(9.6);opacity:0;transition:opacity .5s}
+#gmIn{position:absolute;left:39vw;top:15.6vw;width:22vw;height:22vw}
+.gmc{position:absolute;inset:0;border-radius:1.2vw;overflow:hidden;background:var(--card);display:flex;align-items:center;justify-content:center;will-change:transform}
+.gmc i{position:absolute;inset:0;z-index:1;background:#050706;opacity:0}
+.gmc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.gmc img.on{opacity:1}
+.gmc b{padding:0 1.5vw;font-size:2.2vw;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-align:center}
+.gmc.sel{box-shadow:0 1.2vw 3.6vw rgba(0,0,0,.5)}.gmc.focus{box-shadow:0 0 0 .32vw #fff,0 1.2vw 3.6vw rgba(0,0,0,.5)}
+#gmName{position:absolute;left:10vw;right:10vw;top:39.1vw;font-size:2.8vw;font-weight:800;font-stretch:112%;letter-spacing:-.035em;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gmRow{position:absolute;left:0;right:0;top:44.8vw;display:flex;justify-content:center;gap:1vw}#gmPlus{flex:none;display:flex;align-items:center;justify-content:center;width:4.8vw;border-radius:99vw;background:rgba(255,255,255,.16);transition:background .16s,color .16s}#gmPlus svg{width:2.3vw;height:2.3vw}#gmPlus.focus{background:#f3f5f3;color:#0c0e0d}#games.none #gmPlus,#games.add #gmRow,#games.add #gmIn{display:none}#games.add #gmHint{top:43vw}
+#gmPad{height:4.8vw;display:flex;align-items:center;gap:1vw;max-width:60vw;padding:0 2.2vw;border-radius:99vw;background:rgba(255,255,255,.16);font-size:1.7vw;font-weight:600;white-space:nowrap;transition:background .16s,color .16s}
+#gmPad svg{flex:none;width:2.5vw;height:2.5vw}#gmPadT{overflow:hidden;text-overflow:ellipsis}#gmPad.on svg{color:var(--accent)}#gmPad.focus{background:#f3f5f3;color:#0c0e0d}#gmPad.on.focus svg{color:#1d7a3a}
+#gmHint{position:absolute;left:10vw;right:10vw;top:51.4vw;font-size:1.5vw;line-height:1.3;color:#dfe3e0;text-align:center}#gmFree{position:absolute;right:4.4vw;top:51.4vw;font-size:1.5vw;line-height:1.3;color:#dfe3e0}.easy #gmFree{font-size:1.8vw}.easy #gmPad{font-size:2vw}.easy #gmHint{font-size:1.8vw}
+#gmQr,#gmQrT{display:none}#games.none #gmQr{display:block;position:absolute;left:50%;top:12.6vw;width:20vw;height:20vw;transform:translateX(-50%);border-radius:1.4vw;overflow:hidden}#gmQr svg{display:block;width:100%;height:100%;background:#fff}
+#games.none #gmName{top:34.2vw}#games.none #gmQrT{display:block;position:absolute;left:10vw;right:10vw;top:38.6vw;font-size:1.6vw;color:#cfd6d1;text-align:center}#gmQrT b{color:#fff;font-weight:600}.easy #gmQrT{font-size:1.9vw}

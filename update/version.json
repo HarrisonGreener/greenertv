@@ -1,7 +1,7 @@
 {
-    "versionCode":  79,
-    "versionName":  "6.3",
+    "versionCode":  91,
+    "versionName":  "7.5",
     "apk":  "aurora.apk",
-    "notes":  "New Ambiance scenes, like a fire, a fish tank or rain. Football shows the live score and match stats while your team plays. You can add your own free Genie key in Settings.",
-    "sha256":  "8d18da04b86e6643a515255d761f9625bd9a9ad6d41ff0949764f94349e34737"
+    "notes":  "Greener Games, a full-screen Ambiance page, full Live TV and Radio pages, and a quicker, smoother Home.",
+    "sha256":  "8781ae644a4b02e84777a432236a625c2373605e06d0fd5982889a4437299068"
 }

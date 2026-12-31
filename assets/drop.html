@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greener Games</title>
+<style>
+  /* The page GameDrop.java serves to a phone or computer, with only the logo and the font beside it. BASE is filled in as it is sent. */
+  @font-face { font-family: Archivo; src: url(BASE/font.ttf) format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0d100f; color: #f4f6f5; font: 400 17px/1.5 Archivo, system-ui, sans-serif; }
+  main { max-width: 620px; margin: 0 auto; padding: 36px 16px 60px; }
+  h1 { margin: 8px 0 36px; } h1 img { display: block; width: 230px; margin: 0 auto; }
+  #drop { display: block; width: 100%; padding: 64px 20px; border: 2px dashed #ffffff40; border-radius: 22px; background: #151a18; color: inherit; font: inherit; cursor: pointer; }
+  .over #drop { background: #1f2b25; border-color: #8fd3a8; }
+  #drop strong { display: block; font-size: 23px; font-weight: 700; font-stretch: 112%; letter-spacing: -.02em; }
+  #drop span, .side { color: #a3a9a6; font-size: 15px; }
+  ul { list-style: none; margin: 28px 0 0; padding: 0; }
+  li { padding: 14px 0; border-bottom: 1px solid #ffffff1f; overflow-wrap: anywhere; }
+  li div { display: flex; justify-content: space-between; gap: 16px; }
+  .side { white-space: nowrap; } .ok .side { color: #8fd3a8; } .bad p { margin: 4px 0 0; color: #f2a99b; font-size: 15px; }
+  progress { appearance: none; display: block; width: 100%; height: 4px; margin-top: 10px; border: 0; background: #ffffff1f; }
+  progress::-webkit-progress-bar { background: #ffffff1f; } progress::-webkit-progress-value { background: #f4f6f5; } progress::-moz-progress-bar { background: #f4f6f5; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="BASE/logo.svg" alt="Greener Games"></h1>
+  <button id="drop" type="button"><strong>Add your PS1 games</strong><span>Zips are fine. Keep this page open while they copy.</span></button>
+  <input id="pick" type="file" multiple hidden>
+  <ul id="list" aria-live="polite"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id), at = location.pathname.replace(/\/$/, '');
+let queue = Promise.resolve(), copying = 0;
+function row(name){
+  const li = document.createElement('li'), d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'), p = document.createElement('progress');
+  a.textContent = name; b.className = 'side'; b.textContent = 'Waiting'; p.max = 1; p.value = 0; d.append(a, b); li.append(d, p); $('list').prepend(li);
+  return { at(v){ p.value = v; b.textContent = 'Copying ' + Math.floor(v * 100) + '%'; },
+    small(v, doing){ p.value = v; b.textContent = (doing || 'Making it smaller') + ' ' + Math.floor(v * 100) + '%'; },
+    end(good, word, why){ p.remove(); li.className = good ? 'ok' : 'bad'; b.textContent = word; if (why) { const t = document.createElement('p'); t.textContent = why; li.append(t); } } };
+}
+const OLD = 'This page is out of date. Scan the code on the TV again.';
+async function ask(url, how){       // the TV's answer; anything that isn't one means this page is from an earlier code
+  const r = await fetch(url, how), t = await r.text();
+  try { if (r.ok) return JSON.parse(t); } catch (e) {}
+  throw Error(OLD);
+}
+const put = (url, file, on) => new Promise((ok, no) => {
+  const x = new XMLHttpRequest(); x.open('PUT', url); x.upload.onprogress = e => on(e.loaded);
+  x.onload = () => { try { const r = JSON.parse(x.responseText); r.error ? no(Error(r.error)) : ok(); } catch (e) { no(Error(OLD)); } };
+  x.onerror = () => no(Error('Lost the TV. Check it is on, then try again.')); x.send(file);
+});
+async function send(files, r){
+  const id = Math.random().toString(36).slice(2, 12) + 'aaaa', total = files.reduce((n, f) => n + f.size, 0) || 1; let before = 0;
+  copying++;
+  try {
+    let need = 0;       // room to unpack, going by what each file really is
+    for (const f of files) {
+      const k = String.fromCharCode(...new Uint8Array(await f.slice(0, 4).arrayBuffer()));
+      if (k === 'Rar!' || /\.ecm$/i.test(f.name)) throw Error('The TV can\u2019t open ' + (k === 'Rar!' ? 'rar' : 'ecm') + ' files. Unpack it first, then add what\u2019s inside.');
+      need += f.size * (k.startsWith('7z') ? 2.6 : k.startsWith('PK') ? 1.7 : 1);
+    }
+    const free = (await ask(at + '/free')).free;
+    if (need > free) throw Error('There isn\u2019t enough room on the Fire TV.');
+    for (const f of files) { await put(at + '/file?b=' + id + '&p=' + encodeURIComponent(f.name), f, n => r.at(Math.min(1, (before + n) / total))); before += f.size; }
+    await ask(at + '/done?b=' + id, { method:'POST' });
+    let d;
+    for (let lost = 0; ; await new Promise(ok => setTimeout(ok, 800))) {
+      try { d = await ask(at + '/state?b=' + id); lost = 0; } catch (e) { if (e.message === OLD || ++lost > 8) throw e; continue; }
+      if (d.error) throw Error(d.error);
+      if (d.added) break;
+      r.small(d.part, d.doing);
+    }
+    r.end(d.added.length > 0, d.added.length ? 'On the TV' : 'Not added', d.problems.join(' '));
+  } catch (e) {
+    r.end(false, 'Not added', e instanceof TypeError ? 'Lost the TV. Check it is on, then try again.' : e.message);
+    fetch(at + '/cancel?b=' + id + '&why=' + encodeURIComponent(e.message + ' [' + files.map(f => f.name + ' ' + f.size).join(', ').slice(0, 300) + ']'), { method:'POST' }).catch(() => {});
+  }
+  copying--;
+}
+function add(files){
+  if (!files.length) return;
+  const zips = files.filter(f => /\.(zip|7z|rar|chd|pbp)$/i.test(f.name)), rest = files.filter(f => !zips.includes(f));       // loose files belong together
+  for (const g of zips.map(f => [f]).concat(rest.length ? [rest] : [])) { const r = row(g.length > 1 ? (g.find(f => /\.cue$/i.test(f.name)) || g[0]).name.replace(/\.[^.]+$/, '') : g[0].name); queue = queue.then(() => send(g, r)); }
+}
+async function read(e){
+  if (e.isFile) return [await new Promise((ok, no) => e.file(ok, no))];
+  const d = e.createReader(), out = [];
+  for (;;) { const s = await new Promise((ok, no) => d.readEntries(ok, no)); if (!s.length) return out; for (const x of s) out.push(...await read(x)); }
+}
+addEventListener('dragover', e => { e.preventDefault(); document.body.className = 'over'; });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.className = ''; });
+addEventListener('drop', async e => {
+  e.preventDefault(); document.body.className = '';
+  const got = [...e.dataTransfer.items].filter(i => i.kind === 'file').map(i => [i.webkitGetAsEntry && i.webkitGetAsEntry(), i.getAsFile()]);
+  for (const [en, f] of got.filter(x => x[0] && x[0].isDirectory)) add(await read(en));
+  add(got.filter(x => !x[0] || !x[0].isDirectory).map(x => x[1]).filter(Boolean));
+});
+$('drop').onclick = () => $('pick').click();
+$('pick').onchange = e => { add([...e.target.files]); e.target.value = ''; };
+addEventListener('beforeunload', e => { if (copying) e.preventDefault(); });
+</script>
+</body>
+</html>

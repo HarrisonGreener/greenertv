@@ -573,7 +573,7 @@ public class MainActivity extends Activity {
             return f;
         }
 
-        /** The PlayStation games in the Games folder: { ready: RetroArch is here, games: [{ name, file }] }. */
+        /** The PlayStation games in the Games folder: { ready: RetroArch is here, games: [{ name, file }], free: bytes left }. */
         @JavascriptInterface
         public String games() {
             JSONObject out = new JSONObject();
@@ -600,8 +600,57 @@ public class MainActivity extends Activity {
                     list.put(new JSONObject().put("name", n.substring(0, n.lastIndexOf('.'))).put("file", f.getPath()));
                 }
                 out.put("games", list);
+                if (dir != null) out.put("free", dir.getUsableSpace());
             } catch (org.json.JSONException ignored) { }
             return out.toString();
+        }
+
+        /** RetroArch's settings for games opened here. gamepads.zip is its own controller list, with one change: Back on the
+         *  Fire TV remote closes the game. Only the remote, as some Xbox controllers send the same code for their View button. */
+        private String gameSettings(java.io.File games) {
+            java.io.File home = games.getParentFile(), pads = new java.io.File(home, "gamepads"), f = new java.io.File(home, "retroarch.cfg");
+            if (f.exists()) return f.getPath();
+            try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(getAssets().open("gamepads.zip"))) {
+                byte[] buf = new byte[8192];
+                for (java.util.zip.ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                    java.io.File to = new java.io.File(pads, e.getName());
+                    if (e.isDirectory()) { to.mkdirs(); continue; }
+                    to.getParentFile().mkdirs();
+                    try (java.io.FileOutputStream o = new java.io.FileOutputStream(to)) { for (int n; (n = z.read(buf)) > 0; ) o.write(buf, 0, n); }
+                }
+                try (java.io.FileWriter w = new java.io.FileWriter(f)) {       // last, so a half-finished copy is done again
+                    w.write("joypad_autoconfig_dir = \"" + pads.getPath() + "\"\nquit_press_twice = \"false\"\nautosave_interval = \"10\"\nconfig_save_on_exit = \"false\"\n");
+                }
+            } catch (java.io.IOException e) { return null; }
+            return f.getPath();
+        }
+
+        /** The web page for adding games from a phone or computer: its address, or "". */
+        @JavascriptInterface
+        public String dropStart() { return GameDrop.start(MainActivity.this, gamesFolder()); }
+
+        @JavascriptInterface
+        public void dropStop() { GameDrop.stop(); }
+
+        /** The name of a connected game controller, or "" if there is none. The Fire TV remote doesn't count as one. */
+        @JavascriptInterface
+        public String controller() {
+            for (int id : android.view.InputDevice.getDeviceIds()) {
+                android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+                if (d == null || d.isVirtual()) continue;
+                if (d.supportsSource(android.view.InputDevice.SOURCE_GAMEPAD) || d.supportsSource(android.view.InputDevice.SOURCE_JOYSTICK)) return d.getName();
+            }
+            return "";
+        }
+
+        /** Fire TV's own pairing screen: searching for a controller if this Fire TV has that, or else the nearest page to it. */
+        @JavascriptInterface
+        public boolean pairController() {
+            for (String a : new String[]{ "com.amazon.device.settings.action.DISCOVER_GAMEPAD", "com.amazon.device.settings.action.GAMEPADS",
+                    "com.amazon.device.settings.action.CONTROLLERS", Settings.ACTION_BLUETOOTH_SETTINGS }) {
+                try { startActivity(new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception ignored) { }
+            }
+            return false;
         }
 
         /** Open one game straight in RetroArch with its PlayStation player. */
@@ -612,11 +661,11 @@ public class MainActivity extends Activity {
             if (p == null || dir == null || !f.isFile() || !f.getPath().startsWith(dir.getPath() + "/")) return false;
             ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).killBackgroundProcesses(p);       // left open, it would carry on with the last game
             closeOthers(p);
-            String data = "/data/data/" + p, own = "/storage/emulated/0/Android/data/" + p + "/files";
+            String cfg = gameSettings(dir), data = "/data/data/" + p, own = "/storage/emulated/0/Android/data/" + p + "/files";
             Intent i = new Intent().setClassName(p, "com.retroarch.browser.retroactivity.RetroActivityFuture")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     .putExtra("ROM", f.getPath()).putExtra("LIBRETRO", data + "/cores/pcsx_rearmed_libretro_android.so")
-                    .putExtra("CONFIGFILE", own + "/retroarch.cfg").putExtra("DATADIR", data)
+                    .putExtra("CONFIGFILE", cfg != null ? cfg : own + "/retroarch.cfg").putExtra("DATADIR", data)
                     .putExtra("SDCARD", "/storage/emulated/0").putExtra("EXTERNAL", own)
                     .putExtra("QUITFOCUS", "");       // closes itself when you leave: left running, it can't start another game
             try { startActivity(i, fade()); return true; } catch (Exception e) { return false; }
