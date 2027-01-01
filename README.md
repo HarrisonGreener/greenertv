@@ -30,7 +30,7 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 - **Radio:** live UK stations on Home, Brighton & Sussex first, with the song or show that's on where the station shares it. Hold OK to add a favourite.
 - **Search and Genie:** search your apps, or ask for something to watch ("a feel-good film") with the TV's keyboard or your phone's.
   Genie uses Google's Gemini. Each TV can have its own free key, added in Settings > Genie & Films.
-- **YouTube without adverts:** YouTube's TV web page opens in a built-in player with an ad blocker.
+- **YouTube:** opens YouTube's TV page in a built-in player.
 - **Sleep timer:** turns the TV off after 15 minutes to 2 hours, pausing whatever is playing.
 - **Gallery screensaver:** about 600 famous paintings and prints, with the title, artist and date.
 - **Updates over the internet:** the Fire TV checks this repo once a day and offers new versions itself.
