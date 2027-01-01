@@ -515,7 +515,7 @@ function applyTheme(){
   r.setProperty('--bg', P.bg);
   const z = 1 + ((SIZES.find(s => s[0] === P.size) || SIZES[1])[2] - 1) * (P.easy ? .5 : 1);      // Easy-read is bigger already
   r.setProperty('--ts', z); r.setProperty('--tb', 1 + (z - 1) / 2);
-  const wz = Math.min(z, P.layout === 'blocks' ? (P.easy ? 1 : 1.12) : P.easy ? 1.12 : 9);      // widgets grow with their words, as far as there's room
+  const wz = Math.min(z, P.layout === 'side' || P.layout === 'feature' ? (P.easy ? 1 : 1.06) : P.layout === 'blocks' ? (P.easy ? 1 : 1.12) : P.easy ? 1.12 : 9);      // widgets grow with their words, as far as there's room
   r.setProperty('--tw', wz); r.setProperty('--sh', Math.max(1, wz));
   r.setProperty('--accent', P.accent || '#8fe3a0');
   r.setProperty('--r', sh[2] + 'px');

@@ -4,8 +4,18 @@
    Everything here uses helpers from index.html ($, esc, P, save, ...), so it only runs once that has loaded. */
 
 /* ---------- choices ---------- */
-const LAYOUTS = [['strip', 'Widget strip'], ['cinema', 'Cinema'], ['blocks', 'Blocks'], ['dock', 'Clean dock']];
-const SLOTS = { strip:3, cinema:1, blocks:2, dock:0 };
+const LAYOUTS = [['strip', 'Row'], ['side', 'Column'], ['feature', 'One big, two small'], ['cinema', 'Corner'], ['blocks', 'Photo frame'], ['dock', 'Clean dock']];
+const SLOTS = { strip:3, side:3, feature:3, cinema:1, blocks:2, dock:0 };
+const WSTYLES = [['open', 'Open'], ['panel', 'Panel'], ['cards', 'Cards']];      // how widgets sit on the picture
+const WSIDES = [['right', 'Right'], ['left', 'Left']];
+const canSide = () => ['side', 'feature', 'cinema', 'blocks'].indexOf(P.layout) >= 0, sideNow = () => P.wSide === 'left' ? 'left' : 'right';
+const slotNames = l => ({ strip:['Left', 'Middle', 'Right'], side:['Top', 'Middle', 'Bottom'], feature:['Big', 'Top small', 'Bottom small'], blocks:['Top', 'Bottom'], cinema:[''] })[l] || [];
+/* Where pressing a direction goes from one widget; -1 when there's nothing that way. */
+function nextWidget(i, dir){
+  const n = wantWidgets().length, v = dir === 'up' || dir === 'down', d = dir === 'up' || dir === 'left' ? -1 : 1, ok = x => x >= 0 && x < n ? x : -1;
+  if (P.layout === 'feature') { const out = sideNow(), back = out === 'left' ? 'right' : 'left'; return v ? (i && i + d >= 1 ? ok(i + d) : -1) : i ? (dir === back ? 0 : -1) : dir === out ? 1 : -1; }      // the small two sit on the chosen side
+  return (P.layout === 'side' || P.layout === 'blocks') === v ? ok(i + d) : -1;
+}
 const WIDGETS = [['football', 'Football'], ['news', 'BBC News'], ['sussex', 'Sussex news'], ['word', 'Word of the day'], ['dyk', 'Did you know'],
   ['otd', 'On this day'], ['moon', 'Sun and moon'], ['weather', 'Weather'], ['now', 'On TV now'], ['radio', 'Radio']];
 const LOOKS = [
@@ -215,7 +225,7 @@ const WFACE = {
     const m = fbNext(), me = fb && fb.table.find(x => x.id === team().id);
     if (!m) return none(esc(team().name), fb ? 'No matches scheduled yet' : 'Getting the fixtures');
     const s = scoreLine(m);
-    return '<div class="wrow">' + crests(m) + (s ? '<span class="wr"><b class="big">' + s.s + '</b><span class="acc">' + esc(s.c) + '</span></span>' : me ? '<span class="wr"><b class="big">' + ord(me.r) + '</b><span class="wd">' + me.pts + ' points</span></span>' : '') + '</div>' +
+    return '<div class="wrow">' + crests(m) + (s ? '<span class="wr"><b class="big">' + s.s + '</b><span class="acc">' + esc(s.c) + '</span></span>' : me ? '<span class="wr rank"><b class="big">' + ord(me.r) + '</b><span class="wd">' + me.pts + ' points</span></span>' : '') + '</div>' +
       '<div><div class="wt">' + esc(versus(m)) + '</div><div class="wd">' + (s ? esc(m.comp) : esc(matchWhen(m))) + '</div></div>';
   },
   news:() => newsFace('news', 'BBC News'), sussex:() => newsFace('sussex', 'Sussex news'),
@@ -352,22 +362,24 @@ function paintPhoto(){
   img.onerror = () => { if (photoSrc !== src) return; if (img.src !== src && big !== src && !img._small) { img._small = true; img.src = src; } else { photoSrc = ''; setTimeout(paintPhoto, 5000); } };      // a small original has no 1920 version
   img.src = big;
 }
+const wiClass = h => 'wi' + (h.indexOf('class="wart"') >= 0 ? ' haspic' : '');
 function renderFront(){
   const f = $('front'), w = wantWidgets();
   if (!SLOTS.hasOwnProperty(P.layout)) P.layout = 'strip';
-  f.className = 'front fr-' + P.layout + (arOn ? ' appon' : ''); arKey = ''; tick();
+  f.className = 'front fr-' + P.layout + ' ws-' + (WSTYLES.some(s => s[0] === P.wStyle) ? P.wStyle : 'open') + ' sd-' + sideNow() + (arOn ? ' appon' : ''); arKey = ''; tick();
   paintPhoto();
-  $('fWid').innerHTML = w.map(k => '<div class="wg wg-' + k + '"><div class="wi">' + (WFACE[k] || WFACE.football)() + '</div></div>').join('');
+  $('fWid').innerHTML = w.map((k, i) => { const h = (WFACE[k] || WFACE.football)(); return '<div class="wg wg-' + k + (P.layout === 'side' || P.layout === 'feature' && i ? ' cmp' : '') + '"><div class="' + wiClass(h) + '">' + h + '</div></div>'; }).join('');
   $('fDockRow').innerHTML = dockItems().map(it => '<div class="dk">' + dockFace(it) + '</div>').join('');
   paintFront();
 }
 function paintInfoWidgets(){
   if (!$('fWid')) return;
-  wantWidgets().forEach((k, i) => { const e = $('fWid').children[i]; if (!e) return; const html = (WFACE[k] || WFACE.football)(), box = e.firstChild; if (box._h !== html) { box.innerHTML = html; box._h = html; } });
+  wantWidgets().forEach((k, i) => { const e = $('fWid').children[i]; if (!e) return; const html = (WFACE[k] || WFACE.football)(), box = e.firstChild; if (box._h !== html) { box.className = wiClass(html); box.innerHTML = html; box._h = html; } });
   if (layer === 'sport') paintSport();
   paintFoot();
 }
 function paintFront(){
+  $('fWid').classList.toggle('sel', hZone === 'wid');
   Array.from($('fWid').children).forEach((e, i) => e.classList.toggle('focus', hZone === 'wid' && i === wIdx));
   const d = $('fDockRow').children;
   dIdx = clamp(dIdx, 0, Math.max(0, d.length - 1));
@@ -555,19 +567,18 @@ function homeKey(dir, ok, rep){
   const z = zones(), at = z.indexOf(hZone === 'foot' && radioOn() ? 'radio' : hZone), left = dir === 'left', side = left || dir === 'right', d = left ? -1 : 1;
   const edge = () => { if (left && !rep) openMenu(); };
   if (dir === 'up' || dir === 'down') {
-    if (hZone === 'wid' && P.layout === 'blocks') { const n = wIdx + (dir === 'up' ? -1 : 1); if (n >= 0 && n < wantWidgets().length) { wIdx = n; return focusHome(); } }
+    if (hZone === 'wid') { const n = nextWidget(wIdx, dir); if (n >= 0) { wIdx = n; return focusHome(); } }
     const step = dir === 'up' ? -1 : 1;
     if (hZone === 'live' && lvList && live[lIdx + step]) { lIdx += step; return focusHome(); }
     if (hZone === 'radio') { const n = rdI + step * RD_COLS, last = rdList.length - 1, row = i => Math.floor(i / RD_COLS); if (n >= 0 && (n <= last || row(rdI) < row(last))) { rdI = Math.min(n, last); return focusHome(); } }
     const to = z[at + step]; if (!to) return;
     if (to === 'live') { lvList = false; if (!live[lIdx] || live[lIdx].guideCard) lIdx = 0; }
-    if (to === 'wid' && P.layout === 'blocks') wIdx = dir === 'up' ? wantWidgets().length - 1 : 0;
+    if (to === 'wid' && (P.layout === 'blocks' || P.layout === 'side')) wIdx = dir === 'up' ? wantWidgets().length - 1 : 0;
     hZone = to; return focusHome();
   }
   if (hZone === 'wid' && ok) return openWidget(wantWidgets()[wIdx]);
   if (hZone === 'wid' && side) {
-    if (P.layout === 'blocks') { return edge(); }
-    if (left && !wIdx) return edge(); wIdx = clamp(wIdx + d, 0, wantWidgets().length - 1);
+    const n = nextWidget(wIdx, dir); if (n < 0) return edge(); wIdx = n;
   }
   if (hZone === 'dock') { if (ok) return openItem(dockItems()[dIdx]); if (left && !dIdx) return edge(); dIdx = clamp(dIdx + d, 0, dockItems().length - 1); }
   if (hZone === 'aprow') { if (left && !arI) return edge(); arI = clamp(arI + d, 0, arItems.length - 1); }
@@ -795,9 +806,11 @@ function setWidget(i, k){
 }
 const lookName = () => { const l = LOOKS.find(x => Object.keys(x[1]).every(k => P[k] === x[1][k])); return l ? l[0] : 'Your own'; };
 function customRows(){
-  const w = P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather'], n = SLOTS[P.layout], names = n === 3 ? ['Left widget', 'Middle widget', 'Right widget'] : n === 2 ? ['Top widget', 'Bottom widget'] : ['Widget'];
-  return [{ l:'Layout', o:LAYOUTS, g:() => P.layout, s:v => { P.layout = v; } },
-    { l:'Background', o:backs(), g:() => P.back, s:v => { P.back = v; loadBack(); } }]
+  const w = P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather'], n = SLOTS[P.layout], names = slotNames(P.layout).map(x => x ? x + ' widget' : 'Widget');
+  return [{ l:'Layout', o:LAYOUTS, g:() => P.layout, s:v => { P.layout = v; } }]
+    .concat(canSide() ? [{ l:'Side', o:WSIDES, g:sideNow, s:v => { P.wSide = v; } }] : [])
+    .concat(n ? [{ l:'Widget style', o:WSTYLES, g:() => P.wStyle || 'open', s:v => { P.wStyle = v; } }] : [])
+    .concat([{ l:'Background', o:backs(), g:() => P.back, s:v => { P.back = v; loadBack(); } }])
     .concat(P.back === 'art' ? [{ l:'Art style', o:Object.keys(ART_STYLES).map(k => [k, ART_STYLES[k]]), g:() => P.artStyle, s:v => { P.artStyle = v; artNext = null; artRecent = []; loadBack(); prepareArt(); } }] : [])
     .concat(names.slice(0, n).map((l, i) => ({ l, o:WIDGETS, g:() => w[i], s:v => setWidget(i, v) })), [
       { l:'Football team', o:teamList(), g:() => team().id, s:setTeam },

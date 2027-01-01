@@ -1,7 +1,7 @@
 {
-    "versionCode":  105,
-    "versionName":  "7.9.6",
+    "versionCode":  107,
+    "versionName":  "7.9.8",
     "apk":  "aurora.apk",
-    "notes":  "The app icon now says Greener TV, and so does the phone remote. To see it on your phone, delete the old remote from your home screen and add it again.",
-    "sha256":  "4a10313a56daece20ae67e9c14d72806154265c5004d41573f803a101c830781"
+    "notes":  "Redesigned Home widgets: a new open look with no boxes, and more places to put them. Choose what you like in Customise.",
+    "sha256":  "4b0bd7994dd1f81788f95bf02f9ebf1f48a00258adaa24c5b844dc2251512dfc"
 }

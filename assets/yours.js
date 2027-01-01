@@ -1,7 +1,7 @@
 'use strict';
 /* Make it yours: the phone's Customise tab. The phone sends one change at a time, it shows on Home straight away and is
    kept on this Fire TV like any other choice. The TV answers with how everything stands now. */
-const Y_KEPT = ['layout', 'back', 'backWas', 'accent', 'bg', 'bgStyle', 'focus', 'widgets', 'size', 'easy', 'h24', 'order', 'hidden', 'extra', 'sites', 'offSites'];
+const Y_KEPT = ['layout', 'back', 'backWas', 'accent', 'bg', 'bgStyle', 'focus', 'widgets', 'wStyle', 'wSide', 'size', 'easy', 'h24', 'order', 'hidden', 'extra', 'sites', 'offSites'];
 let yUndo = [], yKey = '', yAt = 0;
 const ySnap = () => { const o = {}; Y_KEPT.forEach(k => { o[k] = P[k] === undefined ? null : P[k]; }); return JSON.stringify(o); };
 
@@ -22,7 +22,7 @@ const yOff = () => CORE.filter(c => P.hidden.indexOf(c.id) >= 0 && findCore(c)).
 function yoursNow(){
   const pics = { photo:daily && daily.photo && daily.photo.i || '' };
   if (back && back.kind !== 'mine' && /^https:/.test(back.src)) pics[back.kind] = back.src.replace(/([?&]w(?:idth)?=)1920/, '$1320');
-  return { layout:P.layout, layouts:LAYOUTS, slots:SLOTS[P.layout], back:P.back, backs:BACKS.concat([['mine', 'Your photos']]).map(b => [b[0], b[1], b[0] === 'mine' ? alb.list[0] || '' : pics[b[0]] || '']),
+  return { layout:P.layout, layouts:LAYOUTS, slots:SLOTS[P.layout], names:slotNames(P.layout), wstyle:P.wStyle || 'open', wstyles:WSTYLES, wside:canSide() ? sideNow() : '', wsides:WSIDES, back:P.back, backs:BACKS.concat([['mine', 'Your photos']]).map(b => [b[0], b[1], b[0] === 'mine' ? alb.list[0] || '' : pics[b[0]] || '']),
     accent:P.accent, bg:P.bg, looks:LOOKS.map(l => [l[0], l[1].accent]), widgets:(P.widgets && P.widgets.length === 3 ? P.widgets : ['football', 'news', 'weather']), all:WIDGETS,
     size:P.size || 'm', sizes:SIZES.map(s => [s[0], s[1]]), easy:!!P.easy, h24:!!P.h24, apps:homeItems().filter(i => !i.special).map(i => ({ k:i.key, n:itemName(i) })), off:yOff().slice(0, 80), undo:yUndo.length };
 }
@@ -30,6 +30,8 @@ function tellYours(){ const s = JSON.stringify({ look:yoursNow() }); if (NATIVE)
 
 const yDo = {
   layout(v){ if (SLOTS.hasOwnProperty(v)) P.layout = v; },
+  wstyle(v){ if (WSTYLES.some(s => s[0] === v)) P.wStyle = v; },
+  wside(v){ if (WSIDES.some(s => s[0] === v)) P.wSide = v; },
   back(v){ if (v === 'mine') { if (alb.list.length) albumHome(true); } else if (BACKS.some(b => b[0] === v)) P.back = v; },
   colour(v){
     const l = LOOKS.find(x => x[0] === v), was = P.focus; if (!l && !/^#[0-9a-f]{6}$/i.test(v)) return;

@@ -54,9 +54,11 @@ body{--card:#181c19;--soft:#9ea6a1}
 .wsh{background:linear-gradient(0deg,rgba(12,14,13,.94) 12%,rgba(12,14,13,.5) 62%,rgba(12,14,13,.62))}
 .wsh.lite{background:linear-gradient(0deg,rgba(12,14,13,.92),transparent 62%)}
 .wg::before{content:"";position:absolute;inset:-7px;border-radius:calc(1.5vw + 6px);border:4px solid var(--accent);opacity:0;transition:opacity .2s;pointer-events:none}
-.wg.focus::before{opacity:1}
-.wg.focus{transform:scale(1.02);z-index:2}
-body[data-focus="lift"] .wg.focus,body[data-focus="lift"] .cw.focus{transform:translateY(-.7vw) scale(1.03)}
+/* The widget you're on zooms in and the others step back: no outline, no box */
+.front .wg::before{display:none}.wg{transition:transform .25s var(--ease),opacity .25s;opacity:.84}.fwid.sel .wg{opacity:.5}
+.fwid .wg.focus{opacity:1;transform:scale(1.1);z-index:2}.fr-feature .wg.focus:first-child{transform:scale(1.05)}.fr-cinema .wg.focus{transform:scale(1.13)}
+.front:not(.ws-cards).fr-strip .wg:not(:last-child),.front:not(.ws-cards).sd-left .wg,.front:not(.ws-cards).fr-feature .wg:first-child{transform-origin:1.6vw 60%}      /* stays in line with the logo */
+body[data-focus="lift"] .cw.focus{transform:translateY(-.7vw) scale(1.03)}
 .wh{font-size:calc(1.3vw*var(--ts));font-weight:600;color:#cfd6d1}
 .wd{font-size:calc(1.35vw*var(--ts));color:var(--soft);line-height:1.25}
 .acc{color:var(--accent);font-size:calc(1.35vw*var(--ts));font-weight:700}
@@ -71,6 +73,58 @@ body[data-focus="lift"] .wg.focus,body[data-focus="lift"] .cw.focus{transform:tr
 .crests{display:flex;gap:.9vw;align-items:center}.crests img{width:4.2vw;height:4.2vw;object-fit:contain}
 .now{display:grid;grid-template-columns:auto 1fr;gap:.35vw 1.1vw;font-size:calc(1.4vw*var(--ts))}
 .now b{white-space:nowrap}.now span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d5dbd7}
+.wi .big{display:block;margin:0}
+/* ---------- where widgets go ---------- */
+/* Column: three down one side of the picture */
+.fr-side .fwid{left:auto;top:12.2vw;height:31.4vw;width:29vw;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:.8vw}
+/* One big, two small */
+.fr-feature .fwid{top:25.4vw;height:18.4vw;grid-template-columns:1.75fr 1fr;grid-template-rows:1fr 1fr;gap:.8vw 1.2vw}
+.fr-feature .wg:first-child{grid-row:1/3;--ts:calc(var(--tw,1)*1.4);--tb:1.5}
+.sd-left.fr-feature .fwid{grid-template-columns:1fr 1.75fr}.sd-left.fr-feature .wg:first-child{grid-column:2}.sd-left.fr-feature .cmp{grid-column:1}
+.sd-left.fr-side .fwid,.sd-left.fr-cinema .fwid,.sd-left.fr-blocks .fwid{left:4.4vw;right:auto}
+.sd-left.fr-blocks .fart{left:32.2vw;right:4.4vw}.sd-left.fr-blocks .ftitle{left:33.8vw}.sd-left.fr-side .ftitle,.sd-left.fr-cinema .ftitle{left:36vw}
+/* Shallow widgets read across: picture or crests first, words beside them */
+.fr-side .wi,.fr-feature .cmp .wi{padding:1vw 1.4vw}
+.fr-side .wn,.fr-feature .cmp .wn{-webkit-line-clamp:3;font-size:calc(1.45vw*var(--ts))}
+.fr-side .wt,.fr-feature .cmp .wt{font-size:calc(1.6vw*var(--ts))}
+.fr-side .wmean,.fr-feature .cmp .wmean{-webkit-line-clamp:2;margin-top:.1vw}
+.fr-side .wg-football .wi,.fr-side .wg-weather .wi,.fr-feature .cmp.wg-football .wi,.fr-feature .cmp.wg-weather .wi{flex-direction:row;align-items:center;justify-content:flex-start;gap:1.4vw}
+.fr-side .crests img,.fr-feature .cmp .crests img{width:3.4vw;height:3.4vw}.fr-side .crests,.fr-feature .cmp .crests{gap:.4vw}
+.fr-side .wg-football .wr .wd,.fr-side .wg-weather .wr .wd,.fr-feature .cmp .wr .wd{display:none}
+.fr-side .wg-football .wi>div:last-child,.fr-side .wg-weather .wi>div:last-child,.fr-feature .cmp .wi>div:last-child{min-width:0}
+.fr-side .rank{display:none}.fr-side .wg-football .wd,.fr-feature .wg-football .wd{white-space:nowrap}
+.fr-feature .wg:first-child .crests img{width:6vw;height:6vw}.fr-feature .wg:first-child .wxi svg{width:6vw;height:6vw}
+.cmp .wi{justify-content:center!important;gap:.35vw!important}.cmp .wh{font-size:calc(1.15vw*var(--ts))}
+.cmp.wg-football .wi,.cmp.wg-weather .wi{justify-content:flex-start!important;gap:1.4vw!important}
+#front .cmp .wn,.front .cmp .wn.five{-webkit-line-clamp:3;font-size:calc(1.4vw*min(1.06,var(--ts)));line-height:1.2}
+.cmp.wg-otd .wd,.cmp.wg-now .wh,.fr-feature .cmp.wg-moon .wh{display:none}.cmp.wg-otd .big{font-size:1.9vw}.front .cmp.wg-otd .wn{-webkit-line-clamp:2}
+.cmp .now{gap:.2vw 1vw;font-size:calc(1.3vw*min(1.06,var(--ts)));line-height:1.25}.fr-feature .cmp .now>:nth-child(n+7){display:none}
+.cmp .wword{font-size:calc(1.9vw*min(1.06,var(--ts)));line-height:1.1}.cmp .wmean{font-size:calc(1.2vw*min(1.06,var(--ts)));line-height:1.2}
+/* ---------- how widgets look ---------- */
+.easy .ws-cards.fr-feature .wg:first-child .wn{-webkit-line-clamp:2}
+.ws-cards .wi{background:linear-gradient(165deg,#242b27,#151916);border-radius:1.9vw}.ws-cards .wg,.ws-cards .fwid.sel .wg{opacity:1}.ws-cards .fwid .wg.focus{transform:scale(1.06)}.ws-cards .wg.focus .wi{background:linear-gradient(165deg,#3a453f,#232a26)}
+/* Open and Panel: no boxes. The words sit on the picture, which darkens behind them just enough to read. */
+.ws-open .wi,.ws-panel .wi{background:none;justify-content:flex-end;gap:.7vw}
+.ws-open .wd,.ws-panel .wd{color:#d3d9d5}.ws-open .wh,.ws-panel .wh{color:#e3e8e5}
+.ws-open .wsh,.ws-panel .wsh{display:none}
+.ws-open .wrow,.ws-panel .wrow{justify-content:flex-start;gap:1.4vw}.ws-open .wr,.ws-panel .wr{text-align:left}
+/* a story's picture becomes a small photo beside its words */
+.ws-open .haspic,.ws-panel .haspic{--pw:12vw;padding-left:calc(1.6vw + var(--pw) + 1.4vw);justify-content:center}
+.ws-open .haspic .wart,.ws-panel .haspic .wart{inset:1.5vw auto 1.5vw 1.6vw;width:var(--pw);border-radius:1vw;background-position:center}
+.ws-open.fr-side .haspic,.ws-panel.fr-side .haspic,.ws-open.fr-feature .cmp .haspic,.ws-panel.fr-feature .cmp .haspic{--pw:8vw;padding-left:calc(1.4vw + var(--pw) + 1.2vw);gap:.3vw}
+.ws-open.fr-side .haspic .wart,.ws-panel.fr-side .haspic .wart,.ws-open.fr-feature .cmp .haspic .wart,.ws-panel.fr-feature .cmp .haspic .wart{inset:1vw auto 1vw 1.4vw}
+.ws-open.fr-feature .wg:first-child .haspic,.ws-panel.fr-feature .wg:first-child .haspic{--pw:20vw}
+.ws-open.fr-cinema .haspic,.ws-panel.fr-cinema .haspic,.ws-open.fr-blocks .haspic,.ws-panel.fr-blocks .haspic{--pw:8.4vw}.ws-open.fr-cinema .haspic .wn,.ws-panel.fr-cinema .haspic .wn,.ws-open.fr-blocks .haspic .wn,.ws-panel.fr-blocks .haspic .wn{-webkit-line-clamp:4;font-size:calc(1.5vw*var(--ts))}
+.ws-open.fr-strip .haspic,.ws-panel.fr-strip .haspic{--pw:9.4vw}.ws-open.fr-strip .haspic .wn,.ws-panel.fr-strip .haspic .wn{-webkit-line-clamp:4;font-size:calc(1.55vw*var(--ts))}
+.ws-open.fr-strip .haspic .wd,.ws-panel.fr-strip .haspic .wd{line-height:1.1}
+/* Open lines its words up with the logo and the clock, so its edges reach a little further out */
+.ws-open.fr-strip .fwid,.ws-open.fr-feature .fwid{left:2.8vw;right:2.8vw}.ws-open.fr-side .fwid,.ws-open.fr-cinema .fwid,.ws-open.fr-blocks .fwid{margin:0 -1.4vw}
+.ws-open:not(.fr-blocks) .fsh{background:radial-gradient(42% 52% at 100% 0%,rgba(0,0,0,var(--dr,0)) 60%,transparent),radial-gradient(34% 36% at 0% 0%,rgba(0,0,0,var(--dl,0)) 55%,transparent),linear-gradient(0deg,rgba(12,14,13,.96) 8%,rgba(12,14,13,.8) 38%,rgba(12,14,13,.62) 50%,transparent 82%),linear-gradient(180deg,rgba(0,0,0,.62),transparent 26%)}
+.ws-open.fr-side .fsh{background:linear-gradient(270deg,rgba(12,14,13,.88) 14%,rgba(12,14,13,.74) 32%,transparent 58%),linear-gradient(0deg,rgba(12,14,13,.95) 5%,rgba(12,14,13,.6) 24%,transparent 46%),linear-gradient(180deg,rgba(0,0,0,.62),transparent 26%)}
+.ws-open.fr-side.sd-left .fsh{background:linear-gradient(90deg,rgba(12,14,13,.88) 14%,rgba(12,14,13,.74) 32%,transparent 58%),radial-gradient(42% 52% at 100% 0%,rgba(0,0,0,var(--dr,0)) 60%,transparent),linear-gradient(0deg,rgba(12,14,13,.95) 5%,rgba(12,14,13,.6) 24%,transparent 46%),linear-gradient(180deg,rgba(0,0,0,.62),transparent 26%)}
+/* Panel: one soft shape holding them all */
+.ws-panel .fwid{gap:0}.ws-panel .fwid::before{content:"";position:absolute;inset:0;border-radius:2.2vw;background:rgba(18,22,20,.8)}
+.ws-panel .wi{border-radius:2.2vw}.ws-panel .fwid .wg.focus{transform:scale(1.06)}.ws-panel.fr-feature .fwid .wg.focus:first-child{transform:scale(1.03)}
 /* ---------- the sections below ---------- */
 .rhead{margin:0 4.4vw 1.4vw;font-size:calc(3.1vw*var(--tb));font-weight:800;letter-spacing:-.03em;color:var(--text)}
 .sec{position:relative;padding-top:3.2vw}
