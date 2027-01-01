@@ -49,7 +49,7 @@ busy, advert-filled home screen with large tiles, big readable text and just the
 | `assets/sharedkeys.js` | The free TMDB key every TV shares |
 | `service/` | An optional key service (a small Cloudflare Worker), not in use |
 | `assets/radio.js` | The radio station list |
-| `assets/sitenav.js`, `assets/yt-tv.js` | Remote control and ad skipping for websites and YouTube |
+| `assets/sitenav.js`, `assets/yt-tv.js` | Remote control for websites and YouTube |
 | `assets/adblock-*.txt` | Ad blocker lists (`tools/build-adlists.js` rebuilds them) |
 | `src/com/greener/aurora/` | The Android side: apps, live TV, radio player, installer, sleep timer, home-button watcher |
 | `update/` | The latest public update (`version.json` + `aurora.apk`), read by every Fire TV running Greener TV |
